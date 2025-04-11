@@ -13,4 +13,9 @@ export class CatController {
   getCat(@Param('id') id:string) {
     return this.catService.getOne(+id);
   }
+
+  @Get()
+  getTestingInfo(){
+    return "this is for checking if the walking skeleton is working with render";
+  }
 }
