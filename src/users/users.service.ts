@@ -1,46 +1,29 @@
 import { Injectable } from '@nestjs/common';
-
-export interface User {
-  id: number;
-  name: string;
-  email: string;
-}
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { User } from './entities/user.entity';
 
 @Injectable()
 export class UsersService {
-  //mockdata, will be replaced by real code when database is ready
-  private readonly users: User[] = [
-    {
-      id: 1,
-      name: 'dennis',
-      email: 'dennis@gmail.com',
-    },
-    {
-      id: 2,
-      name: 'timo',
-      email: 'timo@gmail.com',
-    },
-    {
-      id: 3,
-      name: 'hw',
-      email: 'hw@gmail.com',
-    },
-  ];
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+  ) {}
 
-  findAll(): User[] {
-    return this.users;
+  findAll(): Promise<User[]> {
+    return this.userRepository.find();
   }
 
-  findById(id: number): User | undefined {
-    return this.users.find((user) => user.id === id);
+  findById(id: string): Promise<User | null> {
+    return this.userRepository.findOne({ where: { id } });
   }
 
-  findByEmail(email: string): User | undefined {
-    return this.users.find((user) => user.email === email);
+  findByEmail(email: string): Promise<User | null> {
+    return this.userRepository.findOne({ where: { email } });
   }
 
-  create(user: User): User {
-    this.users.push(user);
-    return user;
+  create(user: User): Promise<User> {
+    const newUser = this.userRepository.create(user);
+    return this.userRepository.save(newUser);
   }
 }
