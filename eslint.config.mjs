@@ -16,8 +16,9 @@ export default tseslint.config(
       globals: {
         ...globals.node,
         ...globals.jest,
+        structuredClone: 'readonly',
       },
-      ecmaVersion: 5,
+      ecmaVersion: 2021, 
       sourceType: 'module',
       parserOptions: {
         projectService: true,
@@ -29,7 +30,7 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
-      '@typescript-eslint/no-unsafe-argument': 'warn'
+      '@typescript-eslint/no-unsafe-argument': 'warn',
     },
   },
 );
