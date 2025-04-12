@@ -4,24 +4,40 @@ import { User } from './users/entities/user.entity';
 import { UsersModule } from './users/users.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { DatabaseConfig } from './config/config.interface';
+import databaseConfig from './config/database.config';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
+      isGlobal: true,
+      load: [databaseConfig],
+    }),
+
     UsersModule,
     TypeOrmModule.forRootAsync({
-      useFactory: () => ({
-        type: 'postgres',
-        host: process.env.DB_HOST,
-        port: 5432,
-        username: process.env.DB_USER,
-        password: process.env.DB_PASSWORD,
-        database: process.env.DB_NAME,
-        entities: [User],
-        synchronize: true,
-        ssl: {
-          rejectUnauthorized: false,
-        },
-      }),
+      useFactory: (configService: ConfigService) => {
+        const dbConfig = configService.get<DatabaseConfig>('database');
+
+        return {
+          type: 'postgres',
+          host: dbConfig ? dbConfig.host : 'localhost',
+          port: dbConfig ? dbConfig.port : 5432,
+          username: dbConfig ? dbConfig.username : 'nestuser',
+          password: dbConfig ? dbConfig.password : 'nestpassword',
+          database: dbConfig ? dbConfig.name : 'nestdb',
+          autoLoadEntities: true,
+          entities: [User],
+          synchronize: true,
+          ssl:
+            process.env.NODE_ENV === 'production'
+              ? { rejectUnauthorized: false }
+              : false,
+        };
+      },
+      inject: [ConfigService],
     }),
   ],
   controllers: [AppController],

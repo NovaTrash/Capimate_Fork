@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: nest_local_postgres
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: nestuser
+      POSTGRES_PASSWORD: nestpassword
+      POSTGRES_DB: nestdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - nestnet
+
+volumes:
+  postgres_data:
+
+networks:
+  nestnet:
