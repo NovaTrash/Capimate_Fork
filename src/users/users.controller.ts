@@ -35,4 +35,17 @@ export class UsersController {
   delete(@Param('id') id: string): Promise<User> {
     return this.usersService.delete(id);
   }
+
+  //stub for frontend testing
+  // POST /users/login
+  @Post('login')
+  async login(
+    @Body() body: { email: string; password: string },
+  ): Promise<{ success: boolean; message: string }> {
+    const user = await this.usersService.findByEmail(body.email);
+    if (user && user.password === body.password) {
+      return { success: true, message: 'Login successful' };
+    }
+    return { success: false, message: 'Wrong E-Mail or Password' };
+  }
 }
