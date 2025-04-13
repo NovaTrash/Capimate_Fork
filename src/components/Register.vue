@@ -10,7 +10,7 @@
       type="password"
       placeholder="Passwort bestaetigen"
     />
-    <input v-model="birthdate" type="date" placeholder="Geburtsdatum" />
+    <input v-model="birthdate" type="date"/>
     <button @click="register">Registrieren</button>
     <div class="accept_tos_wrapper">
       <input v-model="acceptTOS" type="checkbox" id="acceptTOS" />
