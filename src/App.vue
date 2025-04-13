@@ -1,53 +1,95 @@
 <script setup>
-import HelloWorld from './components/HelloWorld.vue';
-import TheWelcome from './components/TheWelcome.vue';
+import { ref } from 'vue'
+
+const email = ref('')
+const password = ref('')
+const loginMessage = ref('')
+const isLoading = ref(false)
+
+const login = async () => {
+  isLoading.value = true
+  loginMessage.value = ''
+
+  try {
+    const response = await fetch('http://localhost:3000/users/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email.value,
+        password: password.value,
+      }),
+    })
+
+    const result = await response.json()
+
+    if (result.success) {
+      loginMessage.value = '✅ Login successful!'
+    } else {
+      loginMessage.value = '❌ ' + result.message
+    }
+  } catch (error) {
+    loginMessage.value = '❌ Somethiong went wrong!'
+    console.error(error)
+  } finally {
+    isLoading.value = false
+  }
+}
 </script>
 
 <template>
-  <header>
-    <img
-      alt="Vue logo"
-      class="logo"
-      src="./assets/logo.svg"
-      width="125"
-      height="125"
+  <div class="login-container">
+    <h2>Login</h2>
+
+    <input
+      v-model="email"
+      type="email"
+      placeholder="E-Mail"
+      required
+    />
+    <input
+      v-model="password"
+      type="password"
+      placeholder="Passwort"
+      required
     />
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
-    </div>
-  </header>
+    <button @click="login" :disabled="isLoading">
+      {{ isLoading ? 'Lädt...' : 'Einloggen' }}
+    </button>
 
-  <main>
-    <TheWelcome />
-  </main>
+    <p>{{ loginMessage }}</p>
+  </div>
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
+.login-container {
+  max-width: 300px;
+  margin: 2rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
+input {
+  padding: 0.5rem;
+  font-size: 1rem;
 }
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
+button {
+  padding: 0.5rem;
+  background-color: #42b983;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
 
-  .logo {
-    margin: 0 2rem 0 0;
-  }
+button:disabled {
+  background-color: #aaa;
+}
 
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
+p {
+  text-align: center;
 }
 </style>
