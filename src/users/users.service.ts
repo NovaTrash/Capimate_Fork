@@ -26,4 +26,8 @@ export class UsersService {
     const newUser = this.userRepository.create(user);
     return this.userRepository.save(newUser);
   }
+
+  delete(id: string): Promise<User> {
+    return this.userRepository.remove({ id } as User);
+  }
 }

@@ -45,6 +45,11 @@ describe('UserController', () => {
       .mockImplementation((user: User) =>
         Promise.resolve({ ...user, id: 'unique3' }),
       ),
+    delete: jest
+      .fn()
+      .mockImplementation((id: string) =>
+        Promise.resolve(mockUsers.find((user) => user.id === id)),
+      ),
   };
 
   beforeEach(async () => {
@@ -95,5 +100,13 @@ describe('UserController', () => {
     } as User;
     const result = await controller.create(newUser);
     expect(result).toEqual({ ...newUser, id: 'unique3' });
+  });
+
+  it('should delete a user by id', async () => {
+    const id = 'unique1';
+    const deletedUser = await controller.delete(id);
+    expect(deletedUser).toEqual(mockUsers[0]);
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    expect(service.delete).toHaveBeenCalledWith(id);
   });
 });

@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post, Body } from '@nestjs/common';
+import { Controller, Get, Param, Post, Body, Delete } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User } from './entities/user.entity';
 
@@ -28,5 +28,11 @@ export class UsersController {
   @Post()
   create(@Body() user: User): Promise<User> {
     return this.usersService.create(user);
+  }
+
+  //DELETE /users/id/1
+  @Delete('delete/:id')
+  delete(@Param('id') id: string): Promise<User> {
+    return this.usersService.delete(id);
   }
 }
