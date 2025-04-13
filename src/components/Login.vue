@@ -3,7 +3,7 @@
     <h2>Login</h2>
 
     <input v-model="email" type="email" placeholder="E-Mail" required />
-    <input v-model="password" type="password" placeholder="Passwort" required />
+    <input v-model="password" type="password" placeholder="Passwort" required @keydown.enter="login" />
 
     <button @click="login" :disabled="isLoading">
       {{ isLoading ? 'Lädt...' : 'Einloggen' }}
