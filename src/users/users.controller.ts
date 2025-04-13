@@ -48,4 +48,14 @@ export class UsersController {
     }
     return { success: false, message: 'Wrong E-Mail or Password' };
   }
+
+  @Post('register')
+  async register(@Body() user: User): Promise<{ success: boolean; message: string }> {
+    const existingUser = await this.usersService.findByEmail(user.email);
+    if (existingUser) {
+      return { success: false, message: 'User already exists' };
+    }
+    await this.usersService.create(user);
+    return { success: true, message: 'User registered successfully' };
+  }
 }
