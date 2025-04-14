@@ -1,12 +1,8 @@
-* {
-    box-sizing: border-box;
-}
-
 html, body {
     height: 100%;
     width: 100%;
     font-family: 'Poppins', sans-serif;
-    background-color: #b3b3b3;
+    background-color: #F5F9F6;
     margin: 0;
     padding: 0;
 }
@@ -20,7 +16,7 @@ html, body {
 }
 
 .app-header {
-    background: linear-gradient(120deg, #2196F3, #2100F4);
+    background: linear-gradient(120deg, var(--capimate-green), var(--capimate-dark-green));
     color: white;
     width: 100%;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -45,9 +41,9 @@ html, body {
 
 .title-highlight {
     display: inline-block;
-    background: linear-gradient(180deg, #ffffff, #d1f7f7);
+    background: linear-gradient(180deg, #ffffff, #ffffff);
     -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    -webkit-text-fill-color: white;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     padding-bottom: 0.1rem;
 }
@@ -82,13 +78,13 @@ input {
 }
 
 input:focus {
-    border-color: #23bbbc;
-    box-shadow: 0 0 5px rgba(35, 187, 188, 0.5);
+    border-color: var(--capimate-light-green);
+    box-shadow: 0 0 5px var(--capimate-dark-green);
 }
 
 button {
     padding: 0.75rem;
-    background-color: #2110F3;
+    background-color: var(--capimate-green);
     border: none;
     border-radius: 5px;
     color: #ffffff;
@@ -99,7 +95,7 @@ button {
 }
 
 button:hover {
-    background-color: #2196F3;
+    background-color: var(--capimate-dark-green);
     transform: translateY(-2px);
 }
 
