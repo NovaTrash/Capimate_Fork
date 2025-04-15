@@ -22,4 +22,7 @@ export class User {
 
   @Column({ default: false })
   isAdminRole: boolean;
+
+  @Column({ nullable: true })
+  refreshToken: string;
 }

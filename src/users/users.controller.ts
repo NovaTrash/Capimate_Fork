@@ -50,7 +50,9 @@ export class UsersController {
   }
 
   @Post('register')
-  async register(@Body() user: User): Promise<{ success: boolean; message: string }> {
+  async register(
+    @Body() user: User,
+  ): Promise<{ success: boolean; message: string }> {
     const existingUser = await this.usersService.findByEmail(user.email);
     if (existingUser) {
       return { success: false, message: 'User already exists' };
