@@ -37,6 +37,10 @@ const navigateToRegister = () => {
   router.push('/register');
 };
 
+const navigateToDashBoard = () => {
+  router.push('/dashboard');
+};
+
 const login = async () => {
   isLoading.value = true;
   loginMessage.value = '';
@@ -54,6 +58,8 @@ const login = async () => {
 
     if (result.accessToken) {
       loginMessage.value = '✅ Login erfolgreich!';
+      navigateToDashBoard();
+
     } else {
       loginMessage.value = '❌ ' + result.message;
     }
