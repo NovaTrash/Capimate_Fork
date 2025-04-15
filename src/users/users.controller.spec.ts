@@ -16,6 +16,7 @@ describe('UserController', () => {
       birthdate: '2002-11-19',
       password: 'hashedpassword123',
       isAdminRole: false,
+      refreshToken: '12345',
     },
     {
       id: 'unique2',
@@ -25,6 +26,7 @@ describe('UserController', () => {
       birthdate: '1997-10-12',
       password: 'securepassword456',
       isAdminRole: true,
+      refreshToken: '12345',
     },
   ];
 
@@ -97,6 +99,7 @@ describe('UserController', () => {
       birthdate: '1999-12-16',
       password: 'anothersupersecurepassword18',
       isAdminRole: true,
+      refreshToken: '12345',
     } as User;
     const result = await controller.create(newUser);
     expect(result).toEqual({ ...newUser, id: 'unique3' });
