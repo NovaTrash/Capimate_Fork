@@ -18,7 +18,9 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "seed": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./seed.ts"
+    "seed": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./seed.ts",
+    "backend": "docker-compose up -d && npm run dev",
+    "docker:stop": "docker-compose down"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
