@@ -3,7 +3,13 @@
     <h2>Login</h2>
 
     <input v-model="email" type="email" placeholder="E-Mail" required />
-    <input v-model="password" type="password" placeholder="Passwort" required @keydown.enter="login" />
+    <input
+      v-model="password"
+      type="password"
+      placeholder="Passwort"
+      required
+      @keydown.enter="login"
+    />
 
     <button @click="login" :disabled="isLoading">
       {{ isLoading ? 'Lädt...' : 'Einloggen' }}
@@ -36,7 +42,7 @@ const login = async () => {
   loginMessage.value = '';
 
   try {
-    const response = await fetch('http://localhost:3000/users/login', {
+    const response = await fetch('http://localhost:3000/auth/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -46,7 +52,7 @@ const login = async () => {
 
     const result = await response.json();
 
-    if (result.success) {
+    if (result.accessToken) {
       loginMessage.value = '✅ Login erfolgreich!';
     } else {
       loginMessage.value = '❌ ' + result.message;

@@ -20,9 +20,9 @@
   --vt-c-text-dark-1: var(--vt-c-white);
   --vt-c-text-dark-2: rgba(235, 235, 235, 0.64);
 
-  --capimate-green: #5DBA6F;
-  --capimate-light-green: #A2D9B1;
-  --capimate-dark-green: #4FA25F;
+  --capimate-green: #5dba6f;
+  --capimate-light-green: #a2d9b1;
+  --capimate-dark-green: #4fa25f;
 }
 
 /* semantic color variables for this project */

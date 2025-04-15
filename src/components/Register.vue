@@ -10,7 +10,7 @@
       type="password"
       placeholder="Passwort bestaetigen"
     />
-    <input v-model="birthdate" type="date"/>
+    <input v-model="birthdate" type="date" />
     <button @click="register">Registrieren</button>
     <div class="accept_tos_wrapper">
       <input v-model="acceptTOS" type="checkbox" id="acceptTOS" />
@@ -48,7 +48,7 @@ const register = async () => {
       return;
     }
 
-    const response = await fetch('http://localhost:3000/users/register', {
+    const response = await fetch('http://localhost:3000/auth/register', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -65,7 +65,7 @@ const register = async () => {
 
     const result = await response.json();
 
-    if (result.success) {
+    if (result.accessToken) {
       registerMessage.value = '✅ Registrierung erfolgreich!';
 
       setTimeout(() => {
