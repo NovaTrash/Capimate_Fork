@@ -4,9 +4,9 @@ import Register from '../components/Register.vue';
 import Dashboard from '../components/dashboard.vue';
 
 const routes = [
-  { path: '/', name: 'Login', component: Login },
+  { path: '/dashboard', name: 'Login', component: Login },
   { path: '/register', name: 'Register', component: Register },
-  { path: '/dashboard', name: 'Dashboard', component: Dashboard },
+  { path: '/', name: 'Dashboard', component: Dashboard },
 ];
 
 const router = createRouter({
