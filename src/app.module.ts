@@ -10,7 +10,6 @@ import databaseConfig from './config/database.config';
 import { AuthModule } from './auth/auth.module';
 import { Transaction } from './transaction/entities/transaction.entity';
 import { TransactionType } from './transaction/entities/transactiontype.entity';
-import { TransactionModule } from './transaction/transaction.module';
 
 @Module({
   imports: [
