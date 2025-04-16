@@ -18,9 +18,9 @@ body {
 
 .app-header {
   background: linear-gradient(
-    120deg,
-    var(--capimate-green),
-    var(--capimate-dark-green)
+          120deg,
+          var(--capimate-green),
+          var(--capimate-dark-green)
   );
   color: white;
   width: 100%;
@@ -28,20 +28,40 @@ body {
   border-bottom-left-radius: 10px;
   border-bottom-right-radius: 10px;
   animation: fadeIn 0.8s ease-in-out;
+  height: 60px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .header-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem;
+  width: 100%;
+  padding: 0 1.5rem;
   text-align: center;
-  font-size: 1.8rem;
+  font-size: 2rem;
   font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.item-media {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.app-logo {
+  width: 40px;
+  height: 40px;
 }
 
 .app-header h1 {
   margin: 0;
   position: relative;
+  flex-grow: 1;
+  font-size: 2rem;
 }
 
 .title-highlight {
@@ -80,8 +100,8 @@ input {
   border-radius: 5px;
   outline: none;
   transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
+          border-color 0.3s ease,
+          box-shadow 0.3s ease;
 }
 
 input:focus {
@@ -99,8 +119,8 @@ button {
   font-weight: bold;
   font-size: 1rem;
   transition:
-    background-color 0.3s ease,
-    transform 0.2s ease;
+          background-color 0.3s ease,
+          transform 0.2s ease;
 }
 
 button:hover {
@@ -131,7 +151,7 @@ p {
 
 @media (max-width: 600px) {
   .header-content {
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     padding: 0.8rem;
   }
 
