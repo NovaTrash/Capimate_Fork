@@ -8,6 +8,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DatabaseConfig } from './config/config.interface';
 import databaseConfig from './config/database.config';
 import { AuthModule } from './auth/auth.module';
+import { Transaction } from './transaction/entities/transaction.entity';
+import { TransactionType } from './transaction/entities/transactiontype.entity';
+import { TransactionModule } from './transaction/transaction.module';
 
 @Module({
   imports: [
@@ -31,7 +34,7 @@ import { AuthModule } from './auth/auth.module';
           password: dbConfig ? dbConfig.password : 'nestpassword',
           database: dbConfig ? dbConfig.name : 'nestdb',
           autoLoadEntities: true,
-          entities: [User],
+          entities: [User, Transaction, TransactionType],
           synchronize: true,
           ssl:
             process.env.NODE_ENV === 'production'
