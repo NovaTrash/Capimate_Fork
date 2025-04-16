@@ -10,6 +10,7 @@ import databaseConfig from './config/database.config';
 import { AuthModule } from './auth/auth.module';
 import { Transaction } from './transaction/entities/transaction.entity';
 import { TransactionType } from './transaction/entities/transactiontype.entity';
+import { TransactionModule } from './transaction/transaction.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { TransactionType } from './transaction/entities/transactiontype.entity';
 
     UsersModule,
     AuthModule,
+    TransactionModule,
     TypeOrmModule.forRootAsync({
       useFactory: (configService: ConfigService) => {
         const dbConfig = configService.get<DatabaseConfig>('database');
