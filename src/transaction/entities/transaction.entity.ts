@@ -20,7 +20,7 @@ export class Transaction {
 
   @ManyToMany(() => TransactionType, { cascade: true })
   @JoinTable()
-  transactionTypes: TransactionType[] = [];
+  transactionTypes: TransactionType[];
 
   @Column('date')
   transactionDate: Date;
