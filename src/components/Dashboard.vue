@@ -9,11 +9,13 @@
     <div class="text-input-wrapper">
       <textarea placeholder="Hier kommt Text rein" rows="4" cols="50"></textarea>
     </div>
+    <CSVUploader />
   </div>
 </template>
 <script setup lang="ts">
 import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement } from 'chart.js';
 import { Doughnut, Bar } from 'vue-chartjs';
+import CSVUploader from './CSVUploader.vue';
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement);
 
