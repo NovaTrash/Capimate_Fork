@@ -96,7 +96,6 @@ function parseCSVPreview(selectedFile: File): void {
 async function uploadCSV(): Promise<void> {
   if (!file.value) return
 
-  // JSON-Objekt erstellen, das die CSV-Daten enthält
   const csvData = preview.value.map((row) => ({
     userId: row['userId'],
     amount: parseFloat(row['amount']),
@@ -106,13 +105,12 @@ async function uploadCSV(): Promise<void> {
   }))
 
   try {
-    // Nur das JSON-Objekt wird an den Server gesendet
     const res = await fetch('http://localhost:3000/upload', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json', // Setzen des Content-Type für JSON-Daten
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify(csvData), // Nur das JSON wird versendet
+      body: JSON.stringify(csvData),
     })
 
     if (!res.ok) {
