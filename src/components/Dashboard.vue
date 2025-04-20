@@ -136,6 +136,7 @@ const barOptions = {
     border: none;
     overflow: scroll;
     font-size: large;
+    resize: none;
   }
 }
 
