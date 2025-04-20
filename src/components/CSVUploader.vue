@@ -105,7 +105,7 @@ async function uploadCSV(): Promise<void> {
   }))
 
   try {
-    const res = await fetch('http://localhost:3000/upload', {
+    const res = await fetch('http://localhost:3000/csvupload', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
