@@ -33,6 +33,11 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+
+  button {
+    margin: 10px;
+    background-color: var(--capimate-green);
+  }
 }
 
 .header-content {

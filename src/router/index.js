@@ -5,14 +5,28 @@ import Dashboard from '../components/Dashboard.vue';
 
 
 const routes = [
-  { path: '/dashboard', name: 'Login', component: Login },
+  { path: '/', name: 'Login', component: Login },
   { path: '/register', name: 'Register', component: Register },
-  { path: '/', name: 'Dashboard', component: Dashboard },
+  { path: '/dashboard', name: 'Dashboard', component: Dashboard },
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+
+router.beforeEach((to, from, next) => {
+  const publicPages = ['/', '/register'];
+  const authRequired = !publicPages.includes(to.path);
+  const token = localStorage.getItem('accessToken');
+
+  if (authRequired && !token) {
+    next('/');
+
+    return;
+  }
+
+  next();
 });
 
 export default router;

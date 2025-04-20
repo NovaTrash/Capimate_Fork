@@ -25,8 +25,10 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import '../assets/global.css';
+import { useAuthStore } from '../store/auth';
 
 const router = useRouter();
+const authStore = useAuthStore();
 
 const email = ref<string>('');
 const password = ref<string>('');
@@ -58,8 +60,8 @@ const login = async () => {
 
     if (result.accessToken) {
       loginMessage.value = '✅ Login erfolgreich!';
+      authStore.login(result.accessToken);
       navigateToDashBoard();
-
     } else {
       loginMessage.value = '❌ ' + result.message;
     }
