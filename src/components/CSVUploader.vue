@@ -130,10 +130,9 @@ async function uploadCSV(): Promise<void> {
 <style scoped>
 .uploader {
   border: 2px dashed #ccc;
-  padding: 1rem;
+  heigth: 100%;
   text-align: center;
   border-radius: 8px;
-  margin: 1rem 0;
   max-height: 400px; /* Begrenzung der Höhe */
   overflow: hidden; /* Verhindert, dass der Container sich vergrößert */
   position: relative;
@@ -141,6 +140,7 @@ async function uploadCSV(): Promise<void> {
 }
 
 .upload-form {
+  margin: 5px;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;

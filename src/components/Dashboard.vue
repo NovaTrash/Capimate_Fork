@@ -6,10 +6,9 @@
     <div class="chart-wrapper">
       <Bar :data="barData" :options="barOptions" />
     </div>
-    <div class="text-input-wrapper">
-      <textarea placeholder="Hier kommt Text rein" rows="4" cols="50"></textarea>
+    <div class="csv-input-wrapper">
+      <CSVUploader />
     </div>
-    <CSVUploader />
   </div>
 </template>
 <script setup lang="ts">
@@ -120,24 +119,12 @@ const barOptions = {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
-.text-input-wrapper {
-  flex: 1 1 calc(50% - 1rem);
-  min-width: 100px;
-  max-height: 100px;
-  height: 40vh;
+.csv-input-wrapper {
+  flex: 1 1 calc(100% - 1rem);
+  min-width: 200px;
   padding: 0.5rem;
   background-color: #ffffff;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-
-  textarea {
-    width: 100%;
-    height: 100%;
-    border: none;
-    overflow: scroll;
-    font-size: large;
-    resize: none;
-  }
 }
-
 </style>
