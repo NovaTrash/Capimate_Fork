@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module';
 import { Transaction } from './transaction/entities/transaction.entity';
 import { TransactionType } from './transaction/entities/transactiontype.entity';
 import { TransactionModule } from './transaction/transaction.module';
+import { TransactionHasType } from './transaction/entities/transactionhastype.entity';
 
 @Module({
   imports: [
@@ -35,7 +36,7 @@ import { TransactionModule } from './transaction/transaction.module';
           password: dbConfig ? dbConfig.password : 'nestpassword',
           database: dbConfig ? dbConfig.name : 'nestdb',
           autoLoadEntities: true,
-          entities: [User, Transaction, TransactionType],
+          entities: [User, Transaction, TransactionType, TransactionHasType],
           synchronize: true,
           ssl:
             process.env.NODE_ENV === 'production'
