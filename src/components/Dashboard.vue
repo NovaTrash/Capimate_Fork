@@ -1,12 +1,12 @@
 <template>
   <div class="dashboard-wrapper">
-    <div class="chart-wrapper">
+    <div class="chart-wrapper data-wrapper">
       <Doughnut :data="data" :options="options" />
     </div>
-    <div class="chart-wrapper">
+    <div class="chart-wrapper data-wrapper">
       <Bar :data="barData" :options="barOptions" />
     </div>
-    <div class="csv-input-wrapper">
+    <div class="csv-input-wrapper data-wrapper">
       <CSVUploader />
     </div>
   </div>
@@ -109,7 +109,7 @@ const barOptions = {
   gap: 2rem;
 }
 
-.chart-wrapper {
+.data-wrapper {
   flex: 1 1 calc(50% - 1rem);
   min-width: 200px;
   height: 40vh;
