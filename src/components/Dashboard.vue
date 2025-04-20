@@ -120,7 +120,7 @@ const barOptions = {
 }
 
 .csv-input-wrapper {
-  flex: 1 1 calc(100% - 1rem);
+  flex: 1 1 calc(50% - 1rem);
   min-width: 200px;
   padding: 0.5rem;
   background-color: #ffffff;

@@ -130,10 +130,9 @@ async function uploadCSV(): Promise<void> {
 <style scoped>
 .uploader {
   border: 2px dashed #ccc;
-  heigth: 100%;
+  height: 100%;
   text-align: center;
   border-radius: 8px;
-  max-height: 400px; /* Begrenzung der Höhe */
   overflow: hidden; /* Verhindert, dass der Container sich vergrößert */
   position: relative;
   transition: background-color 0.3s ease;
