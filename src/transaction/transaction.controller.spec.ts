@@ -11,7 +11,6 @@ describe('TransactionController', () => {
       id: '1',
       userId: '1',
       amount: 100,
-      transactionTypes: [],
       transactionDate: new Date(),
       description: 'Test transaction',
     },
@@ -19,7 +18,6 @@ describe('TransactionController', () => {
       id: '2',
       userId: '2',
       amount: 200,
-      transactionTypes: [],
       transactionDate: new Date(),
       description: 'Test transaction',
     },
@@ -75,7 +73,6 @@ describe('TransactionController', () => {
       id: '3',
       userId: '3',
       amount: 300,
-      transactionTypes: [],
       transactionDate: new Date(),
       description: 'New transaction',
     };
