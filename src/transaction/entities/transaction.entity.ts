@@ -1,11 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToMany,
-  JoinTable,
-} from 'typeorm';
-import { TransactionType } from './transactiontype.entity';
+import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
 @Entity()
 export class Transaction {
@@ -17,10 +10,6 @@ export class Transaction {
 
   @Column()
   amount: number;
-
-  @ManyToMany(() => TransactionType, { cascade: true })
-  @JoinTable()
-  transactionTypes: TransactionType[];
 
   @Column('date')
   transactionDate: Date;
