@@ -8,7 +8,7 @@ export class Transaction {
   @Column()
   userId: string;
 
-  @Column()
+  @Column('decimal', { precision: 10, scale: 2 })
   amount: number;
 
   @Column('date')
