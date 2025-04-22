@@ -4,8 +4,9 @@ import { ref } from 'vue';
 export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = ref<boolean>(!!localStorage.getItem('accessToken'));
 
-  const login = (token: string) => {
-    localStorage.setItem('accessToken', token);
+  const login = (accessToken: string, refreshToken: string) => {
+    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem('refreshToken', refreshToken);
     isLoggedIn.value = true;
   };
 

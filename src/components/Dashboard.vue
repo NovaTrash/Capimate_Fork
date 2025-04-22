@@ -34,6 +34,7 @@ import {
 import { Doughnut, Bar } from 'vue-chartjs';
 import CSVUploader from './CSVUploader.vue';
 import { onMounted, ref } from 'vue';
+import api from '../services/api';
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement);
 
@@ -50,6 +51,10 @@ let result = ref<TransactionData[]>([]);
 const data = ref<ChartData<'doughnut'>>({
   labels: [],
   datasets: [],
+});
+
+onMounted(async () => {
+  await handelAccessToken();
 });
 
 const options = {
@@ -112,43 +117,34 @@ const barOptions = {
   }
 };
 
-onMounted(async () => {
+async function handelAccessToken(): Promise<void> {
   try {
-    const response = await fetch('http://localhost:3000/transaction', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + localStorage.getItem('accessToken'),
-      },
-    });
-    const fetchedData: TransactionData[] = await response.json();
-    result.value = fetchedData;
-
+    const response = await api.get<TransactionData[]>('/transaction');
+    result.value = response.data;
     displayDoughnutChart();
-
   } catch (error) {
     console.error('Fehler beim Abrufen der Daten:', error);
   }
-});
+}
 
-function displayDoughnutChart(): void {
-  data.value = {
-    labels: ['Miete', 'Essen', 'Tanken', 'Hobby'],
-    datasets: [
-      {
-        label: 'Ausgaben',
-        data: result.value.map((item: TransactionData) => item.amount),
-        backgroundColor: [
-          'rgba(255, 99, 132, 1)',
-          'rgba(54, 162, 235, 1)',
-          'rgba(255, 206, 86, 1)',
-          'rgba(75, 192, 192, 1)',
-        ],
-        borderColor: '#fff',
-        borderWidth: 1,
-      }
-    ]
-  };
+  function displayDoughnutChart(): void {
+    data.value = {
+      labels: ['Miete', 'Essen', 'Tanken', 'Hobby'],
+      datasets: [
+        {
+          label: 'Ausgaben',
+          data: result.value.map((item: TransactionData) => item.amount),
+          backgroundColor: [
+            'rgba(255, 99, 132, 1)',
+            'rgba(54, 162, 235, 1)',
+            'rgba(255, 206, 86, 1)',
+            'rgba(75, 192, 192, 1)',
+          ],
+          borderColor: '#fff',
+          borderWidth: 1,
+        }
+      ]
+    };
 }
 </script>
 

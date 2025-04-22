@@ -60,7 +60,7 @@ const login = async () => {
 
     if (result.accessToken) {
       loginMessage.value = '✅ Login erfolgreich!';
-      authStore.login(result.accessToken);
+      authStore.login(result.accessToken, result.refreshToken);
       navigateToDashBoard();
     } else {
       loginMessage.value = '❌ ' + result.message;
