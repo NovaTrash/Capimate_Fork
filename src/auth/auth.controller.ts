@@ -1,4 +1,11 @@
-import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Post,
+  Req,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { Request } from 'express';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -43,18 +50,10 @@ export class AuthController {
   @Post('refresh')
   refresh(@Req() req: RequestWithUser) {
     const userId = req.user?.sub;
-    const authHeader = req.headers?.authorization;
-
     if (!userId) {
-      throw new Error('Missing user ID in request');
+      throw new UnauthorizedException('No user ID found in token');
     }
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new Error('Authorization header missing or malformed');
-    }
-
-    const token = authHeader.replace('Bearer ', '');
-
-    return this.authService.refreshTokens(userId, token);
+    return this.authService.refreshTokens(userId);
   }
 }

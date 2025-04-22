@@ -67,12 +67,9 @@ export class AuthService {
     await this.usersService.updateUser(userId, { refreshToken: '' });
   }
 
-  async refreshTokens(userId: string, refreshToken: string) {
+  async refreshTokens(userId: string) {
     const user = await this.usersService.findById(userId);
     if (!user || !user.refreshToken) throw new Error('Access Denied');
-
-    const tokenMatches = await argon2.verify(user.refreshToken, refreshToken);
-    if (!tokenMatches) throw new Error('Access Denied');
 
     const tokens = await this.getTokens(user.id, user.email);
     await this.updateRefreshToken(user.id, tokens.refreshToken);

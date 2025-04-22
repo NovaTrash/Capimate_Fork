@@ -1,4 +1,11 @@
-import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Transaction } from './entities/transaction.entity';
 import { TransactionService } from './transaction.service';
 import * as jwt from 'jsonwebtoken';
@@ -24,7 +31,14 @@ export class TransactionController {
   }
 
   private decodeToken(token: string): DecodedToken {
-    return jwt.verify(token, 'access_secret') as DecodedToken;
+    try {
+      return jwt.verify(token, 'access_secret') as DecodedToken;
+    } catch (error: unknown) {
+      if (error instanceof jwt.TokenExpiredError) {
+        throw new UnauthorizedException('Access token is expired');
+      }
+      throw new UnauthorizedException('Invalid access token');
+    }
   }
 
   private extractUserIdFromToken(token: string): string {
