@@ -1,20 +1,26 @@
-import { IsString, IsNumber, IsArray, IsDateString, IsOptional } from 'class-validator'
+import {
+  IsString,
+  IsNumber,
+  IsArray,
+  IsDateString,
+  IsOptional,
+} from 'class-validator';
 
 export class CsvUploadItemDto {
   @IsString()
-  userId: string
+  userId: string;
 
   @IsNumber()
-  amount: number
+  amount: number;
 
   @IsDateString()
-  transactionDate: string
+  transactionDate: string;
 
   @IsString()
-  description: string
+  description: string;
 
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
-  transactionTypes?: string[]
+  transactionTypes?: string[];
 }

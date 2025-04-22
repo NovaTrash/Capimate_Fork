@@ -7,7 +7,7 @@ export class CsvuploadController {
 
   @Post()
   importCSV(@Body() body: CsvUploadItemDto[]): { rows: number } {
-    console.log('Empfangene CSV-Daten:', body);
+    this.csvuploadService.saveData(body);
     return { rows: body.length };
   }
 }
