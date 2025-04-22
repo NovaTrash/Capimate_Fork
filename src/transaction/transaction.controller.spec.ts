@@ -2,9 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TransactionController } from './transaction.controller';
 import { TransactionService } from './transaction.service';
 import { Transaction } from './entities/transaction.entity';
+import * as jwt from 'jsonwebtoken';
 
 describe('TransactionController', () => {
   let controller: TransactionController;
+  let transactionService: TransactionService;
 
   const mockedTransactions: Transaction[] = [
     {
@@ -30,16 +32,7 @@ describe('TransactionController', () => {
         {
           provide: TransactionService,
           useValue: {
-            findAll: jest.fn().mockResolvedValue(mockedTransactions),
-            findAllByUserId: jest
-              .fn()
-              .mockImplementation((userId: string) =>
-                Promise.resolve(
-                  mockedTransactions.find(
-                    (transaction) => transaction.userId === userId,
-                  ),
-                ),
-              ),
+            findAllByUserId: jest.fn().mockResolvedValue(mockedTransactions),
             createTransaction: jest
               .fn()
               .mockImplementation((trasnsaction: Transaction) =>
@@ -51,21 +44,32 @@ describe('TransactionController', () => {
     }).compile();
 
     controller = module.get<TransactionController>(TransactionController);
+    transactionService = module.get<TransactionService>(TransactionService);
   });
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
 
-  it('should return all transactions', async () => {
-    const result = await controller.findAllTransactions();
-    expect(result).toEqual(mockedTransactions);
-  });
+  it('should find transactions by access token', async () => {
+    const mockAccessToken = 'mockAccessToken';
 
-  it('should return transactions by userId', async () => {
-    const userId = '1';
-    const result = await controller.findTransactionsByUserId(userId);
-    expect(result).toEqual(mockedTransactions[0]);
+    jest.spyOn(jwt, 'verify').mockImplementation(() => {
+      return {
+        sub: '123',
+        email: 'test@example.com',
+        iat: 0,
+        exp: 0,
+      } as jwt.JwtPayload;
+    });
+
+    const result =
+      await controller.findTransactionsByAccessToken(mockAccessToken);
+
+    expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, 'access_secret');
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    expect(transactionService.findAllByUserId).toHaveBeenCalledWith('123');
+    expect(result).toEqual(mockedTransactions);
   });
 
   it('should create a transaction', async () => {
