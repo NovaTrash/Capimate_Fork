@@ -1,7 +1,14 @@
 <template>
   <div class="dashboard-wrapper">
     <div class="chart-wrapper data-wrapper">
-      <Doughnut :data="data" :options="options" />
+      <template v-if="result.length > 0">
+        <Doughnut :data="data" :options="options" />
+      </template>
+      <template v-else>
+        <div class="no-items-hint-wrapper">
+          <p>Noch keine Transaktionen vorhanden</p>
+        </div>
+      </template>
     </div>
     <div class="chart-wrapper data-wrapper">
       <Bar :data="barData" :options="barOptions" />
@@ -11,32 +18,39 @@
     </div>
   </div>
 </template>
+
 <script setup lang="ts">
-import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement } from 'chart.js';
+import {
+  Chart as ChartJS,
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  ChartData,
+} from 'chart.js';
 import { Doughnut, Bar } from 'vue-chartjs';
 import CSVUploader from './CSVUploader.vue';
+import { onMounted, ref } from 'vue';
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement);
 
-//this code is purely for setting up a walking skeleton
-// will be replaced by future api calls
-const data = {
-  labels: ['Miete', 'Essen', 'Tanken', 'Hobby'],
-  datasets: [
-    {
-      label: 'Ausgaben',
-      data: [30, 10, 20, 40],
-      backgroundColor: [
-        'rgba(255, 99, 132, 1)',
-        'rgba(54, 162, 235, 1)',
-        'rgba(255, 206, 86, 1)',
-        'rgba(75, 192, 192, 1)',
-      ],
-      borderColor: '#fff',
-      borderWidth: 1,
-    }
-  ]
+interface TransactionData {
+  id: string;
+  userId: string;
+  amount: number;
+  transactionDate: string;
+  description: string;
 }
+
+let result = ref<TransactionData[]>([]);
+
+const data = ref<ChartData<'doughnut'>>({
+  labels: [],
+  datasets: [],
+});
 
 const options = {
   responsive: true,
@@ -59,7 +73,7 @@ const options = {
       }
     },
   },
-}
+};
 
 const barData = {
   labels: ['Januar', 'Februar', 'März', 'April'],
@@ -77,7 +91,7 @@ const barData = {
       borderWidth: 1,
     }
   ]
-}
+};
 
 const barOptions = {
   responsive: true,
@@ -96,8 +110,46 @@ const barOptions = {
       beginAtZero: true,
     }
   }
-}
+};
 
+onMounted(async () => {
+  try {
+    const response = await fetch('http://localhost:3000/transaction', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + localStorage.getItem('accessToken'),
+      },
+    });
+    const fetchedData: TransactionData[] = await response.json();
+    result.value = fetchedData;
+
+    displayDoughnutChart();
+
+  } catch (error) {
+    console.error('Fehler beim Abrufen der Daten:', error);
+  }
+});
+
+function displayDoughnutChart(): void {
+  data.value = {
+    labels: ['Miete', 'Essen', 'Tanken', 'Hobby'],
+    datasets: [
+      {
+        label: 'Ausgaben',
+        data: result.value.map((item: TransactionData) => item.amount),
+        backgroundColor: [
+          'rgba(255, 99, 132, 1)',
+          'rgba(54, 162, 235, 1)',
+          'rgba(255, 206, 86, 1)',
+          'rgba(75, 192, 192, 1)',
+        ],
+        borderColor: '#fff',
+        borderWidth: 1,
+      }
+    ]
+  };
+}
 </script>
 
 
@@ -117,6 +169,19 @@ const barOptions = {
   background-color: #ffffff;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+
+  .no-items-hint-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+
+    p {
+      text-align: center;
+      font-size: 1.2rem;
+      color: #000000;
+    }
+  }
 }
 
 .csv-input-wrapper {
