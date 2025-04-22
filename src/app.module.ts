@@ -12,6 +12,7 @@ import { Transaction } from './transaction/entities/transaction.entity';
 import { TransactionType } from './transaction/entities/transactiontype.entity';
 import { TransactionModule } from './transaction/transaction.module';
 import { TransactionHasType } from './transaction/entities/transactionhastype.entity';
+import { CsvuploadModule } from './csvupload/csvupload.module';
 
 @Module({
   imports: [
@@ -24,6 +25,8 @@ import { TransactionHasType } from './transaction/entities/transactionhastype.en
     UsersModule,
     AuthModule,
     TransactionModule,
+    CsvuploadModule,
+
     TypeOrmModule.forRootAsync({
       useFactory: (configService: ConfigService) => {
         const dbConfig = configService.get<DatabaseConfig>('database');
