@@ -1,5 +1,6 @@
 <template>
-  <div class="dashboard-wrapper">
+  <Sidemenu :isOpen="isSidebarOpen" @toggle="toggleSidebar" />
+  <div :class="['dashboard-wrapper', { shifted: isSidebarOpen }]">
     <div class="chart-wrapper data-wrapper">
       <template v-if="result.length > 0">
         <Doughnut :data="data" :options="options" />
@@ -20,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
 import {
   Chart as ChartJS,
   Title,
@@ -33,7 +35,7 @@ import {
 } from 'chart.js';
 import { Doughnut, Bar } from 'vue-chartjs';
 import CSVUploader from './CSVUploader.vue';
-import { onMounted, ref } from 'vue';
+import Sidemenu from './Sidemenu.vue';
 import api from '../services/api';
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement);
@@ -46,7 +48,12 @@ interface TransactionData {
   description: string;
 }
 
-let result = ref<TransactionData[]>([]);
+const isSidebarOpen = ref(false);
+const toggleSidebar = () => {
+  isSidebarOpen.value = !isSidebarOpen.value;
+};
+
+const result = ref<TransactionData[]>([]);
 
 const data = ref<ChartData<'doughnut'>>({
   labels: [],
@@ -127,34 +134,38 @@ async function handelAccessToken(): Promise<void> {
   }
 }
 
-  function displayDoughnutChart(): void {
-    data.value = {
-      labels: ['Miete', 'Essen', 'Tanken', 'Hobby'],
-      datasets: [
-        {
-          label: 'Ausgaben',
-          data: result.value.map((item: TransactionData) => item.amount),
-          backgroundColor: [
-            'rgba(255, 99, 132, 1)',
-            'rgba(54, 162, 235, 1)',
-            'rgba(255, 206, 86, 1)',
-            'rgba(75, 192, 192, 1)',
-          ],
-          borderColor: '#fff',
-          borderWidth: 1,
-        }
-      ]
-    };
+function displayDoughnutChart(): void {
+  data.value = {
+    labels: ['Miete', 'Essen', 'Tanken', 'Hobby'],
+    datasets: [
+      {
+        label: 'Ausgaben',
+        data: result.value.map((item: TransactionData) => item.amount),
+        backgroundColor: [
+          'rgba(255, 99, 132, 1)',
+          'rgba(54, 162, 235, 1)',
+          'rgba(255, 206, 86, 1)',
+          'rgba(75, 192, 192, 1)',
+        ],
+        borderColor: '#fff',
+        borderWidth: 1,
+      }
+    ]
+  };
 }
 </script>
 
-
 <style scoped>
-
 .dashboard-wrapper {
   display: flex;
   flex-wrap: wrap;
   gap: 2rem;
+  margin-left: 0;
+  transition: margin-left 0.3s ease;
+}
+
+.dashboard-wrapper.shifted {
+  margin-left: 250px;
 }
 
 .data-wrapper {

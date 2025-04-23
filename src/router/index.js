@@ -5,7 +5,7 @@ import Dashboard from '../components/Dashboard.vue';
 
 
 const routes = [
-  { path: '/', name: 'Login', component: Login },
+  { path: '/', name: 'Login', component: Dashboard },
   { path: '/register', name: 'Register', component: Register },
   { path: '/dashboard', name: 'Dashboard', component: Dashboard },
 ];
