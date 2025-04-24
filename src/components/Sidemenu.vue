@@ -1,15 +1,11 @@
 <template>
   <div class="sidebar-container">
-    <button class="menu-button" @click="$emit('toggle')">
-      ☰
-    </button>
+    <button class="menu-button" @click="$emit('toggle')">☰</button>
 
     <div v-if="isOpen" class="sidebar-overlay" @click="$emit('toggle')"></div>
 
     <aside :class="['sidebar', { open: isOpen }]">
-      <button class="close-button" @click="$emit('toggle')">
-        ✖
-      </button>
+      <button class="close-button" @click="$emit('toggle')">✖</button>
       <nav class="nav-list">
         <ul>
           <li><router-link to="/dashboard">Dashboard</router-link></li>
@@ -22,7 +18,6 @@
 </template>
 
 <script setup lang="ts">
-
 defineProps<{
   isOpen: boolean;
 }>();

@@ -3,7 +3,11 @@
     <header class="app-header">
       <div class="header-content">
         <div class="item-media">
-          <img src="./components/icons/capimate_logo.png" alt="logo" class="app-logo"/>
+          <img
+            src="./components/icons/capimate_logo.png"
+            alt="logo"
+            class="app-logo"
+          />
         </div>
         <h1><span class="title-highlight">Capimate</span></h1>
       </div>
@@ -24,5 +28,5 @@ const authStore = useAuthStore();
 const logout = () => {
   localStorage.removeItem('accessToken');
   window.location.href = '/';
-}
+};
 </script>

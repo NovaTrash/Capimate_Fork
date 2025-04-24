@@ -42,7 +42,7 @@ api.interceptors.response.use(
         {},
         {
           headers: {
-            'Authorization': `Bearer ${refreshToken}`,
+            Authorization: `Bearer ${refreshToken}`,
           },
         }
       );

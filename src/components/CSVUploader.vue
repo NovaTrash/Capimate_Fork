@@ -14,14 +14,18 @@
       <button type="submit" :disabled="!file">CSV hochladen</button>
     </form>
 
-    <p v-if="message" :class="{ success: success, error: !success }">{{ message }}</p>
+    <p v-if="message" :class="{ success: success, error: !success }">
+      {{ message }}
+    </p>
 
     <div v-if="preview.length > 0" class="preview">
       <h3>CSV Vorschau (erste 5 Zeilen):</h3>
       <table>
         <thead>
           <tr>
-            <th v-for="(key, i) in Object.keys(preview[0])" :key="i">{{ key }}</th>
+            <th v-for="(key, i) in Object.keys(preview[0])" :key="i">
+              {{ key }}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -35,52 +39,52 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import Papa from 'papaparse'
+import { ref } from 'vue';
+import Papa from 'papaparse';
 
-const file = ref<File | null>(null)
-const message = ref<string | null>(null)
-const success = ref<boolean>(false)
-const preview = ref<Array<Record<string, string>>>([])
-const fileInput = ref<HTMLInputElement | null>(null)
-const isDragOver = ref(false)
+const file = ref<File | null>(null);
+const message = ref<string | null>(null);
+const success = ref<boolean>(false);
+const preview = ref<Array<Record<string, string>>>([]);
+const fileInput = ref<HTMLInputElement | null>(null);
+const isDragOver = ref(false);
 
 function handleFile(event: Event): void {
-  const target = event.target as HTMLInputElement
+  const target = event.target as HTMLInputElement;
   if (target.files && target.files.length > 0) {
-    setFile(target.files[0])
+    setFile(target.files[0]);
   }
 }
 
 function handleDrop(event: DragEvent): void {
-  const droppedFile = event.dataTransfer?.files?.[0]
+  const droppedFile = event.dataTransfer?.files?.[0];
   if (droppedFile) {
-    setFile(droppedFile)
-    if (fileInput.value) fileInput.value.value = ''
+    setFile(droppedFile);
+    if (fileInput.value) fileInput.value.value = '';
   }
 }
 
 function handleDragOver(event: DragEvent): void {
-  isDragOver.value = true
+  isDragOver.value = true;
 }
 
 function handleDragEnter(event: DragEvent): void {
-  isDragOver.value = true
+  isDragOver.value = true;
 }
 
 function handleDragLeave(event: DragEvent): void {
-  isDragOver.value = false
+  isDragOver.value = false;
 }
 
 function setFile(selectedFile: File): void {
   if (selectedFile.type !== 'text/csv') {
-    message.value = 'Bitte nur CSV-Dateien hochladen.'
-    success.value = false
-    return
+    message.value = 'Bitte nur CSV-Dateien hochladen.';
+    success.value = false;
+    return;
   }
 
-  file.value = selectedFile
-  parseCSVPreview(selectedFile)
+  file.value = selectedFile;
+  parseCSVPreview(selectedFile);
 }
 
 function parseCSVPreview(selectedFile: File): void {
@@ -88,41 +92,60 @@ function parseCSVPreview(selectedFile: File): void {
     header: true,
     skipEmptyLines: true,
     complete(results) {
-      preview.value = results.data
+      preview.value = results.data;
     },
-  })
+  });
 }
 
 async function uploadCSV(): Promise<void> {
-  if (!file.value) return
-
-  const csvData = preview.value.map((row) => ({
-    userId: row['userId'],
-    amount: parseFloat(row['amount']),
-    transactionDate: row['transactionDate'],
-    description: row['description'],
-    transactionTypes: row['transactionTypes'] ? row['transactionTypes'].split(',') : [],
-  }))
+  if (!file.value) return;
 
   try {
+    // 1. CSV parsen
+    const parsedData = await new Promise<Record<string, string>[]>(
+      (resolve, reject) => {
+        Papa.parse(file.value as File, {
+          header: true,
+          skipEmptyLines: true,
+          complete: (results) =>
+            resolve(results.data as Record<string, string>[]), 
+          error: (err) => reject(err),
+        });
+      }
+    );
+
+    const transformedData = parsedData.map((row) => {
+      return {
+        amount: parseFloat(row.amount), 
+        transactionDate: row.transactionDate,
+        description: row.description,
+      };
+    });
+
+    const accessToken = localStorage.getItem('accessToken');
+    if (!accessToken) {
+      throw new Error('Kein AccessToken gefunden.');
+    }
+
     const res = await fetch('http://localhost:3000/csvupload', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`, 
       },
-      body: JSON.stringify(csvData),
-    })
+      body: JSON.stringify(transformedData),
+    });
 
     if (!res.ok) {
-      throw new Error('Fehler beim Hochladen.')
+      throw new Error('Fehler beim Hochladen.');
     }
 
-    const data = await res.json()
-    message.value = `Datei erfolgreich hochgeladen (${data.rows} Zeilen)`
-    success.value = true
+    const data = await res.json();
+    message.value = `Datei erfolgreich hochgeladen (${data.rows} Zeilen)`;
+    success.value = true;
   } catch (error) {
-    message.value = (error as Error).message
-    success.value = false
+    message.value = (error as Error).message;
+    success.value = false;
   }
 }
 </script>
@@ -170,7 +193,8 @@ table {
   border-collapse: collapse;
 }
 
-th, td {
+th,
+td {
   border: 1px solid #ddd;
   padding: 0.5rem;
 }

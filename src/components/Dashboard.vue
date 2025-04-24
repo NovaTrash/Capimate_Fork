@@ -38,7 +38,15 @@ import CSVUploader from './CSVUploader.vue';
 import Sidemenu from './Sidemenu.vue';
 import api from '../services/api';
 
-ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement);
+ChartJS.register(
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  CategoryScale,
+  LinearScale,
+  BarElement
+);
 
 interface TransactionData {
   id: string;
@@ -73,16 +81,16 @@ const options = {
       position: 'top' as const,
       labels: {
         font: {
-          size: 14
-        }
-      }
+          size: 14,
+        },
+      },
     },
     title: {
       display: true,
       text: 'Ausgaben',
       font: {
-        size: 18
-      }
+        size: 18,
+      },
     },
   },
 };
@@ -101,8 +109,8 @@ const barData = {
       ],
       borderColor: 'transparent',
       borderWidth: 1,
-    }
-  ]
+    },
+  ],
 };
 
 const barOptions = {
@@ -120,8 +128,8 @@ const barOptions = {
   scales: {
     y: {
       beginAtZero: true,
-    }
-  }
+    },
+  },
 };
 
 async function handelAccessToken(): Promise<void> {
@@ -149,8 +157,8 @@ function displayDoughnutChart(): void {
         ],
         borderColor: '#fff',
         borderWidth: 1,
-      }
-    ]
+      },
+    ],
   };
 }
 </script>
