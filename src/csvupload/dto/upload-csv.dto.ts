@@ -7,9 +7,6 @@ import {
 } from 'class-validator';
 
 export class CsvUploadItemDto {
-  @IsString()
-  userId: string;
-
   @IsNumber()
   amount: number;
 

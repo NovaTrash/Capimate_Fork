@@ -1,13 +1,18 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Headers } from '@nestjs/common';
 import { CsvuploadService } from './csvupload.service';
 import { CsvUploadItemDto } from './dto/upload-csv.dto';
+import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 @Controller('csvupload')
 export class CsvuploadController {
   constructor(private readonly csvuploadService: CsvuploadService) {}
 
   @Post()
-  importCSV(@Body() body: CsvUploadItemDto[]): { rows: number } {
-    this.csvuploadService.saveData(body);
+  importCSV(
+    @Headers('Authorization') accessToken: string,
+    @Body() body: CsvUploadItemDto[],
+  ): { rows: number } {
+    const userId = extractUserIdFromToken(accessToken);
+    this.csvuploadService.saveData(userId, body);
     return { rows: body.length };
   }
 }

@@ -12,14 +12,14 @@ export class CsvuploadService {
   jeweiligen nutzer angesprochen werden.
   */
 
-  saveData(data: CsvUploadItemDto[]) {
+  saveData(userId: string, data: CsvUploadItemDto[]): void {
     for (const entry of data) {
       const transaction = new Transaction();
-      transaction.userId = entry.userId;
+      transaction.userId = userId;
       transaction.amount = entry.amount;
-      transaction.description = entry.description;
       transaction.transactionDate = new Date(entry.transactionDate);
-      this.transactionService.createTransaction(transaction);
+      transaction.description = entry.description;
+      void this.transactionService.createTransaction(transaction);
     }
   }
 }
