@@ -135,6 +135,7 @@ const barOptions = {
 async function handelAccessToken(): Promise<void> {
   try {
     const response = await api.get<TransactionData[]>('/transaction');
+    await loadTransactionTypes();
     result.value = response.data;
     displayDoughnutChart();
   } catch (error) {
@@ -160,6 +161,10 @@ function displayDoughnutChart(): void {
       },
     ],
   };
+}
+
+async function loadTransactionTypes(): Promise<void> {
+  await api.get('/transaction-types');
 }
 </script>
 

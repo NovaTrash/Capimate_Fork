@@ -156,7 +156,7 @@ async function uploadCSV(): Promise<void> {
   height: 100%;
   text-align: center;
   border-radius: 8px;
-  overflow: hidden; /* Verhindert, dass der Container sich vergrößert */
+  overflow: scroll;
   position: relative;
   transition: background-color 0.3s ease;
 }
