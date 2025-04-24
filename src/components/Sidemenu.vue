@@ -7,7 +7,9 @@
     <div v-if="isOpen" class="sidebar-overlay" @click="$emit('toggle')"></div>
 
     <aside :class="['sidebar', { open: isOpen }]">
-      <button class="close-button" @click="$emit('toggle')">✖</button>
+      <button class="close-button" @click="$emit('toggle')">
+        ✖
+      </button>
       <nav class="nav-list">
         <ul>
           <li><router-link to="/dashboard">Dashboard</router-link></li>
