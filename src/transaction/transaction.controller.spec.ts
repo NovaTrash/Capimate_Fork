@@ -15,6 +15,7 @@ describe('TransactionController', () => {
       amount: 100,
       transactionDate: new Date(),
       description: 'Test transaction',
+      transactionTypeId: '1',
     },
     {
       id: '2',
@@ -22,6 +23,7 @@ describe('TransactionController', () => {
       amount: 200,
       transactionDate: new Date(),
       description: 'Test transaction',
+      transactionTypeId: '2',
     },
   ];
 
@@ -79,6 +81,7 @@ describe('TransactionController', () => {
       amount: 300,
       transactionDate: new Date(),
       description: 'New transaction',
+      transactionTypeId: '3',
     };
 
     const result = await controller.createTransaction(transaction);

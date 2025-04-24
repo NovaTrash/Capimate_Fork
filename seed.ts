@@ -2,11 +2,13 @@ import { NestFactory } from '@nestjs/core';
 import { UsersService } from './src/users/users.service';
 import { AppModule } from './src/app.module';
 import { User } from './src/users/entities/user.entity';
+import { TransactionTypeService } from './src/transaction/types/transaction-type.service';
+import { TransactionType } from './src/transaction/entities/transaction-type.entity';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
   const userService: UsersService = app.get(UsersService);
-
+  const transactionTypeService = app.get(TransactionTypeService);
   if (!userService) {
     return;
   }
@@ -32,6 +34,19 @@ async function bootstrap() {
   newNonAdminUser.isAdminRole = false;
 
   await userService.create(newNonAdminUser);
+
+  const transactionTypes: string[] = ['shopping', 'food', 'rent'];
+  const transactionTypeEntities: TransactionType[] = [];
+
+  transactionTypes.forEach((type) => {
+    const transactionType = new TransactionType();
+    transactionType.name = type;
+    transactionTypeEntities.push(transactionType);
+  });
+
+  for (const transactionType of transactionTypeEntities) {
+    await transactionTypeService.create(transactionType);
+  }
 
   await app.close();
 }

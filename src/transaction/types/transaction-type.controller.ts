@@ -1,5 +1,5 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { TransactionTypeService } from './transactionType.service';
+import { TransactionTypeService } from './transaction-type.service';
 
 @Controller('transaction-types')
 export class TransactionTypeController {
@@ -12,6 +12,6 @@ export class TransactionTypeController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.service.findeOne(id);
+    return this.service.findOne(id);
   }
 }

@@ -15,5 +15,8 @@ export class Transaction {
   transactionDate: Date;
 
   @Column({ nullable: true })
+  transactionTypeId: string;
+
+  @Column({ nullable: true })
   description: string;
 }

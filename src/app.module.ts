@@ -9,10 +9,10 @@ import { DatabaseConfig } from './config/config.interface';
 import databaseConfig from './config/database.config';
 import { AuthModule } from './auth/auth.module';
 import { Transaction } from './transaction/entities/transaction.entity';
-import { TransactionType } from './transaction/entities/transactiontype.entity';
+import { TransactionType } from './transaction/entities/transaction-type.entity';
 import { TransactionModule } from './transaction/transaction.module';
-import { TransactionHasType } from './transaction/entities/transactionhastype.entity';
 import { CsvuploadModule } from './csvupload/csvupload.module';
+import { TransactionTypeModule } from './transaction/types/transaction-type.module';
 
 @Module({
   imports: [
@@ -26,6 +26,7 @@ import { CsvuploadModule } from './csvupload/csvupload.module';
     AuthModule,
     TransactionModule,
     CsvuploadModule,
+    TransactionTypeModule,
 
     TypeOrmModule.forRootAsync({
       useFactory: (configService: ConfigService) => {
@@ -39,7 +40,7 @@ import { CsvuploadModule } from './csvupload/csvupload.module';
           password: dbConfig ? dbConfig.password : 'nestpassword',
           database: dbConfig ? dbConfig.name : 'nestdb',
           autoLoadEntities: true,
-          entities: [User, Transaction, TransactionType, TransactionHasType],
+          entities: [User, Transaction, TransactionType],
           synchronize: true,
           ssl:
             process.env.NODE_ENV === 'production'
