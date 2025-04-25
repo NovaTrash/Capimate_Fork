@@ -45,4 +45,9 @@ describe('TransactionTypeController', () => {
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
+
+  it('should return all transaction types', async () => {
+    const result = await service.findAll();
+    expect(result).toEqual(mokedTransactionTypes);
+  });
 });
