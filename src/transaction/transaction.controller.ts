@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Post, Query } from '@nestjs/common';
 import { Transaction } from './entities/transaction.entity';
 import { TransactionService } from './transaction.service';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
@@ -14,6 +14,19 @@ export class TransactionController {
     const userId = extractUserIdFromToken(accessToken);
 
     return this.transactionService.findAllByUserId(userId);
+  }
+
+  @Get('months')
+  public async findTransactionsForMonths(
+    @Headers('Authorization') accessToken: string,
+    @Query('numberOfMonths') numberOfMonths: number,
+  ): Promise<Transaction[] | null> {
+    const userId = extractUserIdFromToken(accessToken);
+
+    return this.transactionService.findTransactionsForMonths(
+      userId,
+      numberOfMonths,
+    );
   }
 
   @Post()

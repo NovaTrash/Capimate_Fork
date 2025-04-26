@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Transaction } from './entities/transaction.entity';
-import { Repository } from 'typeorm';
+import { MoreThanOrEqual, Repository } from 'typeorm';
 
 @Injectable()
 export class TransactionService {
@@ -20,5 +20,16 @@ export class TransactionService {
 
   public createTransaction(transaction: Transaction): Promise<Transaction> {
     return this.transactionRepository.save(transaction);
+  }
+
+  public findTransactionsForMonths(userId: string, numberOfMonths: number) {
+    return this.transactionRepository.find({
+      where: {
+        userId,
+        transactionDate: MoreThanOrEqual(
+          new Date().setMonth(new Date().getMonth() - numberOfMonths),
+        ),
+      },
+    });
   }
 }

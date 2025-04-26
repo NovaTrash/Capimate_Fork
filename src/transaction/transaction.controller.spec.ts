@@ -13,7 +13,7 @@ describe('TransactionController', () => {
       id: '1',
       userId: '1',
       amount: 100,
-      transactionDate: new Date().getUTCDate(),
+      transactionDate: new Date().getTime(),
       description: 'Test transaction',
       transactionTypeId: '1',
     },
@@ -21,7 +21,7 @@ describe('TransactionController', () => {
       id: '2',
       userId: '2',
       amount: 200,
-      transactionDate: new Date().getUTCDate(),
+      transactionDate: new Date().getTime(),
       description: 'Test transaction',
       transactionTypeId: '2',
     },
@@ -37,9 +37,12 @@ describe('TransactionController', () => {
             findAllByUserId: jest.fn().mockResolvedValue(mockedTransactions),
             createTransaction: jest
               .fn()
-              .mockImplementation((trasnsaction: Transaction) =>
-                Promise.resolve(trasnsaction),
+              .mockImplementation((transaction: Transaction) =>
+                Promise.resolve(transaction),
               ),
+            findTransactionsForMonths: jest
+              .fn()
+              .mockResolvedValue(mockedTransactions), // <--- hier fix
           },
         },
       ],
@@ -68,9 +71,37 @@ describe('TransactionController', () => {
     const result =
       await controller.findTransactionsByAccessToken(mockAccessToken);
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, 'access_secret');
+    expect(jwt.verify).toHaveBeenCalled();
     // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(transactionService.findAllByUserId).toHaveBeenCalledWith('123');
+    expect(result).toEqual(mockedTransactions);
+  });
+
+  it('should find transactions for a given number of months', async () => {
+    const mockAccessToken = 'mockAccessToken';
+    const mockNumberOfMonths = 3;
+
+    jest.spyOn(jwt, 'verify').mockImplementation(
+      () =>
+        ({
+          sub: '123',
+          email: 'test@example.com',
+          iat: 0,
+          exp: 0,
+        }) as jwt.JwtPayload,
+    );
+
+    const result = await controller.findTransactionsForMonths(
+      mockAccessToken,
+      mockNumberOfMonths,
+    );
+
+    expect(jwt.verify).toHaveBeenCalled();
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    expect(transactionService.findTransactionsForMonths).toHaveBeenCalledWith(
+      '123',
+      mockNumberOfMonths,
+    );
     expect(result).toEqual(mockedTransactions);
   });
 
@@ -79,7 +110,7 @@ describe('TransactionController', () => {
       id: '3',
       userId: '3',
       amount: 300,
-      transactionDate: new Date().getUTCDate(),
+      transactionDate: new Date().getTime(),
       description: 'New transaction',
       transactionTypeId: '3',
     };

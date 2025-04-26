@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TransactionService } from './transaction.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Transaction } from './entities/transaction.entity';
-import { Repository } from 'typeorm';
+import { MoreThanOrEqual, Repository } from 'typeorm';
 
 describe('TransactionService', () => {
   let service: TransactionService;
@@ -69,6 +69,38 @@ describe('TransactionService', () => {
     expect(transactions).toEqual(result);
     // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(repository.find).toHaveBeenCalledWith({ where: { userId } });
+  });
+
+  it('should return transactions for the last number of months', async () => {
+    const result: Transaction[] = [
+      {
+        id: '1',
+        userId: 'user1',
+        amount: 100.0,
+        transactionDate: new Date().getTime(),
+        transactionTypeId: 'type1',
+        description: 'Test Transaction',
+      },
+    ];
+    const userId = 'user1';
+    const numberOfMonths = 3;
+    const dateThreshold = new Date();
+    dateThreshold.setMonth(dateThreshold.getMonth() - numberOfMonths);
+
+    jest.spyOn(repository, 'find').mockResolvedValue(result);
+
+    const transactions = await service.findTransactionsForMonths(
+      userId,
+      numberOfMonths,
+    );
+    expect(transactions).toEqual(result);
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    expect(repository.find).toHaveBeenCalledWith({
+      where: {
+        userId,
+        transactionDate: MoreThanOrEqual(dateThreshold.getTime()),
+      },
+    });
   });
 
   it('should create a transaction', async () => {
