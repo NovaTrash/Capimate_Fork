@@ -42,7 +42,7 @@ describe('TransactionController', () => {
               ),
             findTransactionsForMonths: jest
               .fn()
-              .mockResolvedValue(mockedTransactions), // <--- hier fix
+              .mockResolvedValue(mockedTransactions),
           },
         },
       ],
