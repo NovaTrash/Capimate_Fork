@@ -51,10 +51,15 @@ ChartJS.register(
 interface TransactionData {
   id: string;
   userId: string;
-  amount: number;
+  amount: string;
   transactionDate: string;
   description: string;
   transactionTypeId: string;
+}
+
+export interface TransactionType {
+  id: string;
+  name: string;
 }
 
 const isSidebarOpen = ref(false);
@@ -135,24 +140,29 @@ const barOptions = {
 
 async function handelAccessToken(): Promise<void> {
   try {
-    const response = await api.get<TransactionData[]>('/transaction');
-    const categories = await loadTransactionTypes();
-    result.value = response.data;
-    displayDoughnutChart(categories);
+    const response = await loadTransactions();
+    const transactionTypes = await loadTransactionTypes();
+    result.value = response;
+    const amounts = await getTransactionAmountPerTransactionType(
+      response,
+      transactionTypes
+    );
+    displayDoughnutChart(amounts, transactionTypes);
   } catch (error) {
     console.error('Fehler beim Abrufen der Daten:', error);
   }
 }
 
 function displayDoughnutChart(
-  catregories: { id: string; name: string }[]
+  amounts: { id: string; amount: number }[],
+  transactionTypes: TransactionType[]
 ): void {
   data.value = {
-    labels: catregories.map((item) => item.name),
+    labels: transactionTypes.map((item) => item.name),
     datasets: [
       {
         label: 'Ausgaben',
-        data: result.value.map((item: TransactionData) => item.amount),
+        data: amounts.map((item) => item.amount),
         backgroundColor: [
           'rgba(255, 99, 132, 1)',
           'rgba(54, 162, 235, 1)',
@@ -167,7 +177,7 @@ function displayDoughnutChart(
   };
 }
 
-async function loadTransactionTypes(): Promise<{ id: string; name: string }[]> {
+async function loadTransactionTypes(): Promise<TransactionType[]> {
   const transactionTypeEntities =
     await api.get<{ id: string; name: string }[]>(`/transaction-types`);
 
@@ -175,6 +185,45 @@ async function loadTransactionTypes(): Promise<{ id: string; name: string }[]> {
     id: item.id,
     name: item.name,
   }));
+}
+
+async function loadTransactions(): Promise<TransactionData[]> {
+  const response = await api.get<TransactionData[]>('/transaction');
+
+  return response.data;
+}
+
+async function getTransactionAmountPerTransactionType(
+  transactions: TransactionData[],
+  transactionTypes: TransactionType[]
+): Promise<{ id: string; amount: number }[]> {
+  const transactionTypeMap = new Map<string, number>();
+
+  transactionTypes.forEach((transactionType) => {
+    transactionTypeMap.set(transactionType.id, 0);
+  });
+
+  addTransactionAmountPerType(transactionTypeMap, transactions);
+
+  return Array.from(transactionTypeMap.entries()).map(([id, amount]) => ({
+    id,
+    amount,
+  }));
+}
+
+function addTransactionAmountPerType(
+  transactionTypeMap: Map<string, number>,
+  transactions: TransactionData[]
+): void {
+  transactions.forEach((transaction) => {
+    const currentAmount = transactionTypeMap.get(transaction.transactionTypeId);
+    if (currentAmount !== undefined) {
+      transactionTypeMap.set(
+        transaction.transactionTypeId,
+        currentAmount + parseFloat(transaction.amount)
+      );
+    }
+  });
 }
 </script>
 
