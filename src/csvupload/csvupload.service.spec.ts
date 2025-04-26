@@ -33,12 +33,12 @@ describe('CsvuploadService', () => {
     const csvData: CsvUploadItemDto[] = [
       {
         amount: 10.5,
-        transactionDate: '2024-12-01',
+        transactionDate: 1745660927915,
         description: 'Test 1',
       },
       {
         amount: 20,
-        transactionDate: '2024-12-02',
+        transactionDate: 1745660927915,
         description: 'Test 2',
       },
     ];
@@ -53,7 +53,7 @@ describe('CsvuploadService', () => {
         userId: 'test-user-id',
         amount: 10.5,
         description: 'Test 1',
-        transactionDate: new Date('2024-12-01'),
+        transactionDate: 1745660927915,
       }),
     );
     // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -62,7 +62,7 @@ describe('CsvuploadService', () => {
         userId: 'test-user-id',
         amount: 20,
         description: 'Test 2',
-        transactionDate: new Date('2024-12-02'),
+        transactionDate: 1745660927915,
       }),
     );
   });

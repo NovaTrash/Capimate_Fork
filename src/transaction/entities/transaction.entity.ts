@@ -11,8 +11,8 @@ export class Transaction {
   @Column('decimal', { precision: 10, scale: 2 })
   amount: number;
 
-  @Column('date')
-  transactionDate: Date;
+  @Column('bigint')
+  transactionDate: number;
 
   @Column({ nullable: true })
   transactionTypeId: string;

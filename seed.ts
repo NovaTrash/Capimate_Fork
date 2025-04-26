@@ -19,7 +19,9 @@ async function bootstrap() {
   newUser.name = 'adminLastName';
   newUser.email = 'adminEmail@mail.com';
   newUser.password = 'adminPassword';
-  newUser.birthdate = '2000-01-01';
+  newUser.birthdate = new Date(
+    new Date().setUTCFullYear(new Date().getUTCFullYear() - 18),
+  ).getTime();
   newUser.isAdminRole = true;
 
   await userService.create(newUser);
@@ -30,7 +32,9 @@ async function bootstrap() {
   newNonAdminUser.name = 'NonAdminLastName';
   newNonAdminUser.email = 'nonAdminEmail@mail.com';
   newNonAdminUser.password = 'nonAdminPassword';
-  newNonAdminUser.birthdate = '2000-01-01';
+  newNonAdminUser.birthdate = new Date(
+    new Date().setUTCFullYear(new Date().getUTCFullYear() - 20),
+  ).getTime();
   newNonAdminUser.isAdminRole = false;
 
   await userService.create(newNonAdminUser);

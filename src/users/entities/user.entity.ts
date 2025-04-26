@@ -14,8 +14,8 @@ export class User {
   @Column()
   firstName: string;
 
-  @Column('date')
-  birthdate: string;
+  @Column('bigint')
+  birthdate: number;
 
   @Column()
   password: string;

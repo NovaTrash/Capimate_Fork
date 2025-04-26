@@ -17,7 +17,7 @@ export class CsvuploadService {
       const transaction = new Transaction();
       transaction.userId = userId;
       transaction.amount = entry.amount;
-      transaction.transactionDate = new Date(entry.transactionDate);
+      transaction.transactionDate = entry.transactionDate;
       transaction.description = entry.description;
       void this.transactionService.createTransaction(transaction);
     }

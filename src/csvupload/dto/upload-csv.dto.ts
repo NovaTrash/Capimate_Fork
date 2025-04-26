@@ -2,7 +2,6 @@ import {
   IsString,
   IsNumber,
   IsArray,
-  IsDateString,
   IsOptional,
 } from 'class-validator';
 
@@ -10,8 +9,8 @@ export class CsvUploadItemDto {
   @IsNumber()
   amount: number;
 
-  @IsDateString()
-  transactionDate: string;
+  @IsNumber()
+  transactionDate: number;
 
   @IsString()
   description: string;

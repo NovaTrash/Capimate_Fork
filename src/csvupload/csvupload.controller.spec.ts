@@ -36,12 +36,12 @@ describe('CsvuploadController', () => {
     const csvData: CsvUploadItemDto[] = [
       {
         amount: 10,
-        transactionDate: '2024-12-01',
+        transactionDate: new Date().getTime(),
         description: 'Test 1',
       },
       {
         amount: 20,
-        transactionDate: '2024-12-02',
+        transactionDate: new Date().getTime(),
         description: 'Test 2',
       },
     ];
