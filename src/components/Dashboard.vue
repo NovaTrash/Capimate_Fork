@@ -54,6 +54,7 @@ interface TransactionData {
   amount: number;
   transactionDate: string;
   description: string;
+  transactionTypeId: string;
 }
 
 const isSidebarOpen = ref(false);
@@ -135,17 +136,17 @@ const barOptions = {
 async function handelAccessToken(): Promise<void> {
   try {
     const response = await api.get<TransactionData[]>('/transaction');
-    await loadTransactionTypes();
+    const categories = await loadTransactionTypes();
     result.value = response.data;
-    displayDoughnutChart();
+    displayDoughnutChart(categories);
   } catch (error) {
     console.error('Fehler beim Abrufen der Daten:', error);
   }
 }
 
-function displayDoughnutChart(): void {
+function displayDoughnutChart(catregories: { id: string, name: string }[]): void {
   data.value = {
-    labels: ['Miete', 'Essen', 'Tanken', 'Hobby'],
+    labels: catregories.map((item) => item.name),
     datasets: [
       {
         label: 'Ausgaben',
@@ -155,6 +156,7 @@ function displayDoughnutChart(): void {
           'rgba(54, 162, 235, 1)',
           'rgba(255, 206, 86, 1)',
           'rgba(75, 192, 192, 1)',
+          'rgba(153, 102, 255, 1)',
         ],
         borderColor: '#fff',
         borderWidth: 1,
@@ -163,8 +165,14 @@ function displayDoughnutChart(): void {
   };
 }
 
-async function loadTransactionTypes(): Promise<void> {
-  await api.get('/transaction-types');
+async function loadTransactionTypes(): Promise<{ id: string; name: string }[]> {
+  const transactionTypeEntities =
+    await api.get<{ id: string; name: string }[]>(`/transaction-types`);
+
+  return transactionTypeEntities.data.map((item) => ({
+    id: item.id,
+    name: item.name,
+  }));
 }
 </script>
 

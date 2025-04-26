@@ -117,7 +117,7 @@ async function uploadCSV(): Promise<void> {
     const transformedData = parsedData.map((row) => {
       return {
         amount: parseFloat(row.amount), 
-        transactionDate: row.transactionDate,
+        transactionDate: new Date(row.transactionDate).getTime(),
         description: row.description,
       };
     });

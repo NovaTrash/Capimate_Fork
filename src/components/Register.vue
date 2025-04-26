@@ -59,7 +59,7 @@ const register = async () => {
         firstName: firstName.value,
         password: password.value,
         password_confirmation: passwordConfirmation.value,
-        birthdate: birthdate.value,
+        birthdate: new Date(birthdate.value).getTime(),
       }),
     });
 
