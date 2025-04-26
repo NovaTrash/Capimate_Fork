@@ -144,7 +144,9 @@ async function handelAccessToken(): Promise<void> {
   }
 }
 
-function displayDoughnutChart(catregories: { id: string, name: string }[]): void {
+function displayDoughnutChart(
+  catregories: { id: string; name: string }[]
+): void {
   data.value = {
     labels: catregories.map((item) => item.name),
     datasets: [

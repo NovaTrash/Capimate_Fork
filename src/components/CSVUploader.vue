@@ -108,7 +108,7 @@ async function uploadCSV(): Promise<void> {
           header: true,
           skipEmptyLines: true,
           complete: (results) =>
-            resolve(results.data as Record<string, string>[]), 
+            resolve(results.data as Record<string, string>[]),
           error: (err) => reject(err),
         });
       }
@@ -116,7 +116,7 @@ async function uploadCSV(): Promise<void> {
 
     const transformedData = parsedData.map((row) => {
       return {
-        amount: parseFloat(row.amount), 
+        amount: parseFloat(row.amount),
         transactionDate: new Date(row.transactionDate).getTime(),
         description: row.description,
       };
@@ -131,7 +131,7 @@ async function uploadCSV(): Promise<void> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken}`, 
+        Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify(transformedData),
     });
