@@ -5,11 +5,7 @@
     <input v-model="name" type="text" placeholder="Name" />
     <input v-model="firstName" type="text" placeholder="Vorname" />
     <input v-model="password" type="password" placeholder="Passwort" />
-    <input
-      v-model="passwordConfirmation"
-      type="password"
-      placeholder="Passwort bestaetigen"
-    />
+    <input v-model="passwordConfirmation" type="password" placeholder="Passwort bestaetigen" />
     <input v-model="birthdate" type="date" />
     <button @click="register">Registrieren</button>
     <div class="accept_tos_wrapper">

@@ -22,31 +22,13 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import {
-  Chart as ChartJS,
-  Title,
-  Tooltip,
-  Legend,
-  ArcElement,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  ChartData,
-} from 'chart.js';
+import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement, ChartData } from 'chart.js';
 import { Doughnut, Bar } from 'vue-chartjs';
 import CSVUploader from './CSVUploader.vue';
 import Sidemenu from './Sidemenu.vue';
 import api from '../services/api';
 
-ChartJS.register(
-  Title,
-  Tooltip,
-  Legend,
-  ArcElement,
-  CategoryScale,
-  LinearScale,
-  BarElement
-);
+ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement);
 
 interface TransactionData {
   id: string;
@@ -107,12 +89,7 @@ const barData = {
     {
       label: 'Einnahmen',
       data: [500, 700, 600, 800],
-      backgroundColor: [
-        'rgba(255, 99, 132, 1)',
-        'rgba(54, 162, 235, 1)',
-        'rgba(255, 206, 86, 1)',
-        'rgba(75, 192, 192, 1)',
-      ],
+      backgroundColor: ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)'],
       borderColor: 'transparent',
       borderWidth: 1,
     },
@@ -143,20 +120,14 @@ async function handelAccessToken(): Promise<void> {
     const response = await loadTransactions();
     const transactionTypes = await loadTransactionTypes();
     result.value = response;
-    const amounts = await getTransactionAmountPerTransactionType(
-      response,
-      transactionTypes
-    );
+    const amounts = await getTransactionAmountPerTransactionType(response, transactionTypes);
     displayDoughnutChart(amounts, transactionTypes);
   } catch (error) {
     console.error('Fehler beim Abrufen der Daten:', error);
   }
 }
 
-function displayDoughnutChart(
-  amounts: { id: string; amount: number }[],
-  transactionTypes: TransactionType[]
-): void {
+function displayDoughnutChart(amounts: { id: string; amount: number }[], transactionTypes: TransactionType[]): void {
   data.value = {
     labels: transactionTypes.map((item) => item.name),
     datasets: [
@@ -178,8 +149,7 @@ function displayDoughnutChart(
 }
 
 async function loadTransactionTypes(): Promise<TransactionType[]> {
-  const transactionTypeEntities =
-    await api.get<{ id: string; name: string }[]>(`/transaction-types`);
+  const transactionTypeEntities = await api.get<{ id: string; name: string }[]>(`/transaction-types`);
 
   return transactionTypeEntities.data.map((item) => ({
     id: item.id,
@@ -211,17 +181,11 @@ async function getTransactionAmountPerTransactionType(
   }));
 }
 
-function addTransactionAmountPerType(
-  transactionTypeMap: Map<string, number>,
-  transactions: TransactionData[]
-): void {
+function addTransactionAmountPerType(transactionTypeMap: Map<string, number>, transactions: TransactionData[]): void {
   transactions.forEach((transaction) => {
     const currentAmount = transactionTypeMap.get(transaction.transactionTypeId);
     if (currentAmount !== undefined) {
-      transactionTypeMap.set(
-        transaction.transactionTypeId,
-        currentAmount + parseFloat(transaction.amount)
-      );
+      transactionTypeMap.set(transaction.transactionTypeId, currentAmount + parseFloat(transaction.amount));
     }
   });
 }

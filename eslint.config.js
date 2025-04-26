@@ -17,11 +17,7 @@ export default [
       vue,
       prettier,
     },
-    extends: [
-      'eslint:recommended',
-      'plugin:vue/vue3-recommended',
-      'plugin:prettier/recommended',
-    ],
+    extends: ['eslint:recommended', 'plugin:vue/vue3-recommended', 'plugin:prettier/recommended'],
     rules: {
       'prettier/prettier': 'error',
       'vue/no-unused-vars': 'warn',
@@ -39,11 +35,7 @@ export default [
     plugins: {
       prettier,
     },
-    extends: [
-      'eslint:recommended',
-      'plugin:@typescript-eslint/recommended',
-      'plugin:prettier/recommended',
-    ],
+    extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended', 'plugin:prettier/recommended'],
     rules: {
       'prettier/prettier': 'error',
     },

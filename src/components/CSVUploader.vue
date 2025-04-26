@@ -102,17 +102,14 @@ async function uploadCSV(): Promise<void> {
 
   try {
     // 1. CSV parsen
-    const parsedData = await new Promise<Record<string, string>[]>(
-      (resolve, reject) => {
-        Papa.parse(file.value as File, {
-          header: true,
-          skipEmptyLines: true,
-          complete: (results) =>
-            resolve(results.data as Record<string, string>[]),
-          error: (err) => reject(err),
-        });
-      }
-    );
+    const parsedData = await new Promise<Record<string, string>[]>((resolve, reject) => {
+      Papa.parse(file.value as File, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => resolve(results.data as Record<string, string>[]),
+        error: (err) => reject(err),
+      });
+    });
 
     const transformedData = parsedData.map((row) => {
       return {
