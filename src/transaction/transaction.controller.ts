@@ -2,6 +2,7 @@ import { Body, Controller, Get, Headers, Post, Query } from '@nestjs/common';
 import { Transaction } from './entities/transaction.entity';
 import { TransactionService } from './transaction.service';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
+import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 
 @Controller('transaction')
 export class TransactionController {
@@ -30,9 +31,11 @@ export class TransactionController {
   }
 
   @Post()
-  public createTransaction(
-    @Body() transaction: Transaction,
-  ): Promise<Transaction> {
-    return this.transactionService.createTransaction(transaction);
+  public async uploadTransaction(
+    @Headers('Authorization') accessToken: string,
+    @Body() body: CsvUploadItemDto,
+  ) {
+    const userId = extractUserIdFromToken(accessToken);
+    return this.transactionService.createTransactionManually(userId, body);
   }
 }

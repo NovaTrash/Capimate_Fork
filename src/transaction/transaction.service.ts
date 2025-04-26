@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Transaction } from './entities/transaction.entity';
 import { MoreThanOrEqual, Repository } from 'typeorm';
+import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 
 @Injectable()
 export class TransactionService {
@@ -31,5 +32,24 @@ export class TransactionService {
         ),
       },
     });
+  }
+
+  public createTransactionManually(
+    userId: string,
+    dtoTransaction: CsvUploadItemDto,
+  ): Promise<Transaction> {
+    const newTransaction = new Transaction();
+    newTransaction.userId = userId;
+    newTransaction.amount = dtoTransaction.amount;
+    newTransaction.description = dtoTransaction.description;
+    newTransaction.transactionDate = dtoTransaction.transactionDate;
+
+    if (
+      dtoTransaction.transactionTypes &&
+      dtoTransaction.transactionTypes.length === 1
+    ) {
+      newTransaction.transactionTypeId = dtoTransaction.transactionTypes[0];
+    }
+    return this.createTransaction(newTransaction);
   }
 }
