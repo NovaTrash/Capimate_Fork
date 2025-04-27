@@ -5,7 +5,7 @@
         <div class="item-media">
           <img src="./components/icons/capimate_logo.png" alt="logo" class="app-logo" />
         </div>
-        <h1><span class="title-highlight">Capimate</span></h1>
+        <h1><span class="title-highlight" @click="routingToDashboard" @mouseenter="changeMouseOver">Capimate</span></h1>
       </div>
       <button v-if="authStore.isLoggedIn" @click="logout">Logout</button>
     </header>
@@ -23,6 +23,15 @@ import Sidemenu from './components/Sidemenu.vue';
 import { ref } from 'vue';
 
 const authStore = useAuthStore();
+
+const routingToDashboard = () => {
+  window.location.href = '/dashboard';
+};
+
+const changeMouseOver = (event: MouseEvent) => {
+  const target = event.target as HTMLElement;
+  target.style.cursor = 'pointer';
+};
 
 const logout = () => {
   localStorage.removeItem('accessToken');
