@@ -3,6 +3,7 @@ import { TransactionController } from './transaction.controller';
 import { TransactionService } from './transaction.service';
 import { Transaction } from './entities/transaction.entity';
 import * as jwt from 'jsonwebtoken';
+import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 
 describe('TransactionController', () => {
   let controller: TransactionController;
@@ -43,6 +44,20 @@ describe('TransactionController', () => {
             findTransactionsForMonths: jest
               .fn()
               .mockResolvedValue(mockedTransactions),
+            createTransactionManually: jest
+              .fn()
+              .mockImplementation((userId: string, dto: CsvUploadItemDto) => {
+                const newTransaction = new Transaction();
+                newTransaction.id = 'mockId';
+                newTransaction.userId = userId;
+                newTransaction.amount = dto.amount;
+                newTransaction.description = dto.description;
+                newTransaction.transactionDate = dto.transactionDate;
+                newTransaction.transactionTypeId =
+                  dto.transactionTypes?.[0] ?? '';
+
+                return Promise.resolve(newTransaction);
+              }),
           },
         },
       ],
@@ -106,16 +121,36 @@ describe('TransactionController', () => {
   });
 
   it('should create a transaction', async () => {
-    const transaction: Transaction = {
-      id: '3',
-      userId: '3',
+    const mockAccessToken = 'mockAccessToken';
+
+    const mockUploadDto: CsvUploadItemDto = {
       amount: 300,
-      transactionDate: new Date().getTime(),
       description: 'New transaction',
-      transactionTypeId: '3',
+      transactionDate: new Date().getTime(),
+      transactionTypes: ['3'],
     };
 
-    //const result = await controller.createTransaction(transaction);
-    //expect(result).toEqual(transaction);
+    jest.spyOn(jwt, 'verify').mockImplementation(
+      () =>
+        ({
+          sub: '123',
+          email: 'test@example.com',
+          iat: 0,
+          exp: 0,
+        }) as jwt.JwtPayload,
+    );
+
+    const result = await controller.uploadTransaction(
+      mockAccessToken,
+      mockUploadDto,
+    );
+
+    expect(result).toMatchObject({
+      userId: '123',
+      amount: 300,
+      description: 'New transaction',
+      transactionDate: mockUploadDto.transactionDate,
+      transactionTypeId: '3',
+    });
   });
 });

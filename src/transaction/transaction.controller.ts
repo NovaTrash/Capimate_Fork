@@ -31,11 +31,12 @@ export class TransactionController {
   }
 
   @Post()
-  public async uploadTransaction(
+  public uploadTransaction(
     @Headers('Authorization') accessToken: string,
     @Body() body: CsvUploadItemDto,
   ) {
     const userId = extractUserIdFromToken(accessToken);
+
     return this.transactionService.createTransactionManually(userId, body);
   }
 }
