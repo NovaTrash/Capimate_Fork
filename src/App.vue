@@ -5,7 +5,11 @@
         <div class="item-media">
           <img src="./components/icons/capimate_logo.png" alt="logo" class="app-logo" />
         </div>
-        <h1><span class="title-highlight" @click="routingToDashboard" @mouseenter="changeMouseOver">Capimate</span></h1>
+          <h1>
+            <span class="title-highlight" @click="routingToDashboard" @mouseenter="changeMouseOver">
+              Capimate
+            </span>
+          </h1>
       </div>
       <button v-if="authStore.isLoggedIn" @click="logout">Logout</button>
     </header>
