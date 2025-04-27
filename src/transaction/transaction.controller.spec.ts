@@ -45,7 +45,7 @@ describe('TransactionController', () => {
               newTransaction.amount = dto.amount;
               newTransaction.description = dto.description;
               newTransaction.transactionDate = dto.transactionDate;
-              newTransaction.transactionTypeId = dto.transactionTypes?.[0] ?? '';
+              newTransaction.transactionTypeId = dto.transactionTypeId ?? '1';
 
               return Promise.resolve(newTransaction);
             }),
@@ -111,7 +111,7 @@ describe('TransactionController', () => {
       amount: 300,
       description: 'New transaction',
       transactionDate: new Date().getTime(),
-      transactionTypes: ['3'],
+      transactionTypeId: '3',
     };
 
     jest.spyOn(jwt, 'verify').mockImplementation(

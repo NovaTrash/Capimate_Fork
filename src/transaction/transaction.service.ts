@@ -39,8 +39,9 @@ export class TransactionService {
     newTransaction.description = dtoTransaction.description;
     newTransaction.transactionDate = dtoTransaction.transactionDate;
 
-    if (dtoTransaction.transactionTypes && dtoTransaction.transactionTypes.length === 1) {
-      newTransaction.transactionTypeId = dtoTransaction.transactionTypes[0];
+    if (dtoTransaction.transactionTypeId) {
+      newTransaction.transactionTypeId = dtoTransaction.transactionTypeId;
+      newTransaction.transactionTypeId = dtoTransaction.transactionTypeId;
     }
     return this.createTransaction(newTransaction);
   }
