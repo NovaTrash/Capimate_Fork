@@ -39,7 +39,23 @@ async function bootstrap() {
 
   await userService.create(newNonAdminUser);
 
-  const transactionTypes: string[] = ['shopping', 'food', 'rent'];
+  const transactionTypes: string[] = [
+    'shopping',
+    'food',
+    'rent',
+    'utilities',
+    'transportation',
+    'health',
+    'entertainment',
+    'education',
+    'insurance',
+    'savings',
+    'gifts',
+    'home',
+    'pets',
+    'miscellaneous',
+  ];
+
   const transactionTypeEntities: TransactionType[] = [];
 
   transactionTypes.forEach((type) => {
