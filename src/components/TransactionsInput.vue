@@ -1,10 +1,11 @@
 <template>
   <div class="page-content">
     <label>Transaktionserfassung</label>
-    <input type="number" placeholder="Kosten" />
-    <input type="text" placeholder="Beschreibung" />
-    <input type="date" />
+    <input v-model="amount" type="number" placeholder="Betrag" />
+    <input v-model="description" type="text" placeholder="Beschreibung" />
+    <input v-model="transactionDate" type="date" />
     <select v-model="selectedType">
+      <option value="null" selected>Keine Kategorie</option>
       <option v-for="type in types" :key="type.id" :value="type.id">
         {{ type.name }}
       </option>
@@ -14,16 +15,27 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, Ref, ref } from 'vue';
 import { TransactionType } from './Dashboard.vue';
 import api from '../services/api';
+
+interface Transaction {
+  amount: number | undefined;
+  description: string | null;
+  transactionDate: number;
+  transactionTypeId: string | null;
+}
+
+const amount = ref<number>();
+const description = ref<string | null>(null);
+const transactionDate = ref<string>('');
+const selectedType = ref<string | null>(null);
+const types = ref<TransactionType[]>([]);
+const requiredFields: (Ref<number | undefined, number | undefined> | Ref<string, string>)[] = [amount, transactionDate];
 
 onMounted(async () => {
   types.value = await loadTransactionTypes();
 });
-
-const types = ref<TransactionType[]>([]);
-const selectedType = ref<string | null>(null);
 
 async function loadTransactionTypes(): Promise<TransactionType[]> {
   const transactionTypeEntities = await api.get<{ id: string; name: string }[]>(`/transaction-types`);
@@ -35,7 +47,54 @@ async function loadTransactionTypes(): Promise<TransactionType[]> {
 }
 
 function printSelection(): void {
-  alert(selectedType.value);
+  const transactionItem = getTransactionItem();
+
+  if (!checkInputIsPresent()) {
+    return;
+  }
+
+  api
+    .post('transaction', {
+      amount: transactionItem.amount,
+      description: transactionItem.description,
+      transactionDate: transactionItem.transactionDate,
+      transactionTypeId: transactionItem.transactionTypeId,
+    })
+    .then(() => {
+      console.log('Transaction successfully created');
+      resetForm();
+    })
+    .catch((error) => {
+      console.error('Error creating transaction:', error);
+    });
+}
+
+function getTransactionItem(): Transaction {
+  return {
+    amount: amount.value,
+    description: description.value,
+    transactionDate: new Date(transactionDate.value).getTime(),
+    transactionTypeId: selectedType.value,
+  };
+}
+
+function checkInputIsPresent(): boolean {
+  for (const field of requiredFields) {
+    if (field.value === undefined || field.value === '') {
+      alert('Bitte mindestens Betrag und Datum ausfüllen!');
+
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function resetForm(): void {
+  amount.value = undefined;
+  description.value = '';
+  transactionDate.value = '';
+  selectedType.value = null;
 }
 </script>
 
