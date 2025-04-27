@@ -10,6 +10,7 @@
         {{ type.name }}
       </option>
     </select>
+    <p>{{ submitMessage }}</p>
     <button @click="printSelection()">📤 Abschicken</button>
   </div>
 </template>
@@ -26,6 +27,7 @@ interface Transaction {
   transactionTypeId: string | null;
 }
 
+const submitMessage = ref<string>('');
 const amount = ref<number>();
 const description = ref<string | null>(null);
 const transactionDate = ref<string>('');
@@ -62,6 +64,7 @@ function printSelection(): void {
     })
     .then(() => {
       console.log('Transaction successfully created');
+      submitMessage.value = '✅ Übermittlung Erfolgreich';
       resetForm();
     })
     .catch((error) => {
@@ -103,7 +106,6 @@ function resetForm(): void {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  min-width: 20rem;
 }
 
 select {
