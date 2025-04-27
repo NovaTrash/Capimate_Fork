@@ -123,7 +123,7 @@ async function handelAccessToken(): Promise<void> {
 
 function displayDoughnutChart(amounts: { id: string; amount: number }[], transactionTypes: TransactionType[]): void {
   data.value = {
-    labels: transactionTypes.map((item) => item.name),
+    labels: [...transactionTypes.map((item) => item.name), 'other'],
     datasets: [
       {
         label: 'Ausgaben',
@@ -167,6 +167,7 @@ async function getTransactionAmountPerTransactionType(
     transactionTypeMap.set(transactionType.id, 0);
   });
 
+  transactionTypeMap.set(null, 0);
   addTransactionAmountPerType(transactionTypeMap, transactions);
 
   return Array.from(transactionTypeMap.entries()).map(([id, amount]) => ({
