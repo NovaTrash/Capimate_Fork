@@ -23,9 +23,7 @@ describe('TransactionService', () => {
     }).compile();
 
     service = module.get<TransactionService>(TransactionService);
-    repository = module.get<Repository<Transaction>>(
-      getRepositoryToken(Transaction),
-    );
+    repository = module.get<Repository<Transaction>>(getRepositoryToken(Transaction));
   });
 
   it('should be defined', () => {
@@ -89,10 +87,7 @@ describe('TransactionService', () => {
 
     jest.spyOn(repository, 'find').mockResolvedValue(result);
 
-    const transactions = await service.findTransactionsForMonths(
-      userId,
-      numberOfMonths,
-    );
+    const transactions = await service.findTransactionsForMonths(userId, numberOfMonths);
     expect(transactions).toEqual(result);
     // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(repository.find).toHaveBeenCalledWith({

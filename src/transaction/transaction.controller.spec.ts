@@ -36,28 +36,19 @@ describe('TransactionController', () => {
           provide: TransactionService,
           useValue: {
             findAllByUserId: jest.fn().mockResolvedValue(mockedTransactions),
-            createTransaction: jest
-              .fn()
-              .mockImplementation((transaction: Transaction) =>
-                Promise.resolve(transaction),
-              ),
-            findTransactionsForMonths: jest
-              .fn()
-              .mockResolvedValue(mockedTransactions),
-            createTransactionManually: jest
-              .fn()
-              .mockImplementation((userId: string, dto: CsvUploadItemDto) => {
-                const newTransaction = new Transaction();
-                newTransaction.id = 'mockId';
-                newTransaction.userId = userId;
-                newTransaction.amount = dto.amount;
-                newTransaction.description = dto.description;
-                newTransaction.transactionDate = dto.transactionDate;
-                newTransaction.transactionTypeId =
-                  dto.transactionTypes?.[0] ?? '';
+            createTransaction: jest.fn().mockImplementation((transaction: Transaction) => Promise.resolve(transaction)),
+            findTransactionsForMonths: jest.fn().mockResolvedValue(mockedTransactions),
+            createTransactionManually: jest.fn().mockImplementation((userId: string, dto: CsvUploadItemDto) => {
+              const newTransaction = new Transaction();
+              newTransaction.id = 'mockId';
+              newTransaction.userId = userId;
+              newTransaction.amount = dto.amount;
+              newTransaction.description = dto.description;
+              newTransaction.transactionDate = dto.transactionDate;
+              newTransaction.transactionTypeId = dto.transactionTypes?.[0] ?? '';
 
-                return Promise.resolve(newTransaction);
-              }),
+              return Promise.resolve(newTransaction);
+            }),
           },
         },
       ],
@@ -83,8 +74,7 @@ describe('TransactionController', () => {
       } as jwt.JwtPayload;
     });
 
-    const result =
-      await controller.findTransactionsByAccessToken(mockAccessToken);
+    const result = await controller.findTransactionsByAccessToken(mockAccessToken);
 
     expect(jwt.verify).toHaveBeenCalled();
     // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -106,17 +96,11 @@ describe('TransactionController', () => {
         }) as jwt.JwtPayload,
     );
 
-    const result = await controller.findTransactionsForMonths(
-      mockAccessToken,
-      mockNumberOfMonths,
-    );
+    const result = await controller.findTransactionsForMonths(mockAccessToken, mockNumberOfMonths);
 
     expect(jwt.verify).toHaveBeenCalled();
     // eslint-disable-next-line @typescript-eslint/unbound-method
-    expect(transactionService.findTransactionsForMonths).toHaveBeenCalledWith(
-      '123',
-      mockNumberOfMonths,
-    );
+    expect(transactionService.findTransactionsForMonths).toHaveBeenCalledWith('123', mockNumberOfMonths);
     expect(result).toEqual(mockedTransactions);
   });
 
@@ -140,10 +124,7 @@ describe('TransactionController', () => {
         }) as jwt.JwtPayload,
     );
 
-    const result = await controller.uploadTransaction(
-      mockAccessToken,
-      mockUploadDto,
-    );
+    const result = await controller.uploadTransaction(mockAccessToken, mockUploadDto);
 
     expect(result).toMatchObject({
       userId: '123',

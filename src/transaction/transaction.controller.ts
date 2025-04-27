@@ -9,9 +9,7 @@ export class TransactionController {
   constructor(private readonly transactionService: TransactionService) {}
 
   @Get()
-  public async findTransactionsByAccessToken(
-    @Headers('Authorization') accessToken: string,
-  ): Promise<Transaction[] | null> {
+  public async findTransactionsByAccessToken(@Headers('Authorization') accessToken: string): Promise<Transaction[] | null> {
     const userId = extractUserIdFromToken(accessToken);
 
     return this.transactionService.findAllByUserId(userId);
@@ -24,17 +22,11 @@ export class TransactionController {
   ): Promise<Transaction[] | null> {
     const userId = extractUserIdFromToken(accessToken);
 
-    return this.transactionService.findTransactionsForMonths(
-      userId,
-      numberOfMonths,
-    );
+    return this.transactionService.findTransactionsForMonths(userId, numberOfMonths);
   }
 
   @Post()
-  public uploadTransaction(
-    @Headers('Authorization') accessToken: string,
-    @Body() body: CsvUploadItemDto,
-  ) {
+  public uploadTransaction(@Headers('Authorization') accessToken: string, @Body() body: CsvUploadItemDto) {
     const userId = extractUserIdFromToken(accessToken);
 
     return this.transactionService.createTransactionManually(userId, body);

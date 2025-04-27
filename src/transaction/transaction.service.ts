@@ -27,27 +27,19 @@ export class TransactionService {
     return this.transactionRepository.find({
       where: {
         userId,
-        transactionDate: MoreThanOrEqual(
-          new Date().setMonth(new Date().getMonth() - numberOfMonths),
-        ),
+        transactionDate: MoreThanOrEqual(new Date().setMonth(new Date().getMonth() - numberOfMonths)),
       },
     });
   }
 
-  public createTransactionManually(
-    userId: string,
-    dtoTransaction: CsvUploadItemDto,
-  ): Promise<Transaction> {
+  public createTransactionManually(userId: string, dtoTransaction: CsvUploadItemDto): Promise<Transaction> {
     const newTransaction = new Transaction();
     newTransaction.userId = userId;
     newTransaction.amount = dtoTransaction.amount;
     newTransaction.description = dtoTransaction.description;
     newTransaction.transactionDate = dtoTransaction.transactionDate;
 
-    if (
-      dtoTransaction.transactionTypes &&
-      dtoTransaction.transactionTypes.length === 1
-    ) {
+    if (dtoTransaction.transactionTypes && dtoTransaction.transactionTypes.length === 1) {
       newTransaction.transactionTypeId = dtoTransaction.transactionTypes[0];
     }
     return this.createTransaction(newTransaction);

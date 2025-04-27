@@ -39,9 +39,7 @@ export class UsersController {
   //stub for frontend testing
   // POST /users/login
   @Post('login')
-  async login(
-    @Body() body: { email: string; password: string },
-  ): Promise<{ success: boolean; message: string }> {
+  async login(@Body() body: { email: string; password: string }): Promise<{ success: boolean; message: string }> {
     const user = await this.usersService.findByEmail(body.email);
     if (user && user.password === body.password) {
       return { success: true, message: 'Login successful' };
@@ -50,9 +48,7 @@ export class UsersController {
   }
 
   @Post('register')
-  async register(
-    @Body() user: User,
-  ): Promise<{ success: boolean; message: string }> {
+  async register(@Body() user: User): Promise<{ success: boolean; message: string }> {
     const existingUser = await this.usersService.findByEmail(user.email);
     if (existingUser) {
       return { success: false, message: 'User already exists' };

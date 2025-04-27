@@ -26,19 +26,13 @@ describe('TransactionTypeController', () => {
           provide: TransactionTypeService,
           useValue: {
             findAll: jest.fn().mockResolvedValue(mokedTransactionTypes),
-            findOne: jest
-              .fn()
-              .mockImplementation((transactionType: TransactionType) =>
-                Promise.resolve(transactionType),
-              ),
+            findOne: jest.fn().mockImplementation((transactionType: TransactionType) => Promise.resolve(transactionType)),
           },
         },
       ],
     }).compile();
 
-    controller = module.get<TransactionTypeController>(
-      TransactionTypeController,
-    );
+    controller = module.get<TransactionTypeController>(TransactionTypeController);
     service = module.get<TransactionTypeService>(TransactionTypeService);
   });
 

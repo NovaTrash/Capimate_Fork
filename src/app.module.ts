@@ -42,10 +42,7 @@ import { TransactionTypeModule } from './transaction/types/transaction-type.modu
           autoLoadEntities: true,
           entities: [User, Transaction, TransactionType],
           synchronize: true,
-          ssl:
-            process.env.NODE_ENV === 'production'
-              ? { rejectUnauthorized: false }
-              : false,
+          ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
         };
       },
       inject: [ConfigService],
