@@ -65,6 +65,9 @@ function printSelection(): void {
     .then(() => {
       console.log('Transaction successfully created');
       submitMessage.value = '✅ Übermittlung Erfolgreich';
+      setTimeout(() => {
+        submitMessage.value = '';
+      }, 3000);
       resetForm();
     })
     .catch((error) => {
