@@ -78,7 +78,7 @@ body {
 .main-content {
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   padding: 2rem;
   flex: 1;
 }

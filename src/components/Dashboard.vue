@@ -121,7 +121,7 @@ async function handelAccessToken(): Promise<void> {
   }
 }
 
-function displayDoughnutChart(amounts: { id: string; amount: number }[], transactionTypes: TransactionType[]): void {
+function displayDoughnutChart(amounts: { id: string | null; amount: number }[], transactionTypes: TransactionType[]): void {
   data.value = {
     labels: [...transactionTypes.map((item) => item.name), 'other'],
     datasets: [
@@ -160,8 +160,8 @@ async function loadTransactions(): Promise<TransactionData[]> {
 async function getTransactionAmountPerTransactionType(
   transactions: TransactionData[],
   transactionTypes: TransactionType[]
-): Promise<{ id: string; amount: number }[]> {
-  const transactionTypeMap = new Map<string, number>();
+): Promise<{ id: string | null; amount: number }[]> {
+  const transactionTypeMap = new Map<string | null, number>();
 
   transactionTypes.forEach((transactionType) => {
     transactionTypeMap.set(transactionType.id, 0);
@@ -176,7 +176,7 @@ async function getTransactionAmountPerTransactionType(
   }));
 }
 
-function addTransactionAmountPerType(transactionTypeMap: Map<string, number>, transactions: TransactionData[]): void {
+function addTransactionAmountPerType(transactionTypeMap: Map<string | null, number>, transactions: TransactionData[]): void {
   transactions.forEach((transaction) => {
     const currentAmount = transactionTypeMap.get(transaction.transactionTypeId);
     if (currentAmount !== undefined) {
@@ -193,6 +193,7 @@ function addTransactionAmountPerType(transactionTypeMap: Map<string, number>, tr
   gap: 2rem;
   margin-left: 0;
   transition: margin-left 0.3s ease;
+  width: 100%;
 }
 
 .data-wrapper {
