@@ -93,7 +93,11 @@ describe('TransactionService', () => {
     expect(repository.find).toHaveBeenCalledWith({
       where: {
         userId,
-        transactionDate: MoreThanOrEqual(dateThreshold.getTime()),
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        transactionDate: expect.objectContaining({
+          _type: 'moreThanOrEqual',
+          _value: dateThreshold.getTime(),
+        }),
       },
     });
   });
