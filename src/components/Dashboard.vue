@@ -1,6 +1,5 @@
 <template>
-  <Sidemenu :isOpen="isSidebarOpen" @toggle="toggleSidebar" />
-  <div :class="['dashboard-wrapper', { shifted: isSidebarOpen }]">
+  <div class="dashboard-wrapper">
     <div class="chart-wrapper data-wrapper">
       <template v-if="result.length > 0">
         <Doughnut :data="data" :options="options" />
@@ -43,11 +42,6 @@ export interface TransactionType {
   id: string;
   name: string;
 }
-
-const isSidebarOpen = ref(false);
-const toggleSidebar = () => {
-  isSidebarOpen.value = !isSidebarOpen.value;
-};
 
 const result = ref<TransactionData[]>([]);
 
@@ -198,10 +192,6 @@ function addTransactionAmountPerType(transactionTypeMap: Map<string, number>, tr
   gap: 2rem;
   margin-left: 0;
   transition: margin-left 0.3s ease;
-}
-
-.dashboard-wrapper.shifted {
-  margin-left: 250px;
 }
 
 .data-wrapper {

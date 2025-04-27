@@ -8,9 +8,9 @@
       <button class="close-button" @click="$emit('toggle')">✖</button>
       <nav class="nav-list">
         <ul>
-          <li><router-link to="/dashboard">Dashboard</router-link></li>
-          <li><router-link to="/transactions">Transaktionen</router-link></li>
-          <li><router-link to="/settings">Einstellungen</router-link></li>
+          <li v-for="link in links" :key="link.to">
+            <router-link :to="link.to" @click="$emit('toggle')">{{ link.label }}</router-link>
+          </li>
         </ul>
       </nav>
     </aside>
@@ -23,6 +23,12 @@ defineProps<{
 }>();
 
 defineEmits(['toggle']);
+
+const links = [
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/transactions', label: 'Transaktionen' },
+  { to: '/settings', label: 'Einstellungen' },
+];
 </script>
 
 <style scoped>
