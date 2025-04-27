@@ -13,9 +13,6 @@
     <div class="chart-wrapper data-wrapper">
       <Bar :data="barData" :options="barOptions" />
     </div>
-    <div class="csv-input-wrapper data-wrapper">
-      <CSVUploader />
-    </div>
   </div>
 </template>
 
@@ -217,14 +214,5 @@ function addTransactionAmountPerType(transactionTypeMap: Map<string | null, numb
       color: #000000;
     }
   }
-}
-
-.csv-input-wrapper {
-  flex: 1 1 calc(50% - 1rem);
-  min-width: 200px;
-  padding: 0.5rem;
-  background-color: #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 </style>
