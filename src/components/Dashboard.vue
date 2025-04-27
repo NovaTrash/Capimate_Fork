@@ -40,15 +40,29 @@ export interface TransactionType {
   name: string;
 }
 
+const chartBackgroundColors = [
+    'rgba(255, 99, 132, 1)',
+    'rgba(54, 162, 235, 1)',
+    'rgba(255, 206, 86, 1)',
+    'rgba(75, 192, 192, 1)',
+    'rgba(153, 102, 255, 1)',
+    'rgba(255, 159, 64, 1)',
+    'rgba(75, 192, 192, 0.8)',
+    'rgba(153, 102, 255, 0.8)',
+    'rgba(201, 203, 207, 1)',
+    'rgba(200, 212, 10, 0.8)',
+    'rgba(54, 162, 235, 0.8)',
+    'rgba(255, 99, 132, 0.8)',
+    'rgba(101, 143, 255, 1)',
+    'rgba(255, 180, 112, 1)',
+    'rgba(112, 255, 176, 1)',
+  ];
+
 const result = ref<TransactionData[]>([]);
 
 const data = ref<ChartData<'doughnut'>>({
   labels: [],
   datasets: [],
-});
-
-onMounted(async () => {
-  await handelAccessToken();
 });
 
 const options = {
@@ -106,6 +120,10 @@ const barOptions = {
   },
 };
 
+onMounted(async () => {
+  await handelAccessToken();
+});
+
 async function handelAccessToken(): Promise<void> {
   try {
     const response = await loadTransactions();
@@ -119,19 +137,36 @@ async function handelAccessToken(): Promise<void> {
 }
 
 function displayDoughnutChart(amounts: { id: string | null; amount: number }[], transactionTypes: TransactionType[]): void {
+  const otherAmount = amounts
+    .filter(item => item.id === null)
+    .reduce((acc, item) => acc + item.amount, 0);
+
+  const validAmounts = amounts.filter(item => item.amount > 0 && item.id !== null);
+
+  const validLabels = transactionTypes
+    .filter(type => validAmounts.some(item => item.id === type.id))
+    .map(type => type.name);
+
+  if (otherAmount > 0) {
+    validLabels.push('other');
+  }
+
+  setChartData(validLabels, otherAmount, validAmounts);
+}
+
+function setChartData(validLabels: string[], otherAmount: number,validAmounts: {
+  id: string | null
+  amount: number
+}[] ): void {
   data.value = {
-    labels: [...transactionTypes.map((item) => item.name), 'other'],
+    labels: validLabels,
     datasets: [
       {
         label: 'Ausgaben',
-        data: amounts.map((item) => item.amount),
-        backgroundColor: [
-          'rgba(255, 99, 132, 1)',
-          'rgba(54, 162, 235, 1)',
-          'rgba(255, 206, 86, 1)',
-          'rgba(75, 192, 192, 1)',
-          'rgba(153, 102, 255, 1)',
-        ],
+        data: validAmounts
+          .map(item => item.amount)
+          .concat(otherAmount),
+        backgroundColor: chartBackgroundColors,
         borderColor: '#fff',
         borderWidth: 1,
       },

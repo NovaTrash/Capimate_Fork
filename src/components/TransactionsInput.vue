@@ -10,7 +10,7 @@
         {{ type.name }}
       </option>
     </select>
-    <button @click="printSelection()">Abschicken</button>
+    <button @click="printSelection()">📤 Abschicken</button>
   </div>
 </template>
 
