@@ -88,18 +88,10 @@ const options = {
   },
 };
 
-const barData = {
-  labels: ['Januar', 'Februar', 'März', 'April'],
-  datasets: [
-    {
-      label: 'Einnahmen',
-      data: [500, 700, 600, 800],
-      backgroundColor: ['rgba(255, 99, 132, 1)', 'rgba(54, 162, 235, 1)', 'rgba(255, 206, 86, 1)', 'rgba(75, 192, 192, 1)'],
-      borderColor: 'transparent',
-      borderWidth: 1,
-    },
-  ],
-};
+let barData = ref<ChartData<'bar'>>({
+  labels: [],
+  datasets: [],
+});
 
 const barOptions = {
   responsive: true,
@@ -110,7 +102,7 @@ const barOptions = {
     },
     title: {
       display: true,
-      text: 'Einnahmen pro Monat',
+      text: 'Ausgaben pro Monat',
     },
   },
   scales: {
@@ -121,15 +113,68 @@ const barOptions = {
 };
 
 onMounted(async () => {
-  await handelAccessToken();
+  await handelLoadTransactionsAndTypes();
+  setBarChartData(await getSumTransactionPastMonths(6));
 });
 
-async function handelAccessToken(): Promise<void> {
+function setBarChartData(monthSums: Map<string, number>) {
+  const sortedKeys = Array.from(monthSums.keys()).sort((a, b) => {
+    const [yearA, monthA] = a.split('-').map(Number);
+    const [yearB, monthB] = b.split('-').map(Number);
+
+    return yearA === yearB ? monthA - monthB : yearA - yearB;
+  });
+
+  const labels = sortedKeys.map((key) => {
+    const [year, month] = key.split('-').map(Number);
+    const date = new Date(year, month - 1);
+
+    return date.toLocaleString('de-DE', { month: 'long', year: 'numeric' });
+  });
+
+  const dataValues = sortedKeys.map((key) => monthSums.get(key) || 0);
+
+  barData.value = {
+    labels: labels,
+    datasets: [
+      {
+        label: 'Ausgaben',
+        data: dataValues,
+        backgroundColor: chartBackgroundColors.slice(0, dataValues.length),
+        borderColor: 'transparent',
+        borderWidth: 1,
+      },
+    ],
+  };
+}
+
+async function getSumTransactionPastMonths(numberOfMonths: number): Promise<Map<string, number>> {
+  const transactions = await api.get<TransactionData[]>(`/transaction/months?numberOfMonths=${numberOfMonths}`);
+  const monthSums = new Map<string, number>();
+
+  transactions.data.forEach((transaction) => {
+    const key = getYearMonthFromTimestamp(parseFloat(transaction.transactionDate));
+    const currentSum = monthSums.get(key) || 0;
+    monthSums.set(key, currentSum + parseFloat(transaction.amount));
+  });
+
+  return monthSums;
+}
+
+function getYearMonthFromTimestamp(utcTimestamp: number): string {
+  const date = new Date(utcTimestamp);
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth() + 1;
+  return `${year}-${month.toString().padStart(2, '0')}`;
+}
+
+async function handelLoadTransactionsAndTypes(): Promise<void> {
   try {
     const response = await loadTransactions();
     const transactionTypes = await loadTransactionTypes();
     result.value = response;
     const amounts = await getTransactionAmountPerTransactionType(response, transactionTypes);
+
     displayDoughnutChart(amounts, transactionTypes);
   } catch (error) {
     console.error('Fehler beim Abrufen der Daten:', error);
@@ -138,9 +183,7 @@ async function handelAccessToken(): Promise<void> {
 
 function displayDoughnutChart(amounts: { id: string | null; amount: number }[], transactionTypes: TransactionType[]): void {
   const otherAmount = amounts.filter((item) => item.id === null).reduce((acc, item) => acc + item.amount, 0);
-
   const validAmounts = amounts.filter((item) => item.amount > 0 && item.id !== null);
-
   const validLabels = transactionTypes.filter((type) => validAmounts.some((item) => item.id === type.id)).map((type) => type.name);
 
   if (otherAmount > 0) {
