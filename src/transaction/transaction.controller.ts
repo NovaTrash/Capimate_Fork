@@ -1,31 +1,44 @@
 import { Body, Controller, Get, Headers, Post, Query } from '@nestjs/common';
-import { Transaction } from './entities/transaction.entity';
 import { TransactionService } from './transaction.service';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
+import { ApiBody, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { TransactionDto } from './dto/transaction.dto';
 
 @Controller('transaction')
 export class TransactionController {
   constructor(private readonly transactionService: TransactionService) {}
 
   @Get()
-  public async findTransactionsByAccessToken(@Headers('Authorization') accessToken: string): Promise<Transaction[] | null> {
+  @ApiResponse({ status: 200, description: 'Transactions successfully retrieved.', type: TransactionDto, isArray: true })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  @ApiResponse({ status: 500, description: 'Failed to retrieve transactions.' })
+  public async findTransactionsByAccessToken(@Headers('Authorization') accessToken: string): Promise<TransactionDto[] | null> {
     const userId = extractUserIdFromToken(accessToken);
 
     return this.transactionService.findAllByUserId(userId);
   }
 
   @Get('months')
+  @ApiQuery({ name: 'numberOfMonths', type: Number, description: 'Anzahl der Monate, für die Transaktionen abgerufen werden sollen.' })
+  @ApiResponse({ status: 200, description: 'Transaktionen erfolgreich abgerufen.', type: TransactionDto, isArray: true })
+  @ApiResponse({ status: 400, description: 'Ungültige Anfrageparameter.' })
+  @ApiResponse({ status: 401, description: 'Nicht autorisierter Zugriff.' })
+  @ApiResponse({ status: 500, description: 'Interner Serverfehler.' })
   public async findTransactionsForMonths(
     @Headers('Authorization') accessToken: string,
     @Query('numberOfMonths') numberOfMonths: number,
-  ): Promise<Transaction[] | null> {
+  ): Promise<TransactionDto[] | null> {
     const userId = extractUserIdFromToken(accessToken);
 
     return this.transactionService.findTransactionsForMonths(userId, numberOfMonths);
   }
 
   @Post()
+  @ApiBody({ type: CsvUploadItemDto })
+  @ApiResponse({ status: 201, description: 'Transaction successfully created.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
   public uploadTransaction(@Headers('Authorization') accessToken: string, @Body() body: CsvUploadItemDto) {
     const userId = extractUserIdFromToken(accessToken);
 
