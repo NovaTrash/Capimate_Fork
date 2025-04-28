@@ -80,6 +80,7 @@ function setFile(selectedFile: File): void {
   if (selectedFile.type !== 'text/csv') {
     message.value = 'Bitte nur CSV-Dateien hochladen.';
     success.value = false;
+
     return;
   }
 
@@ -98,7 +99,9 @@ function parseCSVPreview(selectedFile: File): void {
 }
 
 async function uploadCSV(): Promise<void> {
-  if (!file.value) return;
+  if (!file.value) {
+    return;
+  }
 
   try {
     // 1. CSV parsen

@@ -165,6 +165,7 @@ function getYearMonthFromTimestamp(utcTimestamp: number): string {
   const date = new Date(utcTimestamp);
   const year = date.getUTCFullYear();
   const month = date.getUTCMonth() + 1;
+
   return `${year}-${month.toString().padStart(2, '0')}`;
 }
 
