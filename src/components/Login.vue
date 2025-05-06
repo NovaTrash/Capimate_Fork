@@ -2,7 +2,7 @@
   <div class="page-container login-container">
     <h2>Login</h2>
 
-    <input v-model="email" type="email" placeholder="E-Mail" required />
+    <input v-model="email" type="email" placeholder="E-Mail" required autofocus="true" />
     <input v-model="password" type="password" placeholder="Passwort" required @keydown.enter="login" />
 
     <button @click="login" :disabled="isLoading">
@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import '../assets/global.css';
 import { useAuthStore } from '../store/auth';
@@ -28,6 +28,12 @@ const email = ref<string>('');
 const password = ref<string>('');
 const loginMessage = ref<string>('');
 const isLoading = ref<boolean>(false);
+
+onMounted(() => {
+  if (authStore.isLoggedIn) {
+    navigateToDashBoard();
+  }
+});
 
 const navigateToRegister = () => {
   router.push('/register');

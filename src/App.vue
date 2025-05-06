@@ -25,6 +25,7 @@ import Sidemenu from './components/Sidemenu.vue';
 import { ref } from 'vue';
 
 const authStore = useAuthStore();
+const isSidebarOpen = ref(false);
 
 const routingToDashboard = () => {
   window.location.href = '/dashboard';
@@ -40,7 +41,6 @@ const logout = () => {
   window.location.href = '/';
 };
 
-const isSidebarOpen = ref(false);
 const toggleSidebar = () => {
   isSidebarOpen.value = !isSidebarOpen.value;
 };

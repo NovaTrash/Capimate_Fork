@@ -65,25 +65,26 @@ function printSelection(): void {
     })
     .then(() => {
       hiddenSubmitButton.value = true;
-      console.log('Transaction successfully created');
       submitMessage.value = '✅ Übermittlung Erfolgreich';
+      console.log('Transaction successfully created');
 
-      setTimeout(() => {
-        submitMessage.value = '';
-        hiddenSubmitButton.value = false;
-        resetForm();
-      }, 1000);
+      resetFormAfterSubmit();
     })
     .catch((error) => {
       hiddenSubmitButton.value = true;
       submitMessage.value = '❌ Übermittlung fehlgeschlagen';
       console.error('Error creating transaction:', error);
-      setTimeout(() => {
-        submitMessage.value = '';
-        hiddenSubmitButton.value = false;
-        resetForm();
-      }, 1000);
+
+      resetFormAfterSubmit();
     });
+}
+
+function resetFormAfterSubmit(): void {
+  setTimeout(() => {
+    submitMessage.value = '';
+    hiddenSubmitButton.value = false;
+    resetForm();
+  }, 1000);
 }
 
 function getTransactionItem(): Transaction {
