@@ -37,11 +37,10 @@ const links = [
 }
 
 .menu-button {
-  position: fixed;
+  align-self: flex-end;
+  flex-grow: 1;
   top: 1rem;
   left: 1rem;
-  z-index: 1001;
-  background-color: var(--capimate-green);
   color: white;
   border: none;
   font-size: 1.5rem;

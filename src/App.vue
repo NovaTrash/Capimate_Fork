@@ -9,10 +9,10 @@
           <span class="title-highlight" @click="routingToDashboard" @mouseenter="changeMouseOver"> Capimate </span>
         </h1>
       </div>
+      <Sidemenu :isOpen="isSidebarOpen" @toggle="toggleSidebar" />
       <button v-if="authStore.isLoggedIn" @click="logout">Logout</button>
     </header>
     <main class="main-content">
-      <Sidemenu :isOpen="isSidebarOpen" @toggle="toggleSidebar" />
       <router-view />
     </main>
   </div>
