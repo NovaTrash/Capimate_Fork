@@ -28,10 +28,9 @@ import CSVUploader from './CSVUploader.vue';
   flex: 1 1 calc(50% - 1rem);
   min-width: 200px;
   height: 40vh;
-  padding: 0.5rem;
+  padding: 0 0.5rem 0.1rem 0.5rem;
   background-color: #ffffff;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  overflow: scroll;
 }
 </style>

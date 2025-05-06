@@ -11,7 +11,7 @@
       </option>
     </select>
     <p>{{ submitMessage }}</p>
-    <button @click="printSelection()">📤 Abschicken</button>
+    <button :hidden="hiddenSubmitButton" @click="printSelection()">📤 Abschicken</button>
   </div>
 </template>
 
@@ -34,6 +34,7 @@ const transactionDate = ref<string>('');
 const selectedType = ref<string | null>(null);
 const types = ref<TransactionType[]>([]);
 const requiredFields: (Ref<number | undefined, number | undefined> | Ref<string, string>)[] = [amount, transactionDate];
+const hiddenSubmitButton = ref<boolean>(false);
 
 onMounted(async () => {
   types.value = await loadTransactionTypes();
@@ -63,15 +64,25 @@ function printSelection(): void {
       transactionTypeId: transactionItem.transactionTypeId,
     })
     .then(() => {
+      hiddenSubmitButton.value = true;
       console.log('Transaction successfully created');
       submitMessage.value = '✅ Übermittlung Erfolgreich';
+
       setTimeout(() => {
         submitMessage.value = '';
-      }, 3000);
-      resetForm();
+        hiddenSubmitButton.value = false;
+        resetForm();
+      }, 1000);
     })
     .catch((error) => {
+      hiddenSubmitButton.value = true;
+      submitMessage.value = '❌ Übermittlung fehlgeschlagen';
       console.error('Error creating transaction:', error);
+      setTimeout(() => {
+        submitMessage.value = '';
+        hiddenSubmitButton.value = false;
+        resetForm();
+      }, 1000);
     });
 }
 
