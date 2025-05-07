@@ -4,6 +4,7 @@ import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 import { ApiBody, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { TransactionDto } from './dto/transaction.dto';
+import { Transaction } from './entities/transaction.entity';
 
 @Controller('transaction')
 export class TransactionController {
@@ -43,5 +44,23 @@ export class TransactionController {
     const userId = extractUserIdFromToken(accessToken);
 
     return this.transactionService.createTransactionManually(userId, body);
+  }
+
+  @Get('above')
+  @ApiResponse({ status: 201, description: 'Transactions successfully retrieved.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  public findTransactionsAboveAmount(@Headers('Authorization') accessToken: string, @Query('amount') amount: number): Promise<Transaction[]> {
+    const userId = extractUserIdFromToken(accessToken);
+    return this.transactionService.findTransactionsAboveAmount(userId, amount);
+  }
+
+  @Get('under')
+  @ApiResponse({ status: 201, description: 'Transactions successfully retrieved.' })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  public findTransactionsUnderAmount(@Headers('Authorization') accessToken: string, @Query('amount') amount: number): Promise<Transaction[]> {
+    const userId = extractUserIdFromToken(accessToken);
+    return this.transactionService.findTransactionsUnderAmount(userId, amount);
   }
 }

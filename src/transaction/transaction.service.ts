@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Transaction } from './entities/transaction.entity';
-import { MoreThanOrEqual, Repository } from 'typeorm';
+import { LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 
 @Injectable()
@@ -44,5 +44,12 @@ export class TransactionService {
       newTransaction.transactionTypeId = dtoTransaction.transactionTypeId;
     }
     return this.createTransaction(newTransaction);
+  }
+
+  public findTransactionsAboveAmount(userId: string, amount: number): Promise<Transaction[]> {
+    return this.transactionRepository.find({ where: { userId, amount: MoreThanOrEqual(amount) } });
+  }
+  public findTransactionsUnderAmount(userId: string, amount: number): Promise<Transaction[]> {
+    return this.transactionRepository.find({ where: { userId: userId, amount: LessThanOrEqual(amount) } });
   }
 }
