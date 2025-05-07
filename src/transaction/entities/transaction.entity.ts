@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { TransactionType } from './transaction-type.entity';
 
 @Entity()
 export class Transaction {
@@ -14,8 +15,9 @@ export class Transaction {
   @Column('bigint')
   transactionDate: number;
 
-  @Column({ nullable: true })
-  transactionTypeId: string;
+  @ManyToOne(() => TransactionType, { nullable: true })
+  @JoinColumn({ name: 'transactionTypeId' })
+  transactionType: TransactionType;
 
   @Column({ nullable: true })
   description: string;

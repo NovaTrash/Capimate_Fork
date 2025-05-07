@@ -57,7 +57,14 @@ describe('TransactionService', () => {
   });
 
   it('should create a transaction', async () => {
-    const transaction = { id: '1', amount: 100 } as Transaction;
+    const transaction = {
+      id: '1',
+      amount: 100,
+      userId: 'user1',
+      transactionDate: Date.now(),
+      transactionType: { id: 'type1' },
+    } as Transaction;
+
     mockRepository.save.mockResolvedValue(transaction);
 
     const result = await service.createTransaction(transaction);
@@ -94,7 +101,10 @@ describe('TransactionService', () => {
     const saved = {
       id: '1',
       userId: 'user1',
-      ...dto,
+      amount: dto.amount,
+      description: dto.description,
+      transactionDate: dto.transactionDate,
+      transactionType: { id: 'type1' },
     } as Transaction;
 
     mockRepository.save.mockResolvedValue(saved);
@@ -107,7 +117,7 @@ describe('TransactionService', () => {
         amount: 100,
         description: 'Test',
         transactionDate: dto.transactionDate,
-        transactionTypeId: 'type1',
+        transactionType: { id: 'type1' },
       }),
     );
   });
@@ -133,6 +143,7 @@ describe('TransactionService', () => {
     const userId = 'user1';
     const amount = 500;
     const mockData = [{ id: '1', amount: 300 }] as Transaction[];
+
     mockRepository.find.mockResolvedValue(mockData);
     const result = await service.findTransactionsUnderAmount(userId, amount);
     expect(result).toEqual(mockData);

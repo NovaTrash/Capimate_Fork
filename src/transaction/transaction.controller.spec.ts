@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TransactionController } from './transaction.controller';
 import { TransactionService } from './transaction.service';
 import { Transaction } from './entities/transaction.entity';
+import { TransactionType } from './entities/transaction-type.entity';
 import * as jwt from 'jsonwebtoken';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 
@@ -16,7 +17,7 @@ describe('TransactionController', () => {
       amount: 100,
       transactionDate: new Date().getTime(),
       description: 'Test transaction',
-      transactionTypeId: '1',
+      transactionType: { id: '1', name: 'Food' } as TransactionType,
     },
     {
       id: '2',
@@ -24,7 +25,7 @@ describe('TransactionController', () => {
       amount: 200,
       transactionDate: new Date().getTime(),
       description: 'Test transaction',
-      transactionTypeId: '2',
+      transactionType: { id: '2', name: 'Transport' } as TransactionType,
     },
   ];
 
@@ -45,7 +46,7 @@ describe('TransactionController', () => {
               newTransaction.amount = dto.amount;
               newTransaction.description = dto.description;
               newTransaction.transactionDate = dto.transactionDate;
-              newTransaction.transactionTypeId = dto.transactionTypeId ?? '1';
+              newTransaction.transactionType = { id: dto.transactionTypeId ?? '1' } as TransactionType;
 
               return Promise.resolve(newTransaction);
             }),
@@ -77,7 +78,6 @@ describe('TransactionController', () => {
     const result = await controller.findTransactionsByAccessToken(mockAccessToken);
 
     expect(jwt.verify).toHaveBeenCalled();
-    // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(transactionService.findAllByUserId).toHaveBeenCalledWith('123');
     expect(result).toEqual(mockedTransactions);
   });
@@ -99,7 +99,6 @@ describe('TransactionController', () => {
     const result = await controller.findTransactionsForMonths(mockAccessToken, mockNumberOfMonths);
 
     expect(jwt.verify).toHaveBeenCalled();
-    // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(transactionService.findTransactionsForMonths).toHaveBeenCalledWith('123', mockNumberOfMonths);
     expect(result).toEqual(mockedTransactions);
   });
@@ -131,7 +130,7 @@ describe('TransactionController', () => {
       amount: 300,
       description: 'New transaction',
       transactionDate: mockUploadDto.transactionDate,
-      transactionTypeId: '3',
+      transactionType: { id: '3' },
     });
   });
 });

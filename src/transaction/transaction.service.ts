@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Transaction } from './entities/transaction.entity';
 import { LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
+import { TransactionType } from './entities/transaction-type.entity';
 
 @Injectable()
 export class TransactionService {
@@ -23,7 +24,7 @@ export class TransactionService {
     return this.transactionRepository.save(transaction);
   }
 
-  public findTransactionsForMonths(userId: string, numberOfMonths: number) {
+  public findTransactionsForMonths(userId: string, numberOfMonths: number): Promise<Transaction[]> {
     return this.transactionRepository.find({
       where: {
         userId,
@@ -40,16 +41,23 @@ export class TransactionService {
     newTransaction.transactionDate = dtoTransaction.transactionDate;
 
     if (dtoTransaction.transactionTypeId) {
-      newTransaction.transactionTypeId = dtoTransaction.transactionTypeId;
-      newTransaction.transactionTypeId = dtoTransaction.transactionTypeId;
+      const transactionType = new TransactionType();
+      transactionType.id = dtoTransaction.transactionTypeId;
+      newTransaction.transactionType = transactionType;
     }
+
     return this.createTransaction(newTransaction);
   }
 
   public findTransactionsAboveAmount(userId: string, amount: number): Promise<Transaction[]> {
-    return this.transactionRepository.find({ where: { userId, amount: MoreThanOrEqual(amount) } });
+    return this.transactionRepository.find({
+      where: { userId, amount: MoreThanOrEqual(amount) },
+    });
   }
+
   public findTransactionsUnderAmount(userId: string, amount: number): Promise<Transaction[]> {
-    return this.transactionRepository.find({ where: { userId: userId, amount: LessThanOrEqual(amount) } });
+    return this.transactionRepository.find({
+      where: { userId, amount: LessThanOrEqual(amount) },
+    });
   }
 }
