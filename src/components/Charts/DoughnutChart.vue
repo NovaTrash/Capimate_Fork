@@ -53,6 +53,7 @@ const chartBackgroundColors = [
   'rgba(101, 143, 255, 1)',
   'rgba(255, 180, 112, 1)',
   'rgba(112, 255, 176, 1)',
+  'rgba(255, 112, 112, 1)',
 ];
 
 const chartData = computed<ChartData<'doughnut'>>(() => {
