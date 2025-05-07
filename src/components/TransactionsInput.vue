@@ -1,15 +1,28 @@
 <template>
   <div class="page-content">
     <label>Transaktionserfassung</label>
-    <input v-model="amount" type="number" placeholder="Betrag" />
-    <input v-model="description" type="text" placeholder="Beschreibung" />
-    <input v-model="transactionDate" type="date" />
-    <select v-model="selectedType">
-      <option value="null" selected>Keine Kategorie</option>
-      <option v-for="type in types" :key="type.id" :value="type.id">
-        {{ type.name }}
-      </option>
-    </select>
+
+    <input id="transactionAmount" v-model="amount" type="number" placeholder="Betrag" />
+    <input id="transactionDescription" v-model="description" type="text" placeholder="Beschreibung" />
+    <input id="transactionDate" v-model="transactionDate" type="date" />
+
+    <div class="typification-wrapper">
+      <div class="income-expense-toggle">
+        <label>{{ isIncome ? 'Einnahme' : 'Ausgabe' }}</label>
+        <label class="switch small">
+          <input type="checkbox" v-model="isIncome" />
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <select id="transactionTypeSelector" v-model="selectedType">
+        <option value="null" selected>Keine Kategorie</option>
+        <option v-for="type in types" :key="type.id" :value="type.id">
+          {{ type.name }}
+        </option>
+      </select>
+    </div>
+
     <p>{{ submitMessage }}</p>
     <button :hidden="hiddenSubmitButton" @click="printSelection()">📤 Abschicken</button>
   </div>
@@ -33,8 +46,9 @@ const description = ref<string | null>(null);
 const transactionDate = ref<string>('');
 const selectedType = ref<string | null>(null);
 const types = ref<TransactionType[]>([]);
-const requiredFields: (Ref<number | undefined, number | undefined> | Ref<string, string>)[] = [amount, transactionDate];
+const requiredFields: (Ref<number | undefined> | Ref<string>)[] = [amount, transactionDate];
 const hiddenSubmitButton = ref<boolean>(false);
+const isIncome = ref<boolean>(false); // false = Ausgabe (Standard), true = Einnahme
 
 onMounted(async () => {
   types.value = await loadTransactionTypes();
@@ -42,7 +56,6 @@ onMounted(async () => {
 
 async function loadTransactionTypes(): Promise<TransactionType[]> {
   const transactionTypeEntities = await api.get<{ id: string; name: string }[]>(`/transaction-types`);
-
   return transactionTypeEntities.data.map((item) => ({
     id: item.id,
     name: item.name,
@@ -58,7 +71,7 @@ function printSelection(): void {
 
   api
     .post('transaction', {
-      amount: transactionItem.amount,
+      amount: !isIncome.value ? transactionItem.amount! * -1 : transactionItem.amount,
       description: transactionItem.description,
       transactionDate: transactionItem.transactionDate,
       transactionTypeId: transactionItem.transactionTypeId,
@@ -66,15 +79,12 @@ function printSelection(): void {
     .then(() => {
       hiddenSubmitButton.value = true;
       submitMessage.value = '✅ Übermittlung Erfolgreich';
-      console.log('Transaction successfully created');
-
       resetFormAfterSubmit();
     })
     .catch((error) => {
       hiddenSubmitButton.value = true;
       submitMessage.value = '❌ Übermittlung fehlgeschlagen';
       console.error('Error creating transaction:', error);
-
       resetFormAfterSubmit();
     });
 }
@@ -100,11 +110,9 @@ function checkInputIsPresent(): boolean {
   for (const field of requiredFields) {
     if (field.value === undefined || field.value === '') {
       alert('Bitte mindestens Betrag und Datum ausfüllen!');
-
       return false;
     }
   }
-
   return true;
 }
 
@@ -113,6 +121,7 @@ function resetForm(): void {
   description.value = '';
   transactionDate.value = '';
   selectedType.value = null;
+  isIncome.value = false;
 }
 </script>
 
@@ -131,5 +140,26 @@ label {
   font-size: large;
   font-weight: bold;
   align-self: center;
+}
+
+.typification-wrapper {
+  padding: 15px 30px 0 30px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+
+  select {
+    flex-grow: .5;
+    min-width: 150px;
+  }
+
+  .income-expense-toggle{
+
+    label {
+      font-size: medium;
+      font-weight: normal;
+    }
+  }
 }
 </style>

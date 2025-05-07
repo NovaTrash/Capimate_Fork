@@ -2,29 +2,53 @@
   <div class="dashboard-wrapper">
     <div class="chart-wrapper data-wrapper">
       <template v-if="result.length > 0">
-        <Doughnut :data="data" :options="options" />
+        <DoughnutChart
+          :transactions="result"
+          :transactionTypes="transactionTypes"
+          :isExpense="true"
+          title="Ausgaben"
+        />
       </template>
       <template v-else>
         <div class="no-items-hint-wrapper">
-          <p>Noch keine Transaktionen vorhanden</p>
+          <p>Noch keine Ausgaben vorhanden</p>
         </div>
       </template>
     </div>
+
     <div class="chart-wrapper data-wrapper">
       <Bar :data="barData" :options="barOptions" />
+    </div>
+
+    <div class="chart-wrapper data-wrapper">
+      <DoughnutChart
+        :transactions="result"
+        :transactionTypes="transactionTypes"
+        :isExpense="false"
+        title="Einnahmen"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement, ChartData } from 'chart.js';
-import { Doughnut, Bar } from 'vue-chartjs';
-import CSVUploader from './CSVUploader.vue';
-import Sidemenu from './Sidemenu.vue';
+import { Bar } from 'vue-chartjs';
+import {
+  Chart as ChartJS,
+  Title,
+  Tooltip,
+  Legend,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  ChartData,
+} from 'chart.js';
 import api from '../services/api';
 
-ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement);
+import DoughnutChart from './Charts/DoughnutChart.vue';
+
+ChartJS.register(Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement);
 
 interface TransactionData {
   id: string;
@@ -40,55 +64,10 @@ export interface TransactionType {
   name: string;
 }
 
-const chartBackgroundColors = [
-  'rgba(255, 99, 132, 1)',
-  'rgba(54, 162, 235, 1)',
-  'rgba(255, 206, 86, 1)',
-  'rgba(75, 192, 192, 1)',
-  'rgba(153, 102, 255, 1)',
-  'rgba(255, 159, 64, 1)',
-  'rgba(75, 192, 192, 0.8)',
-  'rgba(153, 102, 255, 0.8)',
-  'rgba(201, 203, 207, 1)',
-  'rgba(200, 212, 10, 0.8)',
-  'rgba(54, 162, 235, 0.8)',
-  'rgba(255, 99, 132, 0.8)',
-  'rgba(101, 143, 255, 1)',
-  'rgba(255, 180, 112, 1)',
-  'rgba(112, 255, 176, 1)',
-];
-
 const result = ref<TransactionData[]>([]);
+const transactionTypes = ref<TransactionType[]>([]);
 
-const data = ref<ChartData<'doughnut'>>({
-  labels: [],
-  datasets: [],
-});
-
-const options = {
-  responsive: true,
-  cutout: '70%',
-  maintainAspectRatio: false,
-  plugins: {
-    legend: {
-      position: 'top' as const,
-      labels: {
-        font: {
-          size: 14,
-        },
-      },
-    },
-    title: {
-      display: true,
-      text: 'Ausgaben',
-      font: {
-        size: 18,
-      },
-    },
-  },
-};
-
-let barData = ref<ChartData<'bar'>>({
+const barData = ref<ChartData<'bar'>>({
   labels: [],
   datasets: [],
 });
@@ -102,7 +81,7 @@ const barOptions = {
     },
     title: {
       display: true,
-      text: 'Ausgaben pro Monat',
+      text: 'Bilanz pro Monat',
     },
   },
   scales: {
@@ -113,39 +92,27 @@ const barOptions = {
 };
 
 onMounted(async () => {
-  await handelLoadTransactionsAndTypes();
-  setBarChartData(await getSumTransactionPastMonths(6));
+  try {
+    result.value = await loadTransactions();
+    transactionTypes.value = await loadTransactionTypes();
+    const monthSums = await getSumTransactionPastMonths(6);
+    setBarChartData(monthSums);
+  } catch (error) {
+    console.error('Fehler beim Laden der Dashboard-Daten:', error);
+  }
 });
 
-function setBarChartData(monthSums: Map<string, number>) {
-  const sortedKeys = Array.from(monthSums.keys()).sort((a, b) => {
-    const [yearA, monthA] = a.split('-').map(Number);
-    const [yearB, monthB] = b.split('-').map(Number);
+async function loadTransactions(): Promise<TransactionData[]> {
+  const response = await api.get<TransactionData[]>('/transaction');
+  return response.data;
+}
 
-    return yearA === yearB ? monthA - monthB : yearA - yearB;
-  });
-
-  const labels = sortedKeys.map((key) => {
-    const [year, month] = key.split('-').map(Number);
-    const date = new Date(year, month - 1);
-
-    return date.toLocaleString('de-DE', { month: 'long', year: 'numeric' });
-  });
-
-  const dataValues = sortedKeys.map((key) => monthSums.get(key) || 0);
-
-  barData.value = {
-    labels: labels,
-    datasets: [
-      {
-        label: 'Ausgaben',
-        data: dataValues,
-        backgroundColor: chartBackgroundColors.slice(0, dataValues.length),
-        borderColor: 'transparent',
-        borderWidth: 1,
-      },
-    ],
-  };
+async function loadTransactionTypes(): Promise<TransactionType[]> {
+  const response = await api.get<{ id: string; name: string }[]>('/transaction-types');
+  return response.data.map((item) => ({
+    id: item.id,
+    name: item.name,
+  }));
 }
 
 async function getSumTransactionPastMonths(numberOfMonths: number): Promise<Map<string, number>> {
@@ -165,98 +132,43 @@ function getYearMonthFromTimestamp(utcTimestamp: number): string {
   const date = new Date(utcTimestamp);
   const year = date.getUTCFullYear();
   const month = date.getUTCMonth() + 1;
-
   return `${year}-${month.toString().padStart(2, '0')}`;
 }
 
-async function handelLoadTransactionsAndTypes(): Promise<void> {
-  try {
-    const response = await loadTransactions();
-    const transactionTypes = await loadTransactionTypes();
-    result.value = response;
-    const amounts = await getTransactionAmountPerTransactionType(response, transactionTypes);
+function setBarChartData(monthSums: Map<string, number>) {
+  const sortedKeys = Array.from(monthSums.keys()).sort((a, b) => {
+    const [yearA, monthA] = a.split('-').map(Number);
+    const [yearB, monthB] = b.split('-').map(Number);
+    return yearA === yearB ? monthA - monthB : yearA - yearB;
+  });
 
-    displayDoughnutChart(amounts, transactionTypes);
-  } catch (error) {
-    console.error('Fehler beim Abrufen der Daten:', error);
-  }
-}
+  const labels = sortedKeys.map((key) => {
+    const [year, month] = key.split('-').map(Number);
+    const date = new Date(year, month - 1);
+    return date.toLocaleString('de-DE', { month: 'long', year: 'numeric' });
+  });
 
-function displayDoughnutChart(amounts: { id: string | null; amount: number }[], transactionTypes: TransactionType[]): void {
-  const otherAmount = amounts.filter((item) => item.id === null).reduce((acc, item) => acc + item.amount, 0);
-  const validAmounts = amounts.filter((item) => item.amount > 0 && item.id !== null);
-  const validLabels = transactionTypes.filter((type) => validAmounts.some((item) => item.id === type.id)).map((type) => type.name);
+  const dataValues = sortedKeys.map((key) => monthSums.get(key) || 0);
 
-  if (otherAmount > 0) {
-    validLabels.push('other');
-  }
-
-  setChartData(validLabels, otherAmount, validAmounts);
-}
-
-function setChartData(
-  validLabels: string[],
-  otherAmount: number,
-  validAmounts: {
-    id: string | null;
-    amount: number;
-  }[]
-): void {
-  data.value = {
-    labels: validLabels,
+  barData.value = {
+    labels,
     datasets: [
       {
         label: 'Ausgaben',
-        data: validAmounts.map((item) => item.amount).concat(otherAmount),
-        backgroundColor: chartBackgroundColors,
-        borderColor: '#fff',
+        data: dataValues,
+        backgroundColor: [
+          'rgba(255, 99, 132, 0.6)',
+          'rgba(54, 162, 235, 0.6)',
+          'rgba(255, 206, 86, 0.6)',
+          'rgba(75, 192, 192, 0.6)',
+          'rgba(153, 102, 255, 0.6)',
+          'rgba(255, 159, 64, 0.6)',
+        ],
+        borderColor: 'transparent',
         borderWidth: 1,
       },
     ],
   };
-}
-
-async function loadTransactionTypes(): Promise<TransactionType[]> {
-  const transactionTypeEntities = await api.get<{ id: string; name: string }[]>(`/transaction-types`);
-
-  return transactionTypeEntities.data.map((item) => ({
-    id: item.id,
-    name: item.name,
-  }));
-}
-
-async function loadTransactions(): Promise<TransactionData[]> {
-  const response = await api.get<TransactionData[]>('/transaction');
-
-  return response.data;
-}
-
-async function getTransactionAmountPerTransactionType(
-  transactions: TransactionData[],
-  transactionTypes: TransactionType[]
-): Promise<{ id: string | null; amount: number }[]> {
-  const transactionTypeMap = new Map<string | null, number>();
-
-  transactionTypes.forEach((transactionType) => {
-    transactionTypeMap.set(transactionType.id, 0);
-  });
-
-  transactionTypeMap.set(null, 0);
-  addTransactionAmountPerType(transactionTypeMap, transactions);
-
-  return Array.from(transactionTypeMap.entries()).map(([id, amount]) => ({
-    id,
-    amount,
-  }));
-}
-
-function addTransactionAmountPerType(transactionTypeMap: Map<string | null, number>, transactions: TransactionData[]): void {
-  transactions.forEach((transaction) => {
-    const currentAmount = transactionTypeMap.get(transaction.transactionTypeId);
-    if (currentAmount !== undefined) {
-      transactionTypeMap.set(transaction.transactionTypeId, currentAmount + parseFloat(transaction.amount));
-    }
-  });
 }
 </script>
 
@@ -273,23 +185,23 @@ function addTransactionAmountPerType(transactionTypeMap: Map<string | null, numb
 .data-wrapper {
   flex: 1 1 calc(50% - 1rem);
   min-width: 200px;
-  height: 40vh;
+  min-height: 40vh;
   padding: 0.5rem;
   background-color: #ffffff;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
 
-  .no-items-hint-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
+.no-items-hint-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
 
-    p {
-      text-align: center;
-      font-size: 1.2rem;
-      color: #000000;
-    }
-  }
+.no-items-hint-wrapper p {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #000000;
 }
 </style>

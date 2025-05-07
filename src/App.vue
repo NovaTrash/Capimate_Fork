@@ -20,6 +20,7 @@
 
 <script setup lang="ts">
 import './assets/global.css';
+import './assets/switch.css';
 import { useAuthStore } from './store/auth';
 import Sidemenu from './components/Sidemenu.vue';
 import { ref } from 'vue';
