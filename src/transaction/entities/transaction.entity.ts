@@ -15,6 +15,9 @@ export class Transaction {
   @Column('bigint')
   transactionDate: number;
 
+  @Column({ nullable: true })
+  transactionTypeId: string;
+
   @ManyToOne(() => TransactionType, { nullable: true })
   @JoinColumn({ name: 'transactionTypeId' })
   transactionType: TransactionType;
