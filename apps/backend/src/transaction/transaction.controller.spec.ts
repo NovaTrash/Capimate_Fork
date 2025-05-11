@@ -18,7 +18,7 @@ describe('TransactionController', () => {
       transactionDate: new Date().getTime(),
       description: 'Test transaction',
       transactionType: { id: '1', name: 'Food' } as TransactionType,
-      transactionTypeId: '1'
+      transactionTypeId: '1',
     },
     {
       id: '2',
@@ -27,7 +27,7 @@ describe('TransactionController', () => {
       transactionDate: new Date().getTime(),
       description: 'Test transaction',
       transactionType: { id: '2', name: 'Transport' } as TransactionType,
-      transactionTypeId: '2'
+      transactionTypeId: '2',
     },
   ];
 

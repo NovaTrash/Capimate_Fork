@@ -2,12 +2,7 @@
   <div class="dashboard-wrapper">
     <div class="chart-wrapper data-wrapper">
       <template v-if="result.length > 0">
-        <DoughnutChart
-          :transactions="result"
-          :transactionTypes="transactionTypes"
-          :isExpense="true"
-          title="Ausgaben"
-        />
+        <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="true" title="Ausgaben" />
       </template>
       <template v-else>
         <div class="no-items-hint-wrapper">
@@ -21,12 +16,7 @@
     </div>
 
     <div class="chart-wrapper data-wrapper">
-      <DoughnutChart
-        :transactions="result"
-        :transactionTypes="transactionTypes"
-        :isExpense="false"
-        title="Einnahmen"
-      />
+      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="false" title="Einnahmen" />
     </div>
   </div>
 </template>
@@ -34,16 +24,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { Bar } from 'vue-chartjs';
-import {
-  Chart as ChartJS,
-  Title,
-  Tooltip,
-  Legend,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  ChartData,
-} from 'chart.js';
+import { Chart as ChartJS, Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement, ChartData } from 'chart.js';
 import api from '../services/api';
 
 import DoughnutChart from './Charts/DoughnutChart.vue';

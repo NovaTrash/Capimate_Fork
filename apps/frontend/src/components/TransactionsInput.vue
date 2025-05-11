@@ -150,12 +150,11 @@ label {
   gap: 1rem;
 
   select {
-    flex-grow: .5;
+    flex-grow: 0.5;
     min-width: 150px;
   }
 
-  .income-expense-toggle{
-
+  .income-expense-toggle {
     label {
       font-size: medium;
       font-weight: normal;

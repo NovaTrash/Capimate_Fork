@@ -4,6 +4,7 @@ import { AppModule } from './src/app.module';
 import { User } from './src/users/entities/user.entity';
 import { TransactionTypeService } from './src/transaction/types/transaction-type.service';
 import { TransactionType } from './src/transaction/entities/transaction-type.entity';
+import { AuthService } from './src/auth/auth.service';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppModule);
@@ -32,12 +33,10 @@ async function bootstrap() {
   newNonAdminUser.name = 'NonAdminLastName';
   newNonAdminUser.email = 'nonAdminEmail@mail.com';
   newNonAdminUser.password = 'nonAdminPassword';
-  newNonAdminUser.birthdate = new Date(
-    new Date().setUTCFullYear(new Date().getUTCFullYear() - 20),
-  ).getTime();
+  newNonAdminUser.birthdate = new Date(new Date().setUTCFullYear(new Date().getUTCFullYear() - 20)).getTime();
   newNonAdminUser.isAdminRole = false;
 
-  await userService.create(newNonAdminUser);
+  await app.get(AuthService).register(newNonAdminUser);
 
   const transactionTypes: string[] = [
     'shopping',
@@ -54,6 +53,9 @@ async function bootstrap() {
     'home',
     'pets',
     'miscellaneous',
+    'wages',
+    'investments',
+    'selling',
   ];
 
   const transactionTypeEntities: TransactionType[] = [];
