@@ -25,3 +25,5 @@ export function extractUserIdFromToken(token: string): string {
 
   return decodedToken.sub;
 }
+
+
