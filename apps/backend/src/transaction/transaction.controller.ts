@@ -1,0 +1,76 @@
+import { Body, Controller, Get, Headers, Post, Query } from '@nestjs/common';
+import { TransactionService } from './transaction.service';
+import { extractUserIdFromToken } from '../helper/accesstokenhelper';
+import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
+import { ApiBody, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { TransactionDto } from './dto/transaction.dto';
+import { plainToInstance } from 'class-transformer';
+
+@Controller('transaction')
+export class TransactionController {
+  constructor(private readonly transactionService: TransactionService) {}
+
+  @Get()
+  @ApiResponse({ status: 200, description: 'Transactions successfully retrieved.', type: TransactionDto, isArray: true })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  @ApiResponse({ status: 500, description: 'Failed to retrieve transactions.' })
+  public async findTransactionsByAccessToken(@Headers('Authorization') accessToken: string): Promise<TransactionDto[]> {
+    const userId = extractUserIdFromToken(accessToken);
+    const transactions = await this.transactionService.findAllByUserId(userId);
+    return plainToInstance(TransactionDto, transactions);
+  }
+
+  @Get('months')
+  @ApiQuery({ name: 'numberOfMonths', type: Number, description: 'Anzahl der Monate, für die Transaktionen abgerufen werden sollen.' })
+  @ApiResponse({ status: 200, description: 'Transaktionen erfolgreich abgerufen.', type: TransactionDto, isArray: true })
+  @ApiResponse({ status: 400, description: 'Ungültige Anfrageparameter.' })
+  @ApiResponse({ status: 401, description: 'Nicht autorisierter Zugriff.' })
+  @ApiResponse({ status: 500, description: 'Interner Serverfehler.' })
+  public async findTransactionsForMonths(
+    @Headers('Authorization') accessToken: string,
+    @Query('numberOfMonths') numberOfMonths: number,
+  ): Promise<TransactionDto[]> {
+    const userId = extractUserIdFromToken(accessToken);
+    const transactions = await this.transactionService.findTransactionsForMonths(userId, numberOfMonths);
+    return plainToInstance(TransactionDto, transactions);
+  }
+
+  @Post()
+  @ApiBody({ type: CsvUploadItemDto })
+  @ApiResponse({ status: 201, description: 'Transaction successfully created.', type: TransactionDto })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  public async uploadTransaction(@Headers('Authorization') accessToken: string, @Body() body: CsvUploadItemDto): Promise<TransactionDto> {
+    const userId = extractUserIdFromToken(accessToken);
+    const transaction = await this.transactionService.createTransactionManually(userId, body);
+    return plainToInstance(TransactionDto, transaction);
+  }
+
+  @Get('above')
+  @ApiQuery({ name: 'amount', type: Number, description: 'Minimaler Betrag für gefilterte Transaktionen.' })
+  @ApiResponse({ status: 200, description: 'Transactions successfully retrieved.', type: TransactionDto, isArray: true })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  public async findTransactionsAboveAmount(
+    @Headers('Authorization') accessToken: string,
+    @Query('amount') amount: number,
+  ): Promise<TransactionDto[]> {
+    const userId = extractUserIdFromToken(accessToken);
+    const transactions = await this.transactionService.findTransactionsAboveAmount(userId, amount);
+    return plainToInstance(TransactionDto, transactions);
+  }
+
+  @Get('under')
+  @ApiQuery({ name: 'amount', type: Number, description: 'Maximaler Betrag für gefilterte Transaktionen.' })
+  @ApiResponse({ status: 200, description: 'Transactions successfully retrieved.', type: TransactionDto, isArray: true })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  public async findTransactionsUnderAmount(
+    @Headers('Authorization') accessToken: string,
+    @Query('amount') amount: number,
+  ): Promise<TransactionDto[]> {
+    const userId = extractUserIdFromToken(accessToken);
+    const transactions = await this.transactionService.findTransactionsUnderAmount(userId, amount);
+    return plainToInstance(TransactionDto, transactions);
+  }
+}

@@ -1,0 +1,157 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { TransactionService } from './transaction.service';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { Transaction } from './entities/transaction.entity';
+import { Repository, MoreThanOrEqual, LessThanOrEqual } from 'typeorm';
+import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
+
+describe('TransactionService', () => {
+  let service: TransactionService;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  let repository: Repository<Transaction>;
+
+  const mockRepository = {
+    find: jest.fn(),
+    save: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        TransactionService,
+        {
+          provide: getRepositoryToken(Transaction),
+          useValue: mockRepository,
+        },
+      ],
+    }).compile();
+
+    service = module.get<TransactionService>(TransactionService);
+    repository = module.get<Repository<Transaction>>(getRepositoryToken(Transaction));
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  it('should return all transactions', async () => {
+    const mockData = [{ id: '1' }] as Transaction[];
+    mockRepository.find.mockResolvedValue(mockData);
+
+    const result = await service.findAll();
+    expect(result).toEqual(mockData);
+    expect(mockRepository.find).toHaveBeenCalled();
+  });
+
+  it('should return transactions by userId', async () => {
+    const mockData = [{ id: '1', userId: 'user1' }] as Transaction[];
+    mockRepository.find.mockResolvedValue(mockData);
+
+    const result = await service.findAllByUserId('user1');
+    expect(result).toEqual(mockData);
+    expect(mockRepository.find).toHaveBeenCalledWith({ where: { userId: 'user1' } });
+  });
+
+  it('should create a transaction', async () => {
+    const transaction = {
+      id: '1',
+      amount: 100,
+      userId: 'user1',
+      transactionDate: Date.now(),
+      transactionType: { id: 'type1' },
+    } as Transaction;
+
+    mockRepository.save.mockResolvedValue(transaction);
+
+    const result = await service.createTransaction(transaction);
+    expect(result).toEqual(transaction);
+    expect(mockRepository.save).toHaveBeenCalledWith(transaction);
+  });
+
+  it('should return transactions for the last N months', async () => {
+    const userId = 'user1';
+    const numberOfMonths = 3;
+    const mockData = [{ id: '1' }] as Transaction[];
+
+    mockRepository.find.mockResolvedValue(mockData);
+
+    const result = await service.findTransactionsForMonths(userId, numberOfMonths);
+
+    expect(result).toEqual(mockData);
+    expect(mockRepository.find).toHaveBeenCalledWith({
+      where: {
+        userId,
+        transactionDate: MoreThanOrEqual(expect.any(Number)),
+      },
+    });
+  });
+
+  it('should create a transaction manually', async () => {
+    const dto: CsvUploadItemDto = {
+      amount: 100,
+      description: 'Test',
+      transactionDate: Date.now(),
+      transactionTypeId: 'type1',
+    };
+
+    const saved = {
+      id: '1',
+      userId: 'user1',
+      amount: dto.amount,
+      description: dto.description,
+      transactionDate: dto.transactionDate,
+      transactionType: { id: 'type1' },
+    } as Transaction;
+
+    mockRepository.save.mockResolvedValue(saved);
+
+    const result = await service.createTransactionManually('user1', dto);
+    expect(result).toEqual(saved);
+    expect(mockRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'user1',
+        amount: 100,
+        description: 'Test',
+        transactionDate: dto.transactionDate,
+        transactionType: { id: 'type1' },
+      }),
+    );
+  });
+
+  it('should return transactions above given amount', async () => {
+    const userId = 'user1';
+    const amount = 200;
+    const mockData = [{ id: '1', amount: 300 }] as Transaction[];
+
+    mockRepository.find.mockResolvedValue(mockData);
+
+    const result = await service.findTransactionsAboveAmount(userId, amount);
+    expect(result).toEqual(mockData);
+    expect(mockRepository.find).toHaveBeenCalledWith({
+      where: {
+        userId,
+        amount: MoreThanOrEqual(amount),
+      },
+    });
+  });
+
+  it('should return transactions under the given amount', async () => {
+    const userId = 'user1';
+    const amount = 500;
+    const mockData = [{ id: '1', amount: 300 }] as Transaction[];
+
+    mockRepository.find.mockResolvedValue(mockData);
+    const result = await service.findTransactionsUnderAmount(userId, amount);
+    expect(result).toEqual(mockData);
+    expect(mockRepository.find).toHaveBeenCalledWith({
+      where: {
+        userId,
+        amount: LessThanOrEqual(amount),
+      },
+    });
+  });
+});
