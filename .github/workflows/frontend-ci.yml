@@ -24,11 +24,18 @@ jobs:
       - name: 🧾 Checkout Code
         uses: actions/checkout@v4
 
+      - name: Cache npm dependencies for Frontend
+        uses: actions/cache@v3
+        with:
+          path: apps/frontend/node_modules
+          key: ${{ runner.os }}-frontend-${{ hashFiles('apps/frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-frontend-
+
       - name: 🟢 Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: 'npm'
 
       - name: 📦 Install Dependencies
         run: npm install --prefix apps/frontend
