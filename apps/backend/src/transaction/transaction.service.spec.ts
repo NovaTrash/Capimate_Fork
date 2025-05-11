@@ -154,4 +154,29 @@ describe('TransactionService', () => {
       },
     });
   });
+  it('should return transactions filtered by transactionTypeId', async () => {
+    const userId = 'user1';
+    const transactionTypeId = 'type1';
+
+    const mockData = [
+      {
+        id: '1',
+        userId,
+        transactionType: { id: transactionTypeId },
+      },
+    ] as Transaction[];
+
+    mockRepository.find.mockResolvedValue(mockData);
+
+    const result = await service.findTransactionsByTransactionType(userId, transactionTypeId);
+
+    expect(result).toEqual(mockData);
+    expect(mockRepository.find).toHaveBeenCalledWith({
+      where: {
+        userId,
+        transactionType: { id: transactionTypeId },
+      },
+      relations: ['transactionType'],
+    });
+  });
 });

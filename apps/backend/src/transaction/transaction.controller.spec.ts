@@ -135,4 +135,28 @@ describe('TransactionController', () => {
       transactionType: { id: '3' },
     });
   });
+  it('should find transactions by transactionTypeId and access token', async () => {
+    const mockAccessToken = 'mockAccessToken';
+    const transactionTypeId = '1';
+    const userId = '123';
+
+    const filteredTransactions = mockedTransactions.filter((t) => t.userId === userId && t.transactionTypeId === transactionTypeId);
+
+    jest.spyOn(jwt, 'verify').mockImplementation(() => {
+      return {
+        sub: userId,
+        email: 'test@example.com',
+        iat: 0,
+        exp: 0,
+      } as jwt.JwtPayload;
+    });
+    // mir ist bewusst, dass das keyword 'any' schlechter stil ist, jedoch spielt es hier bei den tests keine rolle
+    (transactionService as any).findTransactionsByTransactionType = jest.fn().mockResolvedValue(filteredTransactions);
+
+    const result = await controller.findTransactionsByTransactionId(mockAccessToken, transactionTypeId);
+
+    expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, expect.anything());
+    expect(transactionService.findTransactionsByTransactionType).toHaveBeenCalledWith(userId, transactionTypeId);
+    expect(result).toEqual(filteredTransactions);
+  });
 });

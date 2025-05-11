@@ -60,4 +60,14 @@ export class TransactionService {
       where: { userId, amount: LessThanOrEqual(amount) },
     });
   }
+
+  public findTransactionsByTransactionType(userId: string, transactionTypeId: string): Promise<Transaction[]> {
+    return this.transactionRepository.find({
+      where: {
+        userId,
+        transactionType: { id: transactionTypeId },
+      },
+      relations: ['transactionType'],
+    });
+  }
 }
