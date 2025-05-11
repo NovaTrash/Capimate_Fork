@@ -1,0 +1,22 @@
+{
+  "name": "capimate",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "backend:dev": "npm run dev --prefix apps/backend",
+    "backend:build": "npm run build --prefix apps/backend",
+    "backend:test": "npm run test --prefix apps/backend",
+    "backend:docker": "npm run docker:start --prefix apps/backend",
+    "frontend:dev": "npm run dev --prefix apps/frontend",
+    "frontend:build": "npm run build --prefix apps/frontend",
+    "frontend:test": "npm run test --prefix apps/frontend",
+    "lint": "npm run lint --prefix apps/backend && npm run lint --prefix apps/frontend",
+    "format": "npm run format --prefix apps/backend && npm run format --prefix apps/frontend"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "workspaces": [
+    "apps/backend",
+    "apps/frontend"
+  ]
+}

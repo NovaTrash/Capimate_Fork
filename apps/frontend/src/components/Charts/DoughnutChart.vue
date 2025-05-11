@@ -121,12 +121,10 @@ const localOptions = {
 </script>
 
 <style scoped>
-
 .doughnut-chart-wrapper {
   min-height: 40vh;
   display: flex;
   justify-content: center;
   align-items: center;
 }
-
 </style>
