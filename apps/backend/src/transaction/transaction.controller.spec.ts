@@ -5,6 +5,8 @@ import { Transaction } from './entities/transaction.entity';
 import { TransactionType } from './entities/transaction-type.entity';
 import * as jwt from 'jsonwebtoken';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
+import { plainToInstance } from 'class-transformer';
+import { TransactionDto } from './dto/transaction.dto';
 
 describe('TransactionController', () => {
   let controller: TransactionController;
@@ -135,6 +137,7 @@ describe('TransactionController', () => {
       transactionType: { id: '3' },
     });
   });
+
   it('should find transactions by transactionTypeId and access token', async () => {
     const mockAccessToken = 'mockAccessToken';
     const transactionTypeId = '1';
@@ -150,6 +153,7 @@ describe('TransactionController', () => {
         exp: 0,
       } as jwt.JwtPayload;
     });
+
     // mir ist bewusst, dass das keyword 'any' schlechter stil ist, jedoch spielt es hier bei den tests keine rolle
     (transactionService as any).findTransactionsByTransactionType = jest.fn().mockResolvedValue(filteredTransactions);
 
@@ -158,5 +162,39 @@ describe('TransactionController', () => {
     expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, expect.anything());
     expect(transactionService.findTransactionsByTransactionType).toHaveBeenCalledWith(userId, transactionTypeId);
     expect(result).toEqual(filteredTransactions);
+  });
+
+  it('should find transactions by keyword in description and access token', async () => {
+    const mockAccessToken = 'mockAccessToken';
+    const keyword = 'Test';
+    const userId = '123';
+
+    const matchingTransactions = [
+      {
+        id: '1',
+        userId,
+        description: 'Test Transaction',
+        amount: 150,
+        transactionDate: Date.now(),
+        transactionType: { id: '1', name: 'Food' },
+      },
+    ] as Transaction[];
+
+    jest.spyOn(jwt, 'verify').mockImplementation(() => {
+      return {
+        sub: userId,
+        email: 'test@example.com',
+        iat: 0,
+        exp: 0,
+      } as jwt.JwtPayload;
+    });
+
+    (transactionService as any).findTransactionsByKeywordInDescription = jest.fn().mockResolvedValue(matchingTransactions);
+
+    const result = await controller.findTransactionByKeywordInDescription(mockAccessToken, keyword);
+
+    expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, expect.anything());
+    expect(transactionService.findTransactionsByKeywordInDescription).toHaveBeenCalledWith(userId, keyword);
+    expect(result).toEqual(plainToInstance(TransactionDto, matchingTransactions));
   });
 });

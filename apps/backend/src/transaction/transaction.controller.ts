@@ -87,4 +87,18 @@ export class TransactionController {
     const transactions = await this.transactionService.findTransactionsByTransactionType(userId, transactionTypeId);
     return plainToInstance(TransactionDto, transactions);
   }
+
+  @Get('byKeyword')
+  @ApiQuery({ name: 'keyword', type: String, description: 'Nach welchen Keyword in der Bescheribung der Transaktion geschaut werden soll' })
+  @ApiResponse({ status: 200, description: 'Transactions successfully retrieved.', type: TransactionDto, isArray: true })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  public async findTransactionByKeywordInDescription(
+    @Headers('Authorization') accessToken: string,
+    @Query('keyword') keyword: string,
+  ): Promise<TransactionDto[]> {
+    const userId = extractUserIdFromToken(accessToken);
+    const transactions = await this.transactionService.findTransactionsByKeywordInDescription(userId, keyword);
+    return plainToInstance(TransactionDto, transactions);
+  }
 }

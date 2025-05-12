@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TransactionService } from './transaction.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Transaction } from './entities/transaction.entity';
-import { Repository, MoreThanOrEqual, LessThanOrEqual } from 'typeorm';
+import { Repository, MoreThanOrEqual, LessThanOrEqual, ILike } from 'typeorm';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 
 describe('TransactionService', () => {
@@ -154,6 +154,7 @@ describe('TransactionService', () => {
       },
     });
   });
+
   it('should return transactions filtered by transactionTypeId', async () => {
     const userId = 'user1';
     const transactionTypeId = 'type1';
@@ -177,6 +178,36 @@ describe('TransactionService', () => {
         transactionType: { id: transactionTypeId },
       },
       relations: ['transactionType'],
+    });
+  });
+
+  it('should find the right transactions based on keywords in their description', async () => {
+    const userId = 'user1';
+    const keyword = 'test';
+
+    const mockData = [
+      {
+        id: '1',
+        userId,
+        description: 'Test case number one',
+      },
+      {
+        id: '2',
+        userId,
+        description: 'another testcase',
+      },
+    ] as Transaction[];
+
+    mockRepository.find.mockResolvedValue(mockData); // ← HAT gefehlt
+
+    const result = await service.findTransactionsByKeywordInDescription(userId, keyword);
+
+    expect(result).toEqual(mockData);
+    expect(mockRepository.find).toHaveBeenCalledWith({
+      where: {
+        userId,
+        description: ILike(`%${keyword}%`),
+      },
     });
   });
 });

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Transaction } from './entities/transaction.entity';
-import { LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
+import { ILike, LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 import { TransactionType } from './entities/transaction-type.entity';
 
@@ -68,6 +68,15 @@ export class TransactionService {
         transactionType: { id: transactionTypeId },
       },
       relations: ['transactionType'],
+    });
+  }
+
+  public findTransactionsByKeywordInDescription(userId: string, keyword: string): Promise<Transaction[]> {
+    return this.transactionRepository.find({
+      where: {
+        userId,
+        description: ILike(`%${keyword}%`),
+      },
     });
   }
 }
