@@ -198,7 +198,7 @@ describe('TransactionService', () => {
       },
     ] as Transaction[];
 
-    mockRepository.find.mockResolvedValue(mockData); // ← HAT gefehlt
+    mockRepository.find.mockResolvedValue(mockData);
 
     const result = await service.findTransactionsByKeywordInDescription(userId, keyword);
 
@@ -207,6 +207,30 @@ describe('TransactionService', () => {
       where: {
         userId,
         description: ILike(`%${keyword}%`),
+      },
+    });
+  });
+  it('should get the transactions between two timestamps', async () => {
+    const userId = 'user1';
+    const from = 1700000000000;
+    const to = 1705000000000;
+    const mockData = [
+      {
+        id: '1',
+        userId,
+        transactionDate: 1701000000000,
+      },
+    ] as Transaction[];
+
+    mockRepository.find.mockResolvedValue(mockData);
+
+    const result = await service.findTransactionsBetweenDates(userId, from, to);
+
+    expect(result).toEqual(mockData);
+    expect(mockRepository.find).toHaveBeenCalledWith({
+      where: {
+        userId,
+        transactionDate: expect.any(Object),
       },
     });
   });

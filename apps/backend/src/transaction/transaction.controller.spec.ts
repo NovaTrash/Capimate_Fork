@@ -197,4 +197,39 @@ describe('TransactionController', () => {
     expect(transactionService.findTransactionsByKeywordInDescription).toHaveBeenCalledWith(userId, keyword);
     expect(result).toEqual(plainToInstance(TransactionDto, matchingTransactions));
   });
+  it('should find transactions between two timestamps and access token', async () => {
+    const mockAccessToken = 'mockAccessToken';
+    const fromTimestamp = 1700000000000;
+    const toTimestamp = 1705000000000;
+    const userId = '123';
+
+    const mockData: Transaction[] = [
+      {
+        id: '1',
+        userId,
+        amount: 100,
+        transactionDate: 1701000000000,
+        description: 'within range',
+        transactionType: { id: '1', name: 'Food' },
+        transactionTypeId: '1',
+      },
+    ];
+
+    jest.spyOn(jwt, 'verify').mockImplementation(() => {
+      return {
+        sub: userId,
+        email: 'test@example.com',
+        iat: 0,
+        exp: 0,
+      } as jwt.JwtPayload;
+    });
+
+    (transactionService as any).findTransactionsBetweenDates = jest.fn().mockResolvedValue(mockData);
+
+    const result = await controller.findTransactionBetweenDates(mockAccessToken, fromTimestamp, toTimestamp);
+
+    expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, expect.anything());
+    expect(transactionService.findTransactionsBetweenDates).toHaveBeenCalledWith(userId, fromTimestamp, toTimestamp);
+    expect(result).toEqual(plainToInstance(TransactionDto, mockData));
+  });
 });
