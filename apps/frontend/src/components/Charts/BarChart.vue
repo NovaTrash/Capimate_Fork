@@ -21,12 +21,14 @@ const chartData = computed<ChartData<'bar'>>(() => {
   const sortedKeys = Array.from(props.dataMap.keys()).sort((a, b) => {
     const [yearA, monthA] = a.split('-').map(Number);
     const [yearB, monthB] = b.split('-').map(Number);
+
     return yearA === yearB ? monthA - monthB : yearA - yearB;
   });
 
   const labels = sortedKeys.map((key) => {
     const [year, month] = key.split('-').map(Number);
     const date = new Date(year, month - 1);
+
     return date.toLocaleString('de-DE', { month: 'long', year: 'numeric' });
   });
 
