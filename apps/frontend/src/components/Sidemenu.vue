@@ -61,7 +61,8 @@ const links = [
   position: fixed;
   top: 0;
   left: -260px;
-  width: 250px;
+  min-width: 15%;
+  width: fit-content;
   height: 100%;
   background-color: #ffffff;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);

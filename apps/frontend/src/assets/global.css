@@ -80,6 +80,7 @@ body {
   justify-content: center;
   align-items: flex-start;
   padding: 2rem;
+  overflow: scroll;
 }
 
 .page-container {
