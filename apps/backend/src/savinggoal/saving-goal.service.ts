@@ -3,6 +3,7 @@ import { SavingGoal } from './entities/saving-goal.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SavingGoalDto } from './dto/saving-goal.dto';
+import {User} from "../users/entities/user.entity";
 
 @Injectable()
 export class SavingGoalService {
@@ -18,7 +19,7 @@ export class SavingGoalService {
   public createSavingGoal(userId: string, savingGoalDtoItem: SavingGoalDto): Promise<SavingGoal> {
     const newSavingGoal = new SavingGoal();
 
-    newSavingGoal.userId = userId;
+    newSavingGoal.user = { id: userId } as User;
     newSavingGoal.name = savingGoalDtoItem.name;
     newSavingGoal.targetAmount = savingGoalDtoItem.targetAmount;
     newSavingGoal.startDateTimeStamp = savingGoalDtoItem.startDate;
