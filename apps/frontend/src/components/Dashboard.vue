@@ -132,8 +132,8 @@ async function getSumTransactionPastMonths(numberOfMonths: number, timeUnit: str
 function formatDate(utcTimestamp: number, timeUnit: string): string {
   const date = new Date(utcTimestamp);
   const year = date.getUTCFullYear();
-
   const formatter = timeUnitFormatterMap.get(timeUnit);
+
   return formatter ? formatter(date, year) : '';
 }
 
@@ -146,22 +146,25 @@ const timeUnitFormatterMap = new Map<string, TimeFormatter>([
 ]);
 
 const getPastDays = (date: Date, year: number) => {
-  const month = (date.getUTCMonth() + 1);
+  const month = date.getUTCMonth() + 1;
   const day = date.getUTCDate();
+
   return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
-}
+};
 
 const getPastWeeks = (date: Date, year: number) => {
   const firstDayOfYear = new Date(Date.UTC(year, 0, 1));
   const pastDaysOfYear = Math.floor((date.getTime() - firstDayOfYear.getTime()) / MILLISECONDS_IN_A_DAY);
   const weekNumber = Math.ceil((pastDaysOfYear + firstDayOfYear.getUTCDay() + 1) / 7);
+
   return `${year}-${weekNumber.toString().padStart(2, '0')}`;
-}
+};
 
 const getPastMonths = (date: Date, year: number) => {
-  const month = (date.getUTCMonth() + 1);
+  const month = date.getUTCMonth() + 1;
+
   return `${year}-${month.toString().padStart(2, '0')}`;
-}
+};
 </script>
 
 <style scoped>
