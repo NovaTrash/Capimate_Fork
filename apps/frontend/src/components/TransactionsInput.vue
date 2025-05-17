@@ -7,20 +7,28 @@
     <input id="transactionDate" v-model="transactionDate" type="date" />
 
     <div class="typification-wrapper">
-      <div class="income-expense-toggle">
-        <label>{{ isIncome ? 'Einnahme' : 'Ausgabe' }}</label>
-        <label class="switch small">
-          <input type="checkbox" v-model="isIncome" />
-          <span class="slider round"></span>
-        </label>
-      </div>
-
       <select id="transactionTypeSelector" v-model="selectedType">
         <option value="null" selected>Keine Kategorie</option>
         <option v-for="type in types" :key="type.id" :value="type.id">
           {{ type.name }}
         </option>
       </select>
+
+      <div id="is-income-toggle" class="toggle-wrapper">
+        <label>{{ isIncome ? 'Einnahme' : 'Ausgabe' }}</label>
+        <label class="switch small">
+          <input type="checkbox" v-model="isIncome" />
+          <span class="slider round"></span>
+        </label>
+      </div>
+    </div>
+
+    <div id="is-repetitive-transaction-toggle" class="toggle-wrapper">
+      <label>Wiederholende Transaktion</label>
+      <label class="switch small">
+        <input type="checkbox" v-model="isRepetitiveTransaction"/>
+        <span class="slider round"></span>
+      </label>
     </div>
 
     <p>{{ submitMessage }}</p>
@@ -48,7 +56,8 @@ const selectedType = ref<string | null>(null);
 const types = ref<TransactionType[]>([]);
 const requiredFields: (Ref<number | undefined> | Ref<string>)[] = [amount, transactionDate];
 const hiddenSubmitButton = ref<boolean>(false);
-const isIncome = ref<boolean>(false); // false = Ausgabe (Standard), true = Einnahme
+const isIncome = ref<boolean>(false);
+const isRepetitiveTransaction = ref<boolean>(false);
 
 onMounted(async () => {
   types.value = await loadTransactionTypes();
@@ -56,6 +65,7 @@ onMounted(async () => {
 
 async function loadTransactionTypes(): Promise<TransactionType[]> {
   const transactionTypeEntities = await api.get<{ id: string; name: string }[]>(`/transaction-types`);
+
   return transactionTypeEntities.data.map((item) => ({
     id: item.id,
     name: item.name,
@@ -110,9 +120,11 @@ function checkInputIsPresent(): boolean {
   for (const field of requiredFields) {
     if (field.value === undefined || field.value === '') {
       alert('Bitte mindestens Betrag und Datum ausfüllen!');
+
       return false;
     }
   }
+
   return true;
 }
 
@@ -153,12 +165,15 @@ label {
     flex-grow: 0.5;
     min-width: 150px;
   }
+}
 
-  .income-expense-toggle {
-    label {
-      font-size: medium;
-      font-weight: normal;
-    }
+.toggle-wrapper {
+  display: flex;
+
+  label {
+    font-size: medium;
+    font-weight: normal;
+    padding-right: 1rem;
   }
 }
 </style>
