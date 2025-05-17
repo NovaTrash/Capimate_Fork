@@ -1,16 +1,57 @@
 <template>
   <div class="bar-chart-wrapper">
-    <Bar v-if="chartData.labels?.length" :data="chartData" :options="localOptions" />
+    <Bar id="bar-chart" v-if="chartData.labels?.length" :data="chartData" :options="localOptions" />
     <p v-else>Keine {{ title }} verfügbar</p>
+  </div>
+
+  <div class="time-input-wrapper">
+    <div id="time-unit-input">
+      <label for="time-unit">Zeiteinheit:</label>
+      <select id="time-unit-selector" v-model="timeUnit">
+        <option v-for="unit in timeUnitOptions" :key="unit" :value="unit">
+          {{ unit }}
+        </option>
+      </select>
+    </div>
+
+    <div id="time-duration-input">
+      <label for="time-duration">Zeitraum:</label>
+      <select id="time-duration-selector" v-model="timeDuration">
+        <option v-for="duration in getTimeDurationOptions" :key="duration" :value="duration">
+          {{ duration }}
+        </option>
+      </select>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { Bar } from 'vue-chartjs';
 import { Chart as ChartJS, Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement, ChartData } from 'chart.js';
-import { computed } from 'vue';
+import {computed, ref} from 'vue';
 
 ChartJS.register(Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement);
+const TIME_UNIT_OPTIONS = ['months', 'weeks', 'days'];
+const TIME_UNIT_DEFAULT = 'months';
+const TIME_DURATION_DAYS_OPTIONS = [3];
+const TIME_DURATION_WEEKS_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
+const TIME_DURATION_MONTHS_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const timeUnit = ref<string>(TIME_UNIT_DEFAULT);
+const timeUnitOptions = ref<string[]>(TIME_UNIT_OPTIONS);
+const timeDuration = ref<number>(TIME_DURATION_MONTHS_OPTIONS[5]);
+
+const getTimeDurationOptions = computed(() => {
+  switch (timeUnit.value) {
+    case 'months':
+      return TIME_DURATION_MONTHS_OPTIONS;
+    case 'weeks':
+      return TIME_DURATION_WEEKS_OPTIONS;
+    case 'days':
+      return TIME_DURATION_DAYS_OPTIONS;
+    default:
+      return [];
+  }
+});
 
 const props = defineProps<{
   dataMap: Map<string, number>;
@@ -82,5 +123,17 @@ const localOptions = {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.time-input-wrapper {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  margin-top: 1rem;
+
+  select {
+    margin-left: 1rem;
+    font-size: medium;
+  }
 }
 </style>

@@ -9,7 +9,7 @@ body {
 }
 
 #app {
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   padding-top: 0;
@@ -80,7 +80,6 @@ body {
   justify-content: center;
   align-items: flex-start;
   padding: 2rem;
-  flex: 1;
 }
 
 .page-container {
