@@ -3,7 +3,7 @@ import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { SavingGoalService } from './saving-goal.service';
 import { plainToInstance } from 'class-transformer';
 import { SavingGoalDto } from './dto/saving-goal.dto';
-import { ApiResponse } from '@nestjs/swagger';
+import {ApiBody, ApiResponse} from '@nestjs/swagger';
 
 @Controller('saving-goal')
 export class SavingGoalController {
@@ -19,6 +19,7 @@ export class SavingGoalController {
   }
 
   @Post()
+  @ApiBody({ type: SavingGoalDto })
   @ApiResponse({ status: 201, description: 'Saving goal successfully created.', type: SavingGoalDto })
   @ApiResponse({ status: 500, description: 'Failed to create saving goal.' })
   public async createSavingGoal(@Headers('Authorization') accessToken: string, @Body() body: SavingGoalDto): Promise<SavingGoalDto> {

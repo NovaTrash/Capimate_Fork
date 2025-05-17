@@ -4,14 +4,6 @@ import { ApiProperty } from '@nestjs/swagger';
 export class SavingGoalDto {
   @IsString()
   @ApiProperty()
-  id: string;
-
-  @IsString()
-  @ApiProperty()
-  userId: string;
-
-  @IsString()
-  @ApiProperty()
   name: string;
 
   @IsString()
