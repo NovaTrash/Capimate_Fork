@@ -1,7 +1,7 @@
 <template>
   <div class="dashboard-wrapper">
     <div class="chart-wrapper data-wrapper">
-        <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="true" title="Ausgaben" />
+      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="true" title="Ausgaben" />
     </div>
 
     <div class="chart-wrapper data-wrapper">
@@ -44,7 +44,6 @@ onMounted(async () => {
     transactionTypes.value = await loadTransactionTypes();
     const monthSums = await getSumTransactionPastMonths(6);
     barDataMap.value = monthSums;
-
   } catch (error) {
     console.error('Fehler beim Laden der Dashboard-Daten:', error);
   }
@@ -66,7 +65,10 @@ async function loadTransactionTypes(): Promise<TransactionType[]> {
 }
 
 async function getSumTransactionPastMonths(numberOfMonths: number): Promise<Map<string, number>> {
-  const transactions = await api.get<TransactionData[]>(`/transaction/months?numberOfMonths=${numberOfMonths}`);
+  const timeUnit = 'months';
+  const transactions = await api.get<TransactionData[]>(
+    `/transaction/transactionsForTimePeriod?timeUnitCount=${numberOfMonths}&timeUnit=${timeUnit}`
+  );
   const monthSums = new Map<string, number>();
 
   transactions.data.forEach((transaction) => {

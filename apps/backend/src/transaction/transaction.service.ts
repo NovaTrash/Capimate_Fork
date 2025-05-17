@@ -24,13 +24,39 @@ export class TransactionService {
     return this.transactionRepository.save(transaction);
   }
 
-  public findTransactionsForMonths(userId: string, numberOfMonths: number): Promise<Transaction[]> {
+  public findTransactionsForTimePeriod(userId: string, timeUnitCount: number, timeUnit: string): Promise<Transaction[]> {
+    const MS_IN_DAYS = 24 * 60 * 60 * 1000;
+
+    const daysInTimeUnit = this.mapTimeUnitToCount(timeUnitCount, timeUnit);
+    const dateNow = Date.now();
+    const startDate = dateNow - daysInTimeUnit * MS_IN_DAYS;
+
     return this.transactionRepository.find({
       where: {
         userId,
-        transactionDate: MoreThanOrEqual(new Date().setMonth(new Date().getMonth() - numberOfMonths)),
+        transactionDate: MoreThanOrEqual(startDate),
       },
     });
+  }
+
+  protected mapTimeUnitToCount(timeUnitCount: number, timeUnit: string) {
+    const timeUnitCountDaysMap: Record<string, (count: number) => number> = {
+      days: (count) => count,
+      weeks: (count) => count * 7,
+      months: (count) => count * 30,
+      years: (count) => count * 365,
+    };
+
+    console.log(timeUnitCountDaysMap);
+    console.log(timeUnit);
+
+    const timeUnitMapElement = timeUnitCountDaysMap[timeUnit];
+
+    if (!timeUnitMapElement) {
+      throw new Error('Invalid time unit');
+    }
+
+    return timeUnitMapElement(timeUnitCount);
   }
 
   public createTransactionManually(userId: string, dtoTransaction: CsvUploadItemDto): Promise<Transaction> {

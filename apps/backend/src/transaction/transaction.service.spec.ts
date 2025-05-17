@@ -75,11 +75,12 @@ describe('TransactionService', () => {
   it('should return transactions for the last N months', async () => {
     const userId = 'user1';
     const numberOfMonths = 3;
+    const timeUnit = 'months';
     const mockData = [{ id: '1' }] as Transaction[];
 
     mockRepository.find.mockResolvedValue(mockData);
 
-    const result = await service.findTransactionsForMonths(userId, numberOfMonths);
+    const result = await service.findTransactionsForTimePeriod(userId, numberOfMonths, timeUnit);
 
     expect(result).toEqual(mockData);
     expect(mockRepository.find).toHaveBeenCalledWith({

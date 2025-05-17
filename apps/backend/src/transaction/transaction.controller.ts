@@ -20,18 +20,21 @@ export class TransactionController {
     return plainToInstance(TransactionDto, transactions);
   }
 
-  @Get('months')
-  @ApiQuery({ name: 'numberOfMonths', type: Number, description: 'Anzahl der Monate, für die Transaktionen abgerufen werden sollen.' })
+  @Get('transactionsForTimePeriod')
+  @ApiQuery({ name: 'timeUnitCount', type: Number, description: 'Anzahl der Monate, für die Transaktionen abgerufen werden sollen.' })
+  @ApiQuery({ name: 'timeUnit', type: String, description: 'Einheit der Zeit (days/weeks/months/years).' })
   @ApiResponse({ status: 200, description: 'Transaktionen erfolgreich abgerufen.', type: TransactionDto, isArray: true })
   @ApiResponse({ status: 400, description: 'Ungültige Anfrageparameter.' })
   @ApiResponse({ status: 401, description: 'Nicht autorisierter Zugriff.' })
   @ApiResponse({ status: 500, description: 'Interner Serverfehler.' })
-  public async findTransactionsForMonths(
+  public async getTransactionsForTimePeriod(
     @Headers('Authorization') accessToken: string,
-    @Query('numberOfMonths') numberOfMonths: number,
+    @Query('timeUnitCount') timeUnitCount: number,
+    @Query('timeUnit') timeUnit: string,
   ): Promise<TransactionDto[]> {
     const userId = extractUserIdFromToken(accessToken);
-    const transactions = await this.transactionService.findTransactionsForMonths(userId, numberOfMonths);
+    const transactions = await this.transactionService.findTransactionsForTimePeriod(userId, timeUnitCount, timeUnit);
+
     return plainToInstance(TransactionDto, transactions);
   }
 
@@ -43,6 +46,7 @@ export class TransactionController {
   public async uploadTransaction(@Headers('Authorization') accessToken: string, @Body() body: CsvUploadItemDto): Promise<TransactionDto> {
     const userId = extractUserIdFromToken(accessToken);
     const transaction = await this.transactionService.createTransactionManually(userId, body);
+
     return plainToInstance(TransactionDto, transaction);
   }
 

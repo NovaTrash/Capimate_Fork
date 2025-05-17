@@ -42,7 +42,7 @@ describe('TransactionController', () => {
           useValue: {
             findAllByUserId: jest.fn().mockResolvedValue(mockedTransactions),
             createTransaction: jest.fn().mockImplementation((transaction: Transaction) => Promise.resolve(transaction)),
-            findTransactionsForMonths: jest.fn().mockResolvedValue(mockedTransactions),
+            findTransactionsForTimePeriod: jest.fn().mockResolvedValue(mockedTransactions),
             createTransactionManually: jest.fn().mockImplementation((userId: string, dto: CsvUploadItemDto) => {
               const newTransaction = new Transaction();
               newTransaction.id = 'mockId';
@@ -89,6 +89,7 @@ describe('TransactionController', () => {
   it('should find transactions for a given number of months', async () => {
     const mockAccessToken = 'mockAccessToken';
     const mockNumberOfMonths = 3;
+    const mockTimeUnit = 'months';
 
     jest.spyOn(jwt, 'verify').mockImplementation(
       () =>
@@ -100,10 +101,10 @@ describe('TransactionController', () => {
         }) as jwt.JwtPayload,
     );
 
-    const result = await controller.findTransactionsForMonths(mockAccessToken, mockNumberOfMonths);
+    const result = await controller.getTransactionsForTimePeriod(mockAccessToken, mockNumberOfMonths, mockTimeUnit);
 
     expect(jwt.verify).toHaveBeenCalled();
-    expect(transactionService.findTransactionsForMonths).toHaveBeenCalledWith('123', mockNumberOfMonths);
+    expect(transactionService.findTransactionsForTimePeriod).toHaveBeenCalledWith('123', mockNumberOfMonths, mockTimeUnit);
     expect(result).toEqual(mockedTransactions);
   });
 
