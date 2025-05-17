@@ -5,7 +5,8 @@
     </div>
 
     <div class="chart-wrapper data-wrapper">
-      <BarChart :dataMap="barDataMap" title="Bilanz pro Monat" />
+      <BarChart :dataMap="barDataMap" title="Bilanz pro Monat" @update:timeUnit="selectedTimeUnit = $event" @update:timeDuration="selectedTimeDuration = $event"/>
+      <button @click="updateData">Anwenden</button>
     </div>
 
     <div class="chart-wrapper data-wrapper">
@@ -37,12 +38,14 @@ export interface TransactionType {
 const result = ref<TransactionData[]>([]);
 const transactionTypes = ref<TransactionType[]>([]);
 const barDataMap = ref<Map<string, number>>(new Map());
+const selectedTimeUnit = ref('months');
+const selectedTimeDuration = ref(6);
 
 onMounted(async () => {
   try {
     result.value = await loadTransactions();
     transactionTypes.value = await loadTransactionTypes();
-    const monthSums = await getSumTransactionPastMonths(6);
+    const monthSums = await getSumTransactionPastMonths(selectedTimeDuration.value, selectedTimeUnit.value);
     barDataMap.value = monthSums;
   } catch (error) {
     console.error('Fehler beim Laden der Dashboard-Daten:', error);
@@ -64,8 +67,12 @@ async function loadTransactionTypes(): Promise<TransactionType[]> {
   }));
 }
 
-async function getSumTransactionPastMonths(numberOfMonths: number): Promise<Map<string, number>> {
-  const timeUnit = 'months';
+const updateData = async () => {
+  const sumsForDuration = await getSumTransactionPastMonths(selectedTimeDuration.value, selectedTimeUnit.value);
+  barDataMap.value = sumsForDuration;
+}
+
+async function getSumTransactionPastMonths(numberOfMonths: number, timeUnit: string): Promise<Map<string, number>> {
   const transactions = await api.get<TransactionData[]>(
     `/transaction/transactionsForTimePeriod?timeUnitCount=${numberOfMonths}&timeUnit=${timeUnit}`
   );

@@ -6,7 +6,7 @@
 
   <div class="time-input-wrapper">
     <div id="time-unit-input">
-      <label for="time-unit">Zeiteinheit:</label>
+      <label for="time-unit">Zeiteinheit</label>
       <select id="time-unit-selector" v-model="timeUnit">
         <option v-for="unit in timeUnitOptions" :key="unit" :value="unit">
           {{ unit }}
@@ -15,7 +15,7 @@
     </div>
 
     <div id="time-duration-input">
-      <label for="time-duration">Zeitraum:</label>
+      <label for="time-duration">Zeitraum</label>
       <select id="time-duration-selector" v-model="timeDuration">
         <option v-for="duration in getTimeDurationOptions" :key="duration" :value="duration">
           {{ duration }}
@@ -28,7 +28,7 @@
 <script setup lang="ts">
 import { Bar } from 'vue-chartjs';
 import { Chart as ChartJS, Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement, ChartData } from 'chart.js';
-import {computed, ref} from 'vue';
+import {computed, ref, watch} from 'vue';
 
 ChartJS.register(Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement);
 const TIME_UNIT_OPTIONS = ['months', 'weeks', 'days'];
@@ -39,6 +39,20 @@ const TIME_DURATION_MONTHS_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const timeUnit = ref<string>(TIME_UNIT_DEFAULT);
 const timeUnitOptions = ref<string[]>(TIME_UNIT_OPTIONS);
 const timeDuration = ref<number>(TIME_DURATION_MONTHS_OPTIONS[5]);
+
+
+const emit = defineEmits<{
+  (e: 'update:timeUnit', value: string): void;
+  (e: 'update:timeDuration', value: number): void;
+}>();
+
+watch(timeUnit, (val) => {
+  emit('update:timeUnit', val);
+});
+
+watch(timeDuration, (val) => {
+  emit('update:timeDuration', val);
+});
 
 const getTimeDurationOptions = computed(() => {
   switch (timeUnit.value) {
@@ -56,6 +70,8 @@ const getTimeDurationOptions = computed(() => {
 const props = defineProps<{
   dataMap: Map<string, number>;
   title: string;
+  timeUnit?: string;
+  timeDuration?: number;
 }>();
 
 const chartData = computed<ChartData<'bar'>>(() => {
