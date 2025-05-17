@@ -5,8 +5,29 @@
     </div>
 
     <div class="chart-wrapper data-wrapper">
-      <BarChart :dataMap="barDataMap" title="Bilanz pro Monat" @update:timeUnit="selectedTimeUnit = $event" @update:timeDuration="selectedTimeDuration = $event"/>
-      <button @click="updateData">Anwenden</button>
+      <BarChart :dataMap="barDataMap" title="Bilanz" :timeUnit="appliedTimeUnit" :timeDuration="appliedTimeDuration" />
+
+      <div class="time-input-wrapper">
+        <div id="time-unit-input">
+          <label for="time-unit">Zeiteinheit</label>
+          <select id="time-unit-selector" v-model="timeUnit">
+            <option v-for="unit in timeUnitOptions" :key="unit" :value="unit">
+              {{ unit }}
+            </option>
+          </select>
+        </div>
+
+        <div id="time-duration-input">
+          <label for="time-duration">Zeitraum</label>
+          <select id="time-duration-selector" v-model="timeDuration">
+            <option v-for="duration in getTimeDurationOptions" :key="duration" :value="duration">
+              {{ duration }}
+            </option>
+          </select>
+        </div>
+
+        <button @click="updateData">Anwenden</button>
+      </div>
     </div>
 
     <div class="chart-wrapper data-wrapper">
@@ -16,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import api from '../services/api';
 import DoughnutChart from './Charts/DoughnutChart.vue';
 import BarChart from './Charts/BarChart.vue';
@@ -35,17 +56,37 @@ export interface TransactionType {
   name: string;
 }
 
+const MILLISECONDS_IN_A_DAY = 24 * 60 * 60 * 1000;
+const TIME_UNIT_OPTIONS = ['months', 'weeks', 'days'];
+const TIME_UNIT_DEFAULT = 'months';
+const TIME_DURATION_DAYS_OPTIONS = [3];
+const TIME_DURATION_WEEKS_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
+const TIME_DURATION_MONTHS_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
 const result = ref<TransactionData[]>([]);
 const transactionTypes = ref<TransactionType[]>([]);
 const barDataMap = ref<Map<string, number>>(new Map());
-const selectedTimeUnit = ref('months');
-const selectedTimeDuration = ref(6);
+const timeUnit = ref<string>(TIME_UNIT_DEFAULT);
+const timeUnitOptions = ref<string[]>(TIME_UNIT_OPTIONS);
+const timeDuration = ref<number>(TIME_DURATION_MONTHS_OPTIONS[5]);
+const appliedTimeUnit = ref<string>(TIME_UNIT_DEFAULT);
+const appliedTimeDuration = ref<number>(TIME_DURATION_MONTHS_OPTIONS[5]);
+
+const getTimeDurationOptions = computed(() => {
+  const timeDurationOptionsMap: Record<string, number[]> = {
+    months: TIME_DURATION_MONTHS_OPTIONS,
+    weeks: TIME_DURATION_WEEKS_OPTIONS,
+    days: TIME_DURATION_DAYS_OPTIONS,
+  };
+
+  return timeDurationOptionsMap[timeUnit.value];
+});
 
 onMounted(async () => {
   try {
     result.value = await loadTransactions();
     transactionTypes.value = await loadTransactionTypes();
-    const monthSums = await getSumTransactionPastMonths(selectedTimeDuration.value, selectedTimeUnit.value);
+    const monthSums = await getSumTransactionPastMonths(timeDuration.value, timeUnit.value);
     barDataMap.value = monthSums;
   } catch (error) {
     console.error('Fehler beim Laden der Dashboard-Daten:', error);
@@ -68,9 +109,10 @@ async function loadTransactionTypes(): Promise<TransactionType[]> {
 }
 
 const updateData = async () => {
-  const sumsForDuration = await getSumTransactionPastMonths(selectedTimeDuration.value, selectedTimeUnit.value);
-  barDataMap.value = sumsForDuration;
-}
+  appliedTimeUnit.value = timeUnit.value;
+  appliedTimeDuration.value = timeDuration.value;
+  barDataMap.value = await getSumTransactionPastMonths(appliedTimeDuration.value, appliedTimeUnit.value);
+};
 
 async function getSumTransactionPastMonths(numberOfMonths: number, timeUnit: string): Promise<Map<string, number>> {
   const transactions = await api.get<TransactionData[]>(
@@ -79,7 +121,7 @@ async function getSumTransactionPastMonths(numberOfMonths: number, timeUnit: str
   const monthSums = new Map<string, number>();
 
   transactions.data.forEach((transaction) => {
-    const key = getYearMonthFromTimestamp(parseFloat(transaction.transactionDate));
+    const key = formatDate(parseFloat(transaction.transactionDate), timeUnit);
     const currentSum = monthSums.get(key) || 0;
     monthSums.set(key, currentSum + parseFloat(transaction.amount));
   });
@@ -87,11 +129,37 @@ async function getSumTransactionPastMonths(numberOfMonths: number, timeUnit: str
   return monthSums;
 }
 
-function getYearMonthFromTimestamp(utcTimestamp: number): string {
+function formatDate(utcTimestamp: number, timeUnit: string): string {
   const date = new Date(utcTimestamp);
   const year = date.getUTCFullYear();
-  const month = date.getUTCMonth() + 1;
 
+  const formatter = timeUnitFormatterMap.get(timeUnit);
+  return formatter ? formatter(date, year) : '';
+}
+
+type TimeFormatter = (date: Date, year: number) => string;
+
+const timeUnitFormatterMap = new Map<string, TimeFormatter>([
+  ['months', (date, year) => getPastMonths(date, year)],
+  ['weeks', (date, year) => getPastWeeks(date, year)],
+  ['days', (date, year) => getPastDays(date, year)],
+]);
+
+const getPastDays = (date: Date, year: number) => {
+  const month = (date.getUTCMonth() + 1);
+  const day = date.getUTCDate();
+  return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+}
+
+const getPastWeeks = (date: Date, year: number) => {
+  const firstDayOfYear = new Date(Date.UTC(year, 0, 1));
+  const pastDaysOfYear = Math.floor((date.getTime() - firstDayOfYear.getTime()) / MILLISECONDS_IN_A_DAY);
+  const weekNumber = Math.ceil((pastDaysOfYear + firstDayOfYear.getUTCDay() + 1) / 7);
+  return `${year}-${weekNumber.toString().padStart(2, '0')}`;
+}
+
+const getPastMonths = (date: Date, year: number) => {
+  const month = (date.getUTCMonth() + 1);
   return `${year}-${month.toString().padStart(2, '0')}`;
 }
 </script>
@@ -127,5 +195,23 @@ function getYearMonthFromTimestamp(utcTimestamp: number): string {
   text-align: center;
   font-size: 1.2rem;
   color: #000000;
+}
+
+.time-input-wrapper {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  margin: 1rem;
+
+  button {
+    height: 2rem;
+    font-size: small;
+    padding: 0.5rem;
+  }
+
+  select {
+    margin-left: 1rem;
+    font-size: medium;
+  }
 }
 </style>
