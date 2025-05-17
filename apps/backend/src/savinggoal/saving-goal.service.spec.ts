@@ -1,0 +1,69 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { SavingGoalService } from './saving-goal.service';
+import { Repository } from 'typeorm';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { SavingGoal } from './entities/saving-goal.entity';
+
+describe('SavingGoalService', () => {
+  let service: SavingGoalService;
+  let repository: Repository<SavingGoal>;
+
+  const mockSavingGoalRepository = {
+    find: jest.fn(),
+    save: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        SavingGoalService,
+        {
+          provide: getRepositoryToken(SavingGoal),
+          useValue: mockSavingGoalRepository,
+        },
+      ],
+    }).compile();
+
+    service = module.get<SavingGoalService>(SavingGoalService);
+    repository = module.get<Repository<SavingGoal>>(getRepositoryToken(SavingGoal));
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  it('should find goals by userId', async () => {
+    const goals = [{ id: '1', name: 'Test Goal', userId: '123' } as SavingGoal];
+    mockSavingGoalRepository.find.mockResolvedValue(goals);
+
+    const result = await service.findByUserId('123');
+    expect(result).toEqual(goals);
+    expect(mockSavingGoalRepository.find).toHaveBeenCalledWith({ where: { userId: '123' } });
+  });
+
+  it('should create a saving goal', async () => {
+    const dto = {
+      name: 'Goal',
+      targetAmount: 1000,
+      startDate: 1234567890,
+      endDate: 9876543210,
+    };
+
+    const savedGoal = {
+      ...dto,
+      userId: '123',
+      id: '1',
+    };
+
+    mockSavingGoalRepository.save.mockResolvedValue(savedGoal);
+
+    const result = await service.createSavingGoal('123', dto as any);
+    expect(result).toEqual(savedGoal);
+    expect(mockSavingGoalRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Goal',
+        userId: '123',
+      }),
+    );
+  });
+});

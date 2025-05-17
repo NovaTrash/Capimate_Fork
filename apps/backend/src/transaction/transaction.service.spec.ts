@@ -7,7 +7,6 @@ import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 
 describe('TransactionService', () => {
   let service: TransactionService;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   let repository: Repository<Transaction>;
 
   const mockRepository = {

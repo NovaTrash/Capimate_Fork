@@ -47,9 +47,6 @@ export class TransactionService {
       years: (count) => count * 365,
     };
 
-    console.log(timeUnitCountDaysMap);
-    console.log(timeUnit);
-
     const timeUnitMapElement = timeUnitCountDaysMap[timeUnit];
 
     if (!timeUnitMapElement) {

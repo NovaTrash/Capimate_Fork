@@ -13,6 +13,7 @@ import { TransactionType } from './transaction/entities/transaction-type.entity'
 import { TransactionModule } from './transaction/transaction.module';
 import { CsvuploadModule } from './csvupload/csvupload.module';
 import { TransactionTypeModule } from './transaction/types/transaction-type.module';
+import { SavingGoalModule } from './savinggoal/saving-goal.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { TransactionTypeModule } from './transaction/types/transaction-type.modu
     TransactionModule,
     CsvuploadModule,
     TransactionTypeModule,
+    SavingGoalModule,
 
     TypeOrmModule.forRootAsync({
       useFactory: (configService: ConfigService) => {
