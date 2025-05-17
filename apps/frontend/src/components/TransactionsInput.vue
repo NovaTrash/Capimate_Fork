@@ -2,7 +2,7 @@
   <div class="page-content">
     <label>Transaktionserfassung</label>
 
-    <input id="transactionAmount" v-model="amount" type="number" placeholder="Betrag" />
+    <input id="transactionAmount" v-model="amount" type="number" placeholder="Betrag" inputmode="numeric" />
     <input id="transactionDescription" v-model="description" type="text" placeholder="Beschreibung" />
     <input id="transactionDate" v-model="transactionDate" type="date" />
 
@@ -26,9 +26,13 @@
     <div id="is-repetitive-transaction-toggle" class="toggle-wrapper">
       <label>Wiederholende Transaktion</label>
       <label class="switch small">
-        <input type="checkbox" v-model="isRepetitiveTransaction"/>
+        <input type="checkbox" v-model="isRepetitiveTransaction" />
         <span class="slider round"></span>
       </label>
+    </div>
+
+    <div class="repetition-input-wrapper" :hidden="!isRepetitiveTransaction">
+      <input v-model="numberOfRepetitions" type="number" placeholder="Anzahl Wiederholungen" inputmode="numeric" />
     </div>
 
     <p>{{ submitMessage }}</p>
@@ -58,6 +62,7 @@ const requiredFields: (Ref<number | undefined> | Ref<string>)[] = [amount, trans
 const hiddenSubmitButton = ref<boolean>(false);
 const isIncome = ref<boolean>(false);
 const isRepetitiveTransaction = ref<boolean>(false);
+const numberOfRepetitions = ref<number>();
 
 onMounted(async () => {
   types.value = await loadTransactionTypes();
@@ -72,31 +77,38 @@ async function loadTransactionTypes(): Promise<TransactionType[]> {
   }));
 }
 
-function printSelection(): void {
-  const transactionItem = getTransactionItem();
+async function printSelection(): Promise<void> {
+  if (!checkInputIsPresent()) return;
 
-  if (!checkInputIsPresent()) {
-    return;
+  const baseTransaction = getTransactionItem();
+  const repetitions = isRepetitiveTransaction.value ? (numberOfRepetitions.value ?? 0) : 0;
+
+  const transactions: Transaction[] = [];
+
+  for (let i = 0; i <= repetitions; i++) {
+    const date = new Date(transactionDate.value);
+    date.setMonth(date.getMonth() - i);
+
+    transactions.push({
+      amount: isIncome.value ? baseTransaction.amount! : baseTransaction.amount! * -1,
+      description: baseTransaction.description,
+      transactionDate: date.getTime(),
+      transactionTypeId: baseTransaction.transactionTypeId,
+    });
   }
 
-  api
-    .post('transaction', {
-      amount: !isIncome.value ? transactionItem.amount! * -1 : transactionItem.amount,
-      description: transactionItem.description,
-      transactionDate: transactionItem.transactionDate,
-      transactionTypeId: transactionItem.transactionTypeId,
-    })
-    .then(() => {
-      hiddenSubmitButton.value = true;
-      submitMessage.value = '✅ Übermittlung Erfolgreich';
-      resetFormAfterSubmit();
-    })
-    .catch((error) => {
-      hiddenSubmitButton.value = true;
-      submitMessage.value = '❌ Übermittlung fehlgeschlagen';
-      console.error('Error creating transaction:', error);
-      resetFormAfterSubmit();
-    });
+  try {
+    hiddenSubmitButton.value = true;
+    for (const transaction of transactions) {
+      await api.post('transaction', transaction);
+    }
+    submitMessage.value = '✅ Alle Transaktionen erfolgreich übertragen';
+  } catch (error) {
+    console.error('Fehler beim Übertragen:', error);
+    submitMessage.value = '❌ Übertragung fehlgeschlagen';
+  } finally {
+    resetFormAfterSubmit();
+  }
 }
 
 function resetFormAfterSubmit(): void {
@@ -120,6 +132,12 @@ function checkInputIsPresent(): boolean {
   for (const field of requiredFields) {
     if (field.value === undefined || field.value === '') {
       alert('Bitte mindestens Betrag und Datum ausfüllen!');
+
+      return false;
+    }
+
+    if (isRepetitiveTransaction.value && (numberOfRepetitions.value === undefined || numberOfRepetitions.value <= 0)) {
+      alert('Bitte Anzahl der Wiederholungen angeben!');
 
       return false;
     }
@@ -169,6 +187,7 @@ label {
 
 .toggle-wrapper {
   display: flex;
+  padding: 5px;
 
   label {
     font-size: medium;
