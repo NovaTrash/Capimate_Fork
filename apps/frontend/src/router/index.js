@@ -10,7 +10,7 @@ const routes = [
   { path: '/register', name: 'Register', component: Register },
   { path: '/dashboard', name: 'Dashboard', component: Dashboard },
   { path: '/transactions', name: 'Transactions', component: TransactionsPage },
-  {path: '/saving_goals', name: 'SavingGoals', component: SavingGoalsPage },
+  { path: '/saving_goals', name: 'SavingGoals', component: SavingGoalsPage },
 ];
 
 const router = createRouter({

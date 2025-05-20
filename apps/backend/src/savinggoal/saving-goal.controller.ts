@@ -3,7 +3,7 @@ import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { SavingGoalService } from './saving-goal.service';
 import { plainToInstance } from 'class-transformer';
 import { SavingGoalDto } from './dto/saving-goal.dto';
-import {ApiBody, ApiResponse} from '@nestjs/swagger';
+import { ApiBody, ApiResponse } from '@nestjs/swagger';
 
 @Controller('saving-goal')
 export class SavingGoalController {

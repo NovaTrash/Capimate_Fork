@@ -27,8 +27,8 @@ defineEmits(['toggle']);
 const links = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/transactions', label: 'Transaktionen' },
+  { to: '/saving_goals', label: 'Sparziele' },
   { to: '/settings', label: 'Einstellungen' },
-  {to: '/saving_goals', label: 'Sparziele'},
 ];
 </script>
 

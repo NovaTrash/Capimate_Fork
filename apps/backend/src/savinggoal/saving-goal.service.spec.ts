@@ -3,7 +3,7 @@ import { SavingGoalService } from './saving-goal.service';
 import { Repository } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { SavingGoal } from './entities/saving-goal.entity';
-import {User} from "../users/entities/user.entity";
+import { User } from '../users/entities/user.entity';
 
 describe('SavingGoalService', () => {
   let service: SavingGoalService;
@@ -52,7 +52,7 @@ describe('SavingGoalService', () => {
 
     const savedGoal = {
       ...dto,
-      user: { id: '123'} as User,
+      user: { id: '123' } as User,
       id: '1',
     };
 
@@ -63,7 +63,7 @@ describe('SavingGoalService', () => {
     expect(mockSavingGoalRepository.save).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Goal',
-        user: {id: '123'} as User,
+        user: { id: '123' } as User,
       }),
     );
   });

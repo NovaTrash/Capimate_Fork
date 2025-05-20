@@ -2,24 +2,23 @@
   <div class="page-content">
     <label>💰 Sparziel erstellen</label>
 
-    <input id="saving-goal-name-input" type="text" v-model="savingsGoalName" placeholder="Name"/>
-    <input id="savings-goal-amount-input" type="number" v-model="savingsGoalAmount" placeholder="Betrag" inputmode="numeric"/>
+    <input id="saving-goal-name-input" type="text" v-model="savingsGoalName" placeholder="Name" />
+    <input id="savings-goal-amount-input" type="number" v-model="savingsGoalAmount" placeholder="Betrag" inputmode="numeric" />
     <div class="date-input-wrapper">
       <div class="date-wrapper">
         <label>Startdatum</label>
-        <input id="start-date-input" type="date" v-model="startDate" placeholder="Startdatum"/>
+        <input id="start-date-input" type="date" v-model="startDate" placeholder="Startdatum" />
       </div>
       <div class="date-wrapper">
         <label>Enddatum</label>
-        <input id="end-date-input" type="date" v-model="endDate" placeholder="Enddatum"/>
+        <input id="end-date-input" type="date" v-model="endDate" placeholder="Enddatum" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-
-import {ref} from "vue";
+import { ref } from 'vue';
 
 const savingsGoalName = ref<string>('');
 const savingsGoalAmount = ref<number>();

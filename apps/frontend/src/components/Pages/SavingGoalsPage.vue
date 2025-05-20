@@ -11,10 +11,9 @@
 </template>
 
 <script setup lang="ts">
-
-import SavingGoalInput from "../SavingGoalInput.vue";
-import DoughnutChart, { TransactionType, TransactionData} from "../Charts/DoughnutChart.vue";
-import {ref} from "vue";
+import SavingGoalInput from '../SavingGoalInput.vue';
+import DoughnutChart, { TransactionType, TransactionData } from '../Charts/DoughnutChart.vue';
+import { ref } from 'vue';
 
 const result = ref<TransactionData[]>([]);
 const transactionTypes = ref<TransactionType[]>([]);
