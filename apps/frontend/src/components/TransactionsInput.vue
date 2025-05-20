@@ -42,7 +42,7 @@
 
 <script setup lang="ts">
 import { onMounted, Ref, ref } from 'vue';
-import { TransactionType } from './Dashboard.vue';
+import { TransactionType } from './Pages/Dashboard.vue';
 import api from '../services/api';
 
 interface Transaction {

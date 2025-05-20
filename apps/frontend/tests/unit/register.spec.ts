@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Register from '../../src/components/Register.vue';
+import Register from '@/components/Pages/Register.vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 describe('Register.vue', () => {

@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createRouter, createMemoryHistory } from 'vue-router';
 import { createPinia } from 'pinia';
-import Login from '../../src/components/Login.vue';
+import Login from '../../src/components/Pages/Login.vue';
 
 describe('Login.vue', () => {
   let router: ReturnType<typeof createRouter>;

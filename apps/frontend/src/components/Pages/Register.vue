@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import '../assets/global.css';
+import '../../assets/global.css';
 
 const email = ref<string>('');
 const name = ref<string>('');

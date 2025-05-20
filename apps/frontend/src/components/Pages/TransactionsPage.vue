@@ -10,8 +10,8 @@
 </template>
 
 <script setup lang="ts">
-import TransactionsInput from './TransactionsInput.vue';
-import CSVUploader from './CSVUploader.vue';
+import TransactionsInput from '../TransactionsInput.vue';
+import CSVUploader from '../CSVUploader.vue';
 </script>
 
 <style scoped>

@@ -38,9 +38,9 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
-import api from '../services/api';
-import DoughnutChart from './Charts/DoughnutChart.vue';
-import BarChart from './Charts/BarChart.vue';
+import api from '../../services/api';
+import DoughnutChart from '../Charts/DoughnutChart.vue';
+import BarChart from '../Charts/BarChart.vue';
 
 interface TransactionData {
   id: string;

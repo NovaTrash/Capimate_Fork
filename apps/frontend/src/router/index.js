@@ -1,8 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import Login from '../components/Login.vue';
-import Register from '../components/Register.vue';
-import Dashboard from '../components/Dashboard.vue';
-import TransactionsPage from '@/components/TransactionsPage.vue';
+import Login from '../components/Pages/Login.vue';
+import Register from '../components/Pages/Register.vue';
+import Dashboard from '../components/Pages/Dashboard.vue';
+import TransactionsPage from '@/components/Pages/TransactionsPage.vue';
 
 const routes = [
   { path: '/', name: 'Login', component: Login },
