@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TransactionService } from './transaction.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Transaction } from './entities/transaction.entity';
-import { Repository, MoreThanOrEqual, LessThanOrEqual, ILike } from 'typeorm';
+import { Repository, MoreThanOrEqual, LessThanOrEqual, ILike, Like } from 'typeorm';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 
 describe('TransactionService', () => {
@@ -233,5 +233,14 @@ describe('TransactionService', () => {
         transactionDate: expect.any(Object),
       },
     });
+  });
+
+  it('should return transactions by custom query', async () => {
+    const mockData = [{ id: '1', userId: 'user1', transactionTypeId: 'typeId' }] as Transaction[];
+    mockRepository.find.mockResolvedValue(mockData);
+
+    const result = await service.findTransactionWithFilters({userId: 'user1', transactionTypeId: 'typeId'});
+    expect(result).toEqual(mockData);
+    expect(mockRepository.find).toHaveBeenCalledWith({ where: { userId: 'user1', transactionTypeId: Like('%typeId%') } });
   });
 });

@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Transaction } from './entities/transaction.entity';
-import { Between, ILike, LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
+import { Between, FindOptionsWhere, ILike, LessThanOrEqual, Like, MoreThanOrEqual, Repository } from 'typeorm';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 import { TransactionType } from './entities/transaction-type.entity';
+
+type FilterParams = {userId: string, amount?: number, transactionDate?: number, transactionTypeId?: string, description?:string}
 
 @Injectable()
 export class TransactionService {
@@ -110,5 +112,17 @@ export class TransactionService {
         transactionDate: Between(fromTimeStamp, toTimeStamp),
       },
     });
+  }
+
+  public findTransactionWithFilters({userId, amount, transactionDate, transactionTypeId, description}: FilterParams): Promise<Transaction[]> {
+    const where: FindOptionsWhere<Transaction> = {
+      userId,
+      ...(amount !== undefined && {amount}), 
+      ...(transactionDate !== undefined && {transactionDate}),
+      ...(transactionTypeId && {transactionTypeId: (Like(`%${transactionTypeId}%`))}),
+      ...(description && {description: (Like(`%${description}%`))})
+    };
+
+    return this.transactionRepository.find({where});
   }
 }
