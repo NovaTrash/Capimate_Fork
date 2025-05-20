@@ -26,7 +26,9 @@
           </select>
         </div>
 
-        <button @click="updateData">Anwenden</button>
+        <div class="submit-button-wrapper">
+          <button id="submitTimeDurationSelectionButton" @click="updateData">Anwenden</button>
+        </div>
       </div>
     </div>
 
@@ -202,14 +204,19 @@ const getPastMonths = (date: Date, year: number) => {
 
 .time-input-wrapper {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-evenly;
   align-items: center;
   margin: 1rem;
 
-  button {
-    height: 2rem;
-    font-size: small;
-    padding: 0.5rem;
+  .submit-button-wrapper {
+    padding-top: 1rem;
+
+    button {
+      height: 2rem;
+      font-size: small;
+      padding: 0.5rem;
+    }
   }
 
   select {
