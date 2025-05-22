@@ -16,15 +16,33 @@ import DoughnutChart, { TransactionType, TransactionData } from '../Charts/Dough
 import { onMounted, ref } from 'vue';
 import api from '../../services/api';
 
+type SavingGoal = {
+  id: string;
+  userId: string;
+  targetAmount: number;
+  name: string;
+  startDateTimeStamp: string;
+  endDateTimeStamp: string;
+};
+
+const TRANSACTION_TYPE_SAVINGS_ID = '8140c4b3-b04f-45be-9159-7054ec098918';
 const result = ref<TransactionData[]>([]);
 const transactionTypes = ref<TransactionType[]>([]);
-const savingGoal = 2000;
+let savingGoal: number = 0;
 
 onMounted(async () => {
+
+  savingGoal = (await getSavingGoal())[0].targetAmount;
+
   transactionTypes.value = [
-    { id: '8140c4b3-b04f-45be-9159-7054ec098918', name: 'savings' },
+    { id: TRANSACTION_TYPE_SAVINGS_ID, name: 'savings' },
     { id: '2', name: 'difference to goal' },
   ];
+
+  await initSavingGoalOverview();
+});
+
+async function initSavingGoalOverview() {
   result.value = await getSavingsTransactions();
   let sum = 0;
   result.value.forEach((value) => (sum -= parseFloat(value.amount)));
@@ -36,12 +54,16 @@ onMounted(async () => {
     transactionDate: '',
     transactionTypeId: '2',
   });
-  console.log(result.value);
-});
+}
 
 async function getSavingsTransactions() {
-  const response = await api.get('/transaction/byTransactionTypeId?transactionTypeId=8140c4b3-b04f-45be-9159-7054ec098918');
+  const response = await api.get(`/transaction/byTransactionTypeId?transactionTypeId=${TRANSACTION_TYPE_SAVINGS_ID}`);
 
+  return response.data;
+}
+
+async function getSavingGoal(): Promise<SavingGoal[]> {
+  const response = await api.get('/saving-goal');
   return response.data;
 }
 </script>
