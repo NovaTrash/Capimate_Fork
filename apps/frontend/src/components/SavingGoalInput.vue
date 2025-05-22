@@ -2,8 +2,9 @@
   <div class="page-content">
     <label>💰 Sparziel erstellen</label>
 
-    <input id="saving-goal-name-input" type="text" v-model="savingsGoalName" placeholder="Name" />
     <input id="savings-goal-amount-input" type="number" v-model="savingsGoalAmount" placeholder="Betrag" inputmode="numeric" />
+    <input id="saving-goal-name-input" type="text" v-model="savingsGoalName" placeholder="Name" />
+
     <div class="date-input-wrapper">
       <div class="date-wrapper">
         <label>Startdatum</label>
