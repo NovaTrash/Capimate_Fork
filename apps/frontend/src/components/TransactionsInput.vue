@@ -37,7 +37,7 @@
 
     <p>{{ submitMessage }}</p>
     <div class="submit-button-wrapper">
-      <button :hidden="hiddenSubmitButton" @click="printSelection()">📤 Abschicken</button>
+      <button :hidden="hiddenSubmitButton" @click="onSubmitButtonClicked()">📤 Abschicken</button>
     </div>
   </div>
 </template>
@@ -79,7 +79,7 @@ async function loadTransactionTypes(): Promise<TransactionType[]> {
   }));
 }
 
-async function printSelection(): Promise<void> {
+async function onSubmitButtonClicked(): Promise<void> {
   if (!checkInputIsPresent()) return;
 
   const baseTransaction = getTransactionItem();
@@ -99,6 +99,10 @@ async function printSelection(): Promise<void> {
     });
   }
 
+  await saveTransactions(transactions);
+}
+
+async function saveTransactions(transactions: Transaction[]): Promise<void> {
   try {
     hiddenSubmitButton.value = true;
     for (const transaction of transactions) {
@@ -133,7 +137,7 @@ function getTransactionItem(): Transaction {
 function checkInputIsPresent(): boolean {
   for (const field of requiredFields) {
     if (field.value === undefined || field.value === '') {
-      alert('Bitte mindestens Betrag und Datum ausfüllen!');
+      alert('❌ Bitte mindestens Betrag und Datum ausfüllen!');
 
       return false;
     }

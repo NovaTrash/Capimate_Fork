@@ -8,15 +8,16 @@
     <div class="date-input-wrapper">
       <div class="date-wrapper">
         <label>Startdatum</label>
-        <input id="start-date-input" type="date" v-model="startDate" placeholder="Startdatum" />
+        <input id="start-date-input" type="date" v-model="startDate" />
       </div>
       <div class="date-wrapper">
         <label>Enddatum</label>
-        <input id="end-date-input" type="date" v-model="endDate" placeholder="Enddatum" />
+        <input id="end-date-input" type="date" v-model="endDate" />
       </div>
     </div>
     <div class="submit-button-wrapper">
-      <button id="submit-saving-goal-button" @click="onSubmitButtonClicked">📤 Abschicken</button>
+      <p>{{submitMessage}}</p>
+      <button id="submit-saving-goal-button" :hidden="hiddenSubmitButton" @click="onSubmitButtonClicked">📤 Abschicken</button>
     </div>
   </div>
 </template>
@@ -29,21 +30,50 @@ const savingsGoalName = ref<string>('');
 const savingsGoalAmount = ref<number>();
 const startDate = ref<string>('');
 const endDate = ref<string>('');
+const hiddenSubmitButton = ref<boolean>(false);
+const submitMessage = ref<string>('');
+const requiredFields = [savingsGoalName, savingsGoalAmount];
 
 const onSubmitButtonClicked = async (): Promise<void> => {
- try {
-   await api.post('saving-goal', {
+  if (!checkInputIsPresent()) {
+    alert('❌ Bitte mindestens Betrag und Name ausfüllen.');
+
+    return;
+  }
+
+  await saveSavingGoal();
+};
+
+function checkInputIsPresent(): boolean {
+  return requiredFields.every((field) => field.value !== undefined && field.value !== '');
+}
+
+async function saveSavingGoal(): Promise<void> {
+  try {
+    hiddenSubmitButton.value = true;
+    await api.post('saving-goal', {
       name: savingsGoalName.value,
       targetAmount: savingsGoalAmount.value,
-      startDateTimeStamp: startDate.value ?? null,
-      endDateTimeStamp: endDate.value ?? null,
-   });
- } catch (error) {
-   console.error('Error creating saving goal:', error);
- } finally {
+      startDate: startDate.value ? new Date(startDate.value).getTime() : null,
+      endDate: endDate.value ? new Date(endDate.value).getTime() : null,
+    });
+    submitMessage.value = '✅ Sparziel erfolgreich erstellt!';
+    window.location.reload();
+  } catch (error) {
+    console.error('Error creating saving goal:', error);
+    submitMessage.value = '❌ Fehler beim Erstellen des Sparziels.';
+  } finally {
+    resetFormAfterSubmit();
+  }
+}
+
+function resetFormAfterSubmit(): void {
+  setTimeout(() => {
+    submitMessage.value = '';
+    hiddenSubmitButton.value = false;
     resetForm();
- }
-};
+  }, 1000);
+}
 
 function resetForm(): void {
   savingsGoalName.value = '';
