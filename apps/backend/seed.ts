@@ -20,9 +20,7 @@ async function bootstrap() {
   newUser.name = 'adminLastName';
   newUser.email = 'adminEmail@mail.com';
   newUser.password = 'adminPassword';
-  newUser.birthdate = new Date(
-    new Date().setUTCFullYear(new Date().getUTCFullYear() - 18),
-  ).getTime();
+  newUser.birthdate = new Date(new Date().setUTCFullYear(new Date().getUTCFullYear() - 18)).getTime();
   newUser.isAdminRole = true;
 
   await userService.create(newUser);

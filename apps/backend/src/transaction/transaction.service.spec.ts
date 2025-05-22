@@ -239,7 +239,7 @@ describe('TransactionService', () => {
     const mockData = [{ id: '1', userId: 'user1', transactionTypeId: 'typeId' }] as Transaction[];
     mockRepository.find.mockResolvedValue(mockData);
 
-    const result = await service.findTransactionWithFilters({userId: 'user1', transactionTypeId: 'typeId'});
+    const result = await service.findTransactionWithFilters({ userId: 'user1', transactionTypeId: 'typeId' });
     expect(result).toEqual(mockData);
     expect(mockRepository.find).toHaveBeenCalledWith({ where: { userId: 'user1', transactionTypeId: Like('%typeId%') } });
   });

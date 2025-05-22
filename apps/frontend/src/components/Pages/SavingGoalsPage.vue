@@ -5,7 +5,7 @@
     </div>
 
     <div class="chart-wrapper box-wrapper">
-      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="false" title="Einnahmen" />
+      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="true" title="Einnahmen" />
     </div>
   </div>
 </template>
@@ -13,10 +13,37 @@
 <script setup lang="ts">
 import SavingGoalInput from '../SavingGoalInput.vue';
 import DoughnutChart, { TransactionType, TransactionData } from '../Charts/DoughnutChart.vue';
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
+import api from '../../services/api';
 
 const result = ref<TransactionData[]>([]);
 const transactionTypes = ref<TransactionType[]>([]);
+const savingGoal = 2000;
+
+onMounted(async () => {
+  transactionTypes.value = [
+    { id: '8140c4b3-b04f-45be-9159-7054ec098918', name: 'savings' },
+    { id: '2', name: 'difference to goal' },
+  ];
+  result.value = await getSavingsTransactions();
+  let sum = 0;
+  result.value.forEach((value) => (sum -= parseFloat(value.amount)));
+  result.value.push({
+    id: '',
+    userId: '',
+    amount: ((savingGoal - sum) * -1).toString(),
+    description: '',
+    transactionDate: '',
+    transactionTypeId: '2',
+  });
+  console.log(result.value);
+});
+
+async function getSavingsTransactions() {
+  const response = await api.get('/transaction/byTransactionTypeId?transactionTypeId=8140c4b3-b04f-45be-9159-7054ec098918');
+
+  return response.data;
+}
 </script>
 
 <style scoped>

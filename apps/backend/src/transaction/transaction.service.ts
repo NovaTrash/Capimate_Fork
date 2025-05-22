@@ -5,7 +5,7 @@ import { Between, FindOptionsWhere, ILike, LessThanOrEqual, Like, MoreThanOrEqua
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 import { TransactionType } from './entities/transaction-type.entity';
 
-type FilterParams = {userId: string, amount?: number, transactionDate?: number, transactionTypeId?: string, description?:string}
+type FilterParams = { userId: string; amount?: number; transactionDate?: number; transactionTypeId?: string; description?: string };
 
 @Injectable()
 export class TransactionService {
@@ -114,15 +114,15 @@ export class TransactionService {
     });
   }
 
-  public findTransactionWithFilters({userId, amount, transactionDate, transactionTypeId, description}: FilterParams): Promise<Transaction[]> {
+  public findTransactionWithFilters({ userId, amount, transactionDate, transactionTypeId, description }: FilterParams): Promise<Transaction[]> {
     const where: FindOptionsWhere<Transaction> = {
       userId,
-      ...(amount !== undefined && {amount}), 
-      ...(transactionDate !== undefined && {transactionDate}),
-      ...(transactionTypeId && {transactionTypeId: (Like(`%${transactionTypeId}%`))}),
-      ...(description && {description: (Like(`%${description}%`))})
+      ...(amount !== undefined && { amount }),
+      ...(transactionDate !== undefined && { transactionDate }),
+      ...(transactionTypeId && { transactionTypeId: Like(`%${transactionTypeId}%`) }),
+      ...(description && { description: Like(`%${description}%`) }),
     };
 
-    return this.transactionRepository.find({where});
+    return this.transactionRepository.find({ where });
   }
 }
