@@ -111,6 +111,13 @@ input:focus {
   box-shadow: 0 0 5px var(--capimate-dark-green);
 }
 
+.submit-button-wrapper {
+  display: flex;
+  justify-content: center;
+  align-content: center;
+  margin: 0.75rem;
+}
+
 button {
   padding: 0.75rem;
   background-color: var(--capimate-green);

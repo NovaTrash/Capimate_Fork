@@ -36,7 +36,9 @@
     </div>
 
     <p>{{ submitMessage }}</p>
-    <button :hidden="hiddenSubmitButton" @click="printSelection()">📤 Abschicken</button>
+    <div class="submit-button-wrapper">
+      <button :hidden="hiddenSubmitButton" @click="printSelection()">📤 Abschicken</button>
+    </div>
   </div>
 </template>
 

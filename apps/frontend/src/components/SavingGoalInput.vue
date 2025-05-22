@@ -15,16 +15,42 @@
         <input id="end-date-input" type="date" v-model="endDate" placeholder="Enddatum" />
       </div>
     </div>
+    <div class="submit-button-wrapper">
+      <button id="submit-saving-goal-button" @click="onSubmitButtonClicked">📤 Abschicken</button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import api from "../services/api";
 
 const savingsGoalName = ref<string>('');
 const savingsGoalAmount = ref<number>();
 const startDate = ref<string>('');
 const endDate = ref<string>('');
+
+const onSubmitButtonClicked = async (): Promise<void> => {
+ try {
+   await api.post('saving-goal', {
+      name: savingsGoalName.value,
+      targetAmount: savingsGoalAmount.value,
+      startDateTimeStamp: startDate.value ?? null,
+      endDateTimeStamp: endDate.value ?? null,
+   });
+ } catch (error) {
+   console.error('Error creating saving goal:', error);
+ } finally {
+    resetForm();
+ }
+};
+
+function resetForm(): void {
+  savingsGoalName.value = '';
+  savingsGoalAmount.value = undefined;
+  startDate.value = '';
+  endDate.value = '';
+}
 </script>
 
 <style scoped>
@@ -42,6 +68,7 @@ const endDate = ref<string>('');
 
 .date-input-wrapper {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-around;
   gap: 2rem;
 
