@@ -31,12 +31,11 @@ const transactionTypes = ref<TransactionType[]>([]);
 let savingGoal: number = 0;
 
 onMounted(async () => {
-
   savingGoal = (await getSavingGoal())[0].targetAmount;
 
   transactionTypes.value = [
     { id: TRANSACTION_TYPE_SAVINGS_ID, name: 'savings' },
-    { id: '2', name: 'difference to goal' },
+    { id: '2', name: 'Difference to goal' },
   ];
 
   await initSavingGoalOverview();

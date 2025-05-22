@@ -34,12 +34,12 @@ describe('SavingGoalService', () => {
   });
 
   it('should find goals by userId', async () => {
-    const goals = [{ id: '1', name: 'Test Goal', userId: '123' } as SavingGoal];
+    const goals = [{ id: '1', name: 'Test Goal', user: { id: '123' } } as SavingGoal];
     mockSavingGoalRepository.find.mockResolvedValue(goals);
 
     const result = await service.findByUserId('123');
     expect(result).toEqual(goals);
-    expect(mockSavingGoalRepository.find).toHaveBeenCalledWith({ where: { userId: '123' } });
+    expect(mockSavingGoalRepository.find).toHaveBeenCalledWith({ where: { user: { id: '123' } } });
   });
 
   it('should create a saving goal', async () => {
