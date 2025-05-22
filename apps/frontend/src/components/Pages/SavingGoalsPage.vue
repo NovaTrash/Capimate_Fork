@@ -5,7 +5,7 @@
     </div>
 
     <div class="chart-wrapper box-wrapper">
-      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="true" title="Einnahmen" />
+      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="true" title="Sparziel" />
     </div>
   </div>
 </template>
