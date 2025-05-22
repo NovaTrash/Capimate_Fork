@@ -13,7 +13,7 @@ export class SavingGoalService {
   ) {}
 
   public findByUserId(userId: string): Promise<SavingGoal[]> {
-    return this.SavingGoalRepository.find({ where: { userId } });
+    return this.SavingGoalRepository.find({ where: { user: { id: userId } } });
   }
 
   public createSavingGoal(userId: string, savingGoalDtoItem: SavingGoalDto): Promise<SavingGoal> {

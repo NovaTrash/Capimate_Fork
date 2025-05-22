@@ -15,6 +15,7 @@ export class SavingGoalController {
   public async findSavingGoalByAccessToken(@Headers('Authorization') accessToken: string): Promise<SavingGoalDto[]> {
     const userId = extractUserIdFromToken(accessToken);
     const savingGoals = await this.service.findByUserId(userId);
+
     return plainToInstance(SavingGoalDto, savingGoals);
   }
 
