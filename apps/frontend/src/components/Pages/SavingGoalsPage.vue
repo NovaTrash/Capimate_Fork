@@ -5,12 +5,12 @@
     </div>
 
     <div class="chart-wrapper box-wrapper" v-for="goal in savingGoals" :key="goal.id">
-      <DoughnutChart
-        v-if="allResults[goal.id]"
-        :transactions="allResults[goal.id]"
-        :transactionTypes="transactionTypes"
-        :isExpense="true"
-        :title="goal.name"
+      <StackedBarChart
+          v-if="allResults[goal.id]"
+          :transactions="allResults[goal.id]"
+          :transactionTypes="transactionTypes"
+          :isExpense="true"
+          :title="goal.name"
       />
     </div>
   </div>
@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import SavingGoalInput from '../SavingGoalInput.vue';
-import DoughnutChart, { TransactionType, TransactionData } from '../Charts/DoughnutChart.vue';
+import StackedBarChart, { TransactionType, TransactionData } from '../Charts/StackedBarChart.vue';
 import { onMounted, ref } from 'vue';
 import api from '../../services/api';
 
