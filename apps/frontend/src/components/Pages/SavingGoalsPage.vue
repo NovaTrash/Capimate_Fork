@@ -1,16 +1,16 @@
 <template>
   <div class="saving-goals-page-wrapper">
-    <div class="saving-goals-input-wrapper box-wrapper">
-      <SavingGoalInput />
+    <div class="saving-goals-input-wrapper box-wrapper" v-if="savingGoals.length === 0">
+      <SavingGoalInput @goalCreated="onGoalCreated" />
     </div>
 
     <div class="chart-wrapper box-wrapper" v-for="goal in savingGoals" :key="goal.id">
       <StackedBarChart
-          v-if="allResults[goal.id]"
-          :transactions="allResults[goal.id]"
-          :transactionTypes="transactionTypes"
-          :isExpense="true"
-          :title="goal.name"
+        v-if="allResults[goal.id]"
+        :transactions="allResults[goal.id]"
+        :transactionTypes="transactionTypes"
+        :isExpense="true"
+        :title="goal.name"
       />
     </div>
   </div>
@@ -37,15 +37,18 @@ const savingGoals = ref<SavingGoal[]>([]);
 const allResults = ref<Record<string, TransactionData[]>>({});
 
 onMounted(async () => {
-  savingGoals.value = (await getSavingGoal()) as SavingGoal[];
+  await loadSavingGoals();
+  await initSavingGoalOverview();
+});
+
+async function loadSavingGoals() {
+  savingGoals.value = (await api.get('/saving-goal')).data;
 
   transactionTypes.value = [
     { id: TRANSACTION_TYPE_SAVINGS_ID, name: 'savings' },
     { id: '2', name: 'Difference to goal' },
   ];
-
-  await initSavingGoalOverview();
-});
+}
 
 async function initSavingGoalOverview() {
   const savingsTransactions = await getSavingsTransactions();
@@ -53,7 +56,9 @@ async function initSavingGoalOverview() {
   savingGoals.value.forEach((goal) => {
     let sum = 0;
 
-    savingsTransactions.forEach((transaction) => (sum -= parseFloat(transaction.amount)));
+    savingsTransactions.forEach((transaction) => {
+      sum -= parseFloat(transaction.amount);
+    });
 
     const goalResult = [...savingsTransactions];
 
@@ -74,8 +79,9 @@ async function getSavingsTransactions(): Promise<TransactionData[]> {
   return (await api.get(`/transaction/byTransactionTypeId?transactionTypeId=${TRANSACTION_TYPE_SAVINGS_ID}`)).data;
 }
 
-async function getSavingGoal(): Promise<SavingGoal[]> {
-  return (await api.get('/saving-goal')).data;
+async function onGoalCreated() {
+  await loadSavingGoals();
+  await initSavingGoalOverview();
 }
 </script>
 

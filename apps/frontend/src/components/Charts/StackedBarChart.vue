@@ -7,16 +7,7 @@
 
 <script setup lang="ts">
 import { Bar } from 'vue-chartjs';
-import {
-  Chart as ChartJS,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-  Title,
-  Tooltip,
-  Legend,
-  ChartData, ChartOptions,
-} from 'chart.js';
+import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, Title, Tooltip, Legend, ChartData, ChartOptions } from 'chart.js';
 import { computed } from 'vue';
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Title, Tooltip, Legend);
@@ -42,10 +33,7 @@ const props = defineProps<{
   title: string;
 }>();
 
-const backgroundColors = [
-  'rgba(255, 99, 132, 0.7)',
-  'rgba(54, 162, 235, 0.7)',
-];
+const backgroundColors = ['rgba(255, 99, 132, 0.7)', 'rgba(54, 162, 235, 0.7)'];
 
 const chartData = computed<ChartData<'bar'>>(() => {
   const typeMap = new Map<string, string>();
@@ -54,7 +42,7 @@ const chartData = computed<ChartData<'bar'>>(() => {
   const grouped: Record<string, number> = {};
   props.transactions.forEach((transaction) => {
     const typeName = typeMap.get(transaction.transactionTypeId) || 'Unbekannt';
-    grouped[typeName] = (grouped[typeName] ?? 0) + (parseFloat(transaction.amount)) * -1;
+    grouped[typeName] = (grouped[typeName] ?? 0) + parseFloat(transaction.amount) * -1;
   });
 
   return {

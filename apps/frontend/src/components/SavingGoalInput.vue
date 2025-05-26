@@ -15,16 +15,19 @@
         <input id="end-date-input" type="date" v-model="endDate" />
       </div>
     </div>
+
     <div class="submit-button-wrapper">
-      <p>{{submitMessage}}</p>
+      <p>{{ submitMessage }}</p>
       <button id="submit-saving-goal-button" :hidden="hiddenSubmitButton" @click="onSubmitButtonClicked">📤 Abschicken</button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import api from "../services/api";
+import { ref, defineEmits } from 'vue';
+import api from '../services/api';
+
+const emit = defineEmits(['goalCreated']);
 
 const savingsGoalName = ref<string>('');
 const savingsGoalAmount = ref<number>();
@@ -37,7 +40,6 @@ const requiredFields = [savingsGoalName, savingsGoalAmount];
 const onSubmitButtonClicked = async (): Promise<void> => {
   if (!checkInputIsPresent()) {
     alert('❌ Bitte mindestens Betrag und Name ausfüllen.');
-
     return;
   }
 
@@ -51,14 +53,16 @@ function checkInputIsPresent(): boolean {
 async function saveSavingGoal(): Promise<void> {
   try {
     hiddenSubmitButton.value = true;
+
     await api.post('saving-goal', {
       name: savingsGoalName.value,
       targetAmount: savingsGoalAmount.value,
       startDate: startDate.value ? new Date(startDate.value).getTime() : null,
       endDate: endDate.value ? new Date(endDate.value).getTime() : null,
     });
+
     submitMessage.value = '✅ Sparziel erfolgreich erstellt!';
-    window.location.reload();
+    emit('goalCreated'); // ❗️ Informiert die Parent-Komponente
   } catch (error) {
     console.error('Error creating saving goal:', error);
     submitMessage.value = '❌ Fehler beim Erstellen des Sparziels.';
