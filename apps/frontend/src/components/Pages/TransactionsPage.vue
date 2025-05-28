@@ -15,7 +15,6 @@ import CSVUploader from '../CSVUploader.vue';
 </script>
 
 <style scoped>
-
 .input-wrapper {
   flex: 1 1 calc(50% - 1rem);
   min-width: 200px;

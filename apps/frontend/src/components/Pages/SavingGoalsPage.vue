@@ -86,7 +86,6 @@ async function onGoalCreated() {
 </script>
 
 <style scoped>
-
 .box-wrapper {
   flex: 1 1 calc(50% - 1rem);
   min-width: 200px;

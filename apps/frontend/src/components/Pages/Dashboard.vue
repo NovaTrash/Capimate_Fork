@@ -170,7 +170,6 @@ const getPastMonths = (date: Date, year: number) => {
 </script>
 
 <style scoped>
-
 .data-wrapper {
   flex: 1 1 calc(50% - 1rem);
   min-width: 200px;
