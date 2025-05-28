@@ -1,5 +1,5 @@
 <template>
-  <div class="saving-goals-page-wrapper">
+  <div class="saving-goals-page-wrapper page-content-wrapper">
     <div class="saving-goals-input-wrapper box-wrapper" v-if="savingGoals.length === 0">
       <SavingGoalInput @goalCreated="onGoalCreated" />
     </div>
@@ -86,14 +86,6 @@ async function onGoalCreated() {
 </script>
 
 <style scoped>
-.saving-goals-page-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin-left: 0;
-  transition: margin-left 0.3s ease;
-  width: 100%;
-}
 
 .box-wrapper {
   flex: 1 1 calc(50% - 1rem);

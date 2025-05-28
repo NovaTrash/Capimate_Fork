@@ -1,5 +1,5 @@
 <template>
-  <div class="transaction-page-wrapper">
+  <div class="transaction-page-wrapper page-content-wrapper">
     <div class="transaction-input-wrapper input-wrapper">
       <TransactionsInput />
     </div>
@@ -15,14 +15,6 @@ import CSVUploader from '../CSVUploader.vue';
 </script>
 
 <style scoped>
-.transaction-page-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin-left: 0;
-  transition: margin-left 0.3s ease;
-  width: 100%;
-}
 
 .input-wrapper {
   flex: 1 1 calc(50% - 1rem);

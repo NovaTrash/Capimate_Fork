@@ -1,5 +1,5 @@
 <template>
-  <div class="dashboard-wrapper">
+  <div class="dashboard-wrapper page-content-wrapper">
     <div class="chart-wrapper data-wrapper">
       <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="true" title="Ausgaben" />
     </div>
@@ -170,14 +170,6 @@ const getPastMonths = (date: Date, year: number) => {
 </script>
 
 <style scoped>
-.dashboard-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin-left: 0;
-  transition: margin-left 0.3s ease;
-  width: 100%;
-}
 
 .data-wrapper {
   flex: 1 1 calc(50% - 1rem);
