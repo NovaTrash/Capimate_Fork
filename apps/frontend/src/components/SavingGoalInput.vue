@@ -1,5 +1,5 @@
 <template>
-  <div class="page-content">
+  <div class="input-form-content">
     <label>💰 Sparziel erstellen</label>
 
     <input id="savings-goal-amount-input" type="number" v-model="savingsGoalAmount" placeholder="Betrag" inputmode="numeric" />
@@ -18,7 +18,7 @@
 
     <div class="submit-button-wrapper">
       <p>{{ submitMessage }}</p>
-      <button id="submit-saving-goal-button" :hidden="hiddenSubmitButton" @click="onSubmitButtonClicked">📤 Abschicken</button>
+      <button id="submit-saving-goal-button" :hidden="hiddenSubmitButton" @click="handleSubmit">📤 Abschicken</button>
     </div>
   </div>
 </template>
@@ -26,80 +26,41 @@
 <script setup lang="ts">
 import { ref, defineEmits } from 'vue';
 import api from '../services/api';
+import { inputForm } from '../composables/inputForm';
 
 const emit = defineEmits(['goalCreated']);
 
-const savingsGoalName = ref<string>('');
+const savingsGoalName = ref('');
 const savingsGoalAmount = ref<number>();
-const startDate = ref<string>('');
-const endDate = ref<string>('');
-const hiddenSubmitButton = ref<boolean>(false);
-const submitMessage = ref<string>('');
-const requiredFields = [savingsGoalName, savingsGoalAmount];
+const startDate = ref('');
+const endDate = ref('');
 
-const onSubmitButtonClicked = async (): Promise<void> => {
-  if (!checkInputIsPresent()) {
-    alert('❌ Bitte mindestens Betrag und Name ausfüllen.');
-    return;
-  }
-
-  await saveSavingGoal();
-};
-
-function checkInputIsPresent(): boolean {
-  return requiredFields.every((field) => field.value !== undefined && field.value !== '');
-}
-
-async function saveSavingGoal(): Promise<void> {
-  try {
-    hiddenSubmitButton.value = true;
-
-    await api.post('saving-goal', {
-      name: savingsGoalName.value,
-      targetAmount: savingsGoalAmount.value,
-      startDate: startDate.value ? new Date(startDate.value).getTime() : null,
-      endDate: endDate.value ? new Date(endDate.value).getTime() : null,
-    });
-
-    submitMessage.value = '✅ Sparziel erfolgreich erstellt!';
-    emit('goalCreated'); // ❗️ Informiert die Parent-Komponente
-  } catch (error) {
-    console.error('Error creating saving goal:', error);
-    submitMessage.value = '❌ Fehler beim Erstellen des Sparziels.';
-  } finally {
-    resetFormAfterSubmit();
-  }
-}
-
-function resetFormAfterSubmit(): void {
-  setTimeout(() => {
-    submitMessage.value = '';
-    hiddenSubmitButton.value = false;
-    resetForm();
-  }, 1000);
-}
-
-function resetForm(): void {
+function resetForm() {
   savingsGoalName.value = '';
   savingsGoalAmount.value = undefined;
   startDate.value = '';
   endDate.value = '';
 }
+
+async function saveGoal() {
+  await api.post('saving-goal', {
+    name: savingsGoalName.value,
+    targetAmount: savingsGoalAmount.value,
+    startDate: startDate.value ? new Date(startDate.value).getTime() : null,
+    endDate: endDate.value ? new Date(endDate.value).getTime() : null,
+  });
+
+  emit('goalCreated');
+}
+
+const { hiddenSubmitButton, submitMessage, handleSubmit } = inputForm({
+  requiredFields: [savingsGoalName, savingsGoalAmount],
+  onSubmit: saveGoal,
+  resetForm,
+});
 </script>
 
 <style scoped>
-.page-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-
-  label {
-    font-size: large;
-    font-weight: bold;
-    align-self: center;
-  }
-}
-
 .date-input-wrapper {
   display: flex;
   flex-wrap: wrap;

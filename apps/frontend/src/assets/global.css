@@ -182,3 +182,15 @@ p {
   transition: margin-left 0.3s ease;
   width: 100%;
 }
+
+.input-form-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  label {
+    font-size: large;
+    font-weight: bold;
+    align-self: center;
+  }
+}
