@@ -27,4 +27,9 @@ export class SavingGoalService {
 
     return this.SavingGoalRepository.save(newSavingGoal);
   }
+
+  public async deleteSavingGoal(savingGoalId: string): Promise<void> {
+    await this.SavingGoalRepository.delete(savingGoalId);
+    return;
+  }
 }

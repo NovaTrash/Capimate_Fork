@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Post } from '@nestjs/common';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { SavingGoalService } from './saving-goal.service';
 import { plainToInstance } from 'class-transformer';
@@ -28,5 +28,20 @@ export class SavingGoalController {
     const savingGoal = await this.service.createSavingGoal(userId, body);
 
     return plainToInstance(SavingGoalDto, savingGoal);
+  }
+
+  @Delete(':id')
+  @ApiResponse({ status: 204, description: 'Saving goal successfully deleted.' })
+  @ApiResponse({ status: 500, description: 'Failed to delete saving goal.' })
+  public async deleteSavingGoal(@Headers('Authorization') accessToken: string, @Param('id') savingGoalId: string): Promise<void> {
+    const userId = extractUserIdFromToken(accessToken);
+    const savingGoals = await this.service.findByUserId(userId);
+    const savingGoal = savingGoals.find((goal) => goal.id === savingGoalId);
+
+    if (!savingGoal) {
+      throw new Error('Saving goal not found');
+    }
+
+    await this.service.deleteSavingGoal(savingGoalId);
   }
 }
