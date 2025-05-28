@@ -5,6 +5,17 @@
     </div>
 
     <div class="chart-wrapper box-wrapper" v-for="goal in savingGoals" :key="goal.id">
+      <div class="delete-button-wrapper">
+        <button
+            id="delete-saving-goal-button"
+            @click="deleteSavingGoal(goal.id)"
+            @mouseover="hoveredGoalId = goal.id"
+            @mouseleave="hoveredGoalId = null"
+        >
+          {{ hoveredGoalId === goal.id ? 'Löschen 🗑️' : '🗑️' }}
+        </button>
+      </div>
+
       <StackedBarChart
         v-if="allResults[goal.id]"
         :transactions="allResults[goal.id]"
@@ -35,6 +46,7 @@ const TRANSACTION_TYPE_SAVINGS_ID = '8140c4b3-b04f-45be-9159-7054ec098918';
 const transactionTypes = ref<TransactionType[]>([]);
 const savingGoals = ref<SavingGoal[]>([]);
 const allResults = ref<Record<string, TransactionData[]>>({});
+const hoveredGoalId = ref<string | null>(null);
 
 onMounted(async () => {
   await loadSavingGoals();
@@ -83,6 +95,13 @@ async function onGoalCreated() {
   await loadSavingGoals();
   await initSavingGoalOverview();
 }
+
+function deleteSavingGoal(goalId: string) {
+  api.delete(`/saving-goal/${goalId}`).then(() => {
+    savingGoals.value = savingGoals.value.filter((goal) => goal.id !== goalId);
+    delete allResults.value[goalId];
+  });
+}
 </script>
 
 <style scoped>
@@ -94,5 +113,19 @@ async function onGoalCreated() {
   background-color: #ffffff;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+
+  .delete-button-wrapper {
+    display: flex;
+    justify-content: flex-end;
+
+    button {
+      background-color: transparent;
+      font-size: small;
+      padding: 0.5rem;
+      transition: color 0.2s ease-in-out;
+      cursor: pointer;
+      color: gray;
+    }
+  }
 }
 </style>
