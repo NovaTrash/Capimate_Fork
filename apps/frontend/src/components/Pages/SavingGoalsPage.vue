@@ -7,10 +7,10 @@
     <div class="chart-wrapper box-wrapper" v-for="goal in savingGoals" :key="goal.id">
       <div class="delete-button-wrapper">
         <button
-            id="delete-saving-goal-button"
-            @click="deleteSavingGoal(goal.id)"
-            @mouseover="hoveredGoalId = goal.id"
-            @mouseleave="hoveredGoalId = null"
+          id="delete-saving-goal-button"
+          @click="deleteSavingGoal(goal.id)"
+          @mouseover="hoveredGoalId = goal.id"
+          @mouseleave="hoveredGoalId = null"
         >
           {{ hoveredGoalId === goal.id ? 'Löschen 🗑️' : '🗑️' }}
         </button>

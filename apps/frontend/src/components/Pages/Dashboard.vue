@@ -1,11 +1,11 @@
 <template>
   <div class="dashboard-wrapper page-content-wrapper">
     <div class="chart-wrapper data-wrapper">
-      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="true" title="Ausgaben" />
+      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="true" title="💸 Ausgaben" />
     </div>
 
     <div class="chart-wrapper data-wrapper">
-      <BarChart :dataMap="barDataMap" title="Bilanz" :timeUnit="appliedTimeUnit" :timeDuration="appliedTimeDuration" />
+      <BarChart :dataMap="barDataMap" title="📈 Bilanz" :timeUnit="appliedTimeUnit" :timeDuration="appliedTimeDuration" />
 
       <div class="time-input-wrapper">
         <div id="time-unit-input">
@@ -33,7 +33,7 @@
     </div>
 
     <div class="chart-wrapper data-wrapper">
-      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="false" title="Einnahmen" />
+      <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="false" title="💰 Einnahmen" />
     </div>
   </div>
 </template>
@@ -61,24 +61,22 @@ export interface TransactionType {
 const MILLISECONDS_IN_A_DAY = 24 * 60 * 60 * 1000;
 const TIME_UNIT_OPTIONS = ['months', 'weeks', 'days'];
 const TIME_UNIT_DEFAULT = 'months';
-const TIME_DURATION_DAYS_OPTIONS = [3];
-const TIME_DURATION_WEEKS_OPTIONS = [1, 2, 3, 4, 5, 6, 7];
-const TIME_DURATION_MONTHS_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const TIME_DURATION_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 const result = ref<TransactionData[]>([]);
 const transactionTypes = ref<TransactionType[]>([]);
 const barDataMap = ref<Map<string, number>>(new Map());
 const timeUnit = ref<string>(TIME_UNIT_DEFAULT);
 const timeUnitOptions = ref<string[]>(TIME_UNIT_OPTIONS);
-const timeDuration = ref<number>(TIME_DURATION_MONTHS_OPTIONS[5]);
+const timeDuration = ref<number>(TIME_DURATION_OPTIONS[5]);
 const appliedTimeUnit = ref<string>(TIME_UNIT_DEFAULT);
-const appliedTimeDuration = ref<number>(TIME_DURATION_MONTHS_OPTIONS[5]);
+const appliedTimeDuration = ref<number>(TIME_DURATION_OPTIONS[5]);
 
 const getTimeDurationOptions = computed(() => {
   const timeDurationOptionsMap: Record<string, number[]> = {
-    months: TIME_DURATION_MONTHS_OPTIONS,
-    weeks: TIME_DURATION_WEEKS_OPTIONS,
-    days: TIME_DURATION_DAYS_OPTIONS,
+    months: TIME_DURATION_OPTIONS,
+    weeks: TIME_DURATION_OPTIONS,
+    days: TIME_DURATION_OPTIONS,
   };
 
   return timeDurationOptionsMap[timeUnit.value];
