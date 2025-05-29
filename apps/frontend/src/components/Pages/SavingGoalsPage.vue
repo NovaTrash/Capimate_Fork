@@ -4,11 +4,21 @@
       <SavingGoalInput @goalCreated="onGoalCreated" />
     </div>
 
+    <PopupModal v-if="popupVisible" @close="popupVisible = false">
+      <SavingGoalEdit v-if="selectedGoal" :goal="selectedGoal" @updated="handleUpdate" @cancel="popupVisible = false" />
+    </PopupModal>
+
     <div class="chart-wrapper box-wrapper" v-for="goal in savingGoals" :key="goal.id">
       <div class="saving-goal-buttons-container">
         <div class="edit-button-wrapper">
-          <button id="edit-saving-goal-button" @mouseover="hoveredEditGoalId = goal.id" @mouseleave="hoveredEditGoalId = null">
-            {{ hoveredEditGoalId === goal.id ? 'Bearbeiten ⚙️' : '⚙️' }}
+          <button
+            id="edit-saving-goal-button"
+            ref="btn"
+            @mouseover="hoveredEditGoalId = goal.id"
+            @mouseleave="hoveredEditGoalId = null"
+            @click="openEditModal(goal)"
+          >
+            {{ hoveredEditGoalId === goal.id ? 'Bearbeiten ✏️' : '✏️' }}
           </button>
         </div>
 
@@ -40,6 +50,8 @@ import SavingGoalInput from '../SavingGoalInput.vue';
 import StackedBarChart, { TransactionType, TransactionData } from '../Charts/StackedBarChart.vue';
 import { onMounted, ref } from 'vue';
 import api from '../../services/api';
+import SavingGoalEdit from '../SavingGoalEdit.vue';
+import PopupModal from '../Modals/PopupModal.vue';
 
 type SavingGoal = {
   id: string;
@@ -56,7 +68,8 @@ const savingGoals = ref<SavingGoal[]>([]);
 const allResults = ref<Record<string, TransactionData[]>>({});
 const hoveredDeleteGoalId = ref<string | null>(null);
 const hoveredEditGoalId = ref<string | null>(null);
-const savingGoalTitle = ref<string>('Saving Goals');
+const popupVisible = ref(false);
+const selectedGoal = ref<SavingGoal | null>(null);
 
 onMounted(async () => {
   await loadSavingGoals();
@@ -112,6 +125,18 @@ function deleteSavingGoal(goalId: string) {
     delete allResults.value[goalId];
   });
 }
+
+async function handleUpdate() {
+  popupVisible.value = false;
+  selectedGoal.value = null;
+  await loadSavingGoals();
+  await initSavingGoalOverview();
+}
+
+function openEditModal(goal: SavingGoal) {
+  selectedGoal.value = goal;
+  popupVisible.value = true;
+}
 </script>
 
 <style scoped>
@@ -134,6 +159,7 @@ function deleteSavingGoal(goalId: string) {
       background-color: transparent;
       font-size: small;
       padding: 0.5rem;
+      margin: 0 0.5rem;
       transition: color 0.2s ease-in-out;
       cursor: pointer;
       color: gray;
