@@ -46,7 +46,7 @@ const chartData = computed<ChartData<'bar'>>(() => {
   });
 
   return {
-    labels: [props.title],
+    labels: [''],
     datasets: props.transactionTypes.map((type, index) => ({
       label: type.name,
       data: [grouped[type.name] ?? 0],
