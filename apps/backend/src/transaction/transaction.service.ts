@@ -125,4 +125,20 @@ export class TransactionService {
 
     return this.transactionRepository.find({ where });
   }
+
+  public async getIncomeAndExpenses(userId: string): Promise<{ income: number; expense: number }> {
+    const result: { income: string; expense: string } | undefined = await this.transactionRepository
+      .createQueryBuilder('transaction')
+      .select([
+        `SUM(CASE WHEN transaction.amount > 0 THEN transaction.amount ELSE 0 END) AS income`,
+        `SUM(CASE WHEN transaction.amount < 0 THEN -transaction.amount ELSE 0 END) AS expense`,
+      ])
+      .where('transaction.userId = :userId', { userId })
+      .getRawOne();
+
+    return {
+      income: result ? parseFloat(result.income) : 0,
+      expense: result ? parseFloat(result.expense) : 0,
+    };
+  }
 }

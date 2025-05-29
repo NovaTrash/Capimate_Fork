@@ -9,9 +9,19 @@ describe('TransactionService', () => {
   let service: TransactionService;
   let repository: Repository<Transaction>;
 
+  const mockQueryBuilder: any = {
+    select: jest.fn().mockReturnThis(),
+    where: jest.fn().mockReturnThis(),
+    getRawOne: jest.fn().mockResolvedValue({
+      income: '1500.00',
+      expense: '750.00',
+    }),
+  };
+
   const mockRepository = {
     find: jest.fn(),
     save: jest.fn(),
+    createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
   };
 
   beforeEach(async () => {
@@ -242,5 +252,38 @@ describe('TransactionService', () => {
     const result = await service.findTransactionWithFilters({ userId: 'user1', transactionTypeId: 'typeId' });
     expect(result).toEqual(mockData);
     expect(mockRepository.find).toHaveBeenCalledWith({ where: { userId: 'user1', transactionTypeId: Like('%typeId%') } });
+  });
+
+  it('should return correct income and expenses aggregation', async () => {
+    const mockIncome = '1500.00';
+    const mockExpense = '750.00';
+
+    const mockGetRawOne = jest.fn().mockResolvedValue({
+      income: mockIncome,
+      expense: mockExpense,
+    });
+
+    const mockQueryBuilder: any = {
+      select: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      getRawOne: mockGetRawOne,
+    };
+
+    (mockRepository as any).createQueryBuilder = jest.fn().mockReturnValue(mockQueryBuilder);
+
+    const result = await service.getIncomeAndExpenses('user1');
+
+    expect(result).toEqual({
+      income: parseFloat(mockIncome),
+      expense: parseFloat(mockExpense),
+    });
+
+    expect(mockRepository.createQueryBuilder).toHaveBeenCalledWith('transaction');
+    expect(mockQueryBuilder.select).toHaveBeenCalledWith([
+      `SUM(CASE WHEN transaction.amount > 0 THEN transaction.amount ELSE 0 END) AS income`,
+      `SUM(CASE WHEN transaction.amount < 0 THEN -transaction.amount ELSE 0 END) AS expense`,
+    ]);
+    expect(mockQueryBuilder.where).toHaveBeenCalledWith('transaction.userId = :userId', { userId: 'user1' });
+    expect(mockGetRawOne).toHaveBeenCalled();
   });
 });
