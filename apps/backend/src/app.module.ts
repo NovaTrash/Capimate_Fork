@@ -15,6 +15,7 @@ import { CsvuploadModule } from './csvupload/csvupload.module';
 import { TransactionTypeModule } from './transaction/types/transaction-type.module';
 import { SavingGoalModule } from './savinggoal/saving-goal.module';
 import { RecommendationModule } from './recommendation/recommendation/recommendation.module';
+import { BudgetModule } from './budget/budget.module';
 
 @Module({
   imports: [
@@ -51,6 +52,8 @@ import { RecommendationModule } from './recommendation/recommendation/recommenda
       },
       inject: [ConfigService],
     }),
+
+    BudgetModule,
   ],
   controllers: [AppController],
   providers: [AppService],
