@@ -35,6 +35,8 @@ describe('SavingGoalController', () => {
   const mockSavingGoalService = {
     findByUserId: jest.fn().mockResolvedValue(mockedSavingGoals),
     createSavingGoal: jest.fn().mockResolvedValue(mockedSavingGoals[0]),
+    deleteSavingGoal: jest.fn(),
+    editSavingGoal: jest.fn().mockResolvedValue(mockedSavingGoals[0]),
   };
 
   beforeEach(async () => {
@@ -73,5 +75,27 @@ describe('SavingGoalController', () => {
     const result = await controller.createSavingGoal('Bearer mocktoken', body as any);
     expect(result).toEqual(expect.objectContaining({ name: 'Test Goal' }));
     expect(service.createSavingGoal).toHaveBeenCalled();
+  });
+
+  it('should delete a saving goal', async () => {
+    const savingGoalId = '1';
+
+    await controller.deleteSavingGoal('Bearer mocktoken', savingGoalId);
+    expect(service.findByUserId).toHaveBeenCalled();
+    expect(service.deleteSavingGoal).toHaveBeenCalledWith(savingGoalId);
+  });
+
+  it('should edit a saving goal', async () => {
+    const savingGoalId = '1';
+    const body = {
+      name: 'Updated Goal',
+      targetAmount: 600,
+      startDateTimeStamp: new Date('2023-01-01').getTime(),
+      endDateTimeStamp: new Date('2023-12-31').getTime(),
+    };
+
+    const result = await controller.editSavingGoal('Bearer mocktoken', savingGoalId, body as any);
+    expect(result).toEqual(expect.anything());
+    expect(service.editSavingGoal).toHaveBeenCalledWith('1', savingGoalId, body);
   });
 });

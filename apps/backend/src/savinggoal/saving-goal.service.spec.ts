@@ -12,6 +12,9 @@ describe('SavingGoalService', () => {
   const mockSavingGoalRepository = {
     find: jest.fn(),
     save: jest.fn(),
+    delete: jest.fn(),
+    findOne: jest.fn(),
+    create : jest.fn(),
   };
 
   beforeEach(async () => {
@@ -66,5 +69,40 @@ describe('SavingGoalService', () => {
         user: { id: '123' } as User,
       }),
     );
+  });
+
+  it('should delete a saving goal', async () => {
+    const goalId = '1';
+    mockSavingGoalRepository.delete = jest.fn();
+
+    await service.deleteSavingGoal(goalId);
+    expect(mockSavingGoalRepository.delete).toHaveBeenCalledWith(goalId);
+  });
+
+  it('should edit a saving goal', async () => {
+    const dto = {
+      id: '1',
+      name: 'Updated Goal',
+      targetAmount: 2000,
+      startDate: 1234567890,
+      endDate: 9876543210,
+    };
+
+    const existingGoal = {
+      id: '1',
+      name: 'Old Goal',
+      user: { id: '123' } as User,
+      targetAmount: 1000,
+      startDateTimeStamp: 1234567890,
+      endDateTimeStamp: 9876543210,
+    };
+
+    mockSavingGoalRepository.findOne = jest.fn().mockResolvedValue(existingGoal);
+    mockSavingGoalRepository.save = jest.fn().mockResolvedValue({
+      ...existingGoal,
+      ...dto,
+    });
+    const result = await service.editSavingGoal('123', '1', dto as any);
+    expect(result).toEqual(expect.objectContaining({ name: 'Updated Goal' }));
   });
 });

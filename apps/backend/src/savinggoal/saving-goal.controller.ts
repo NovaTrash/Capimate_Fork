@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Headers, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post } from '@nestjs/common';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { SavingGoalService } from './saving-goal.service';
 import { plainToInstance } from 'class-transformer';
@@ -43,5 +43,20 @@ export class SavingGoalController {
     }
 
     await this.service.deleteSavingGoal(savingGoalId);
+  }
+
+  @Patch(':id')
+  @ApiBody({ type: SavingGoalDto })
+  @ApiResponse({ status: 200, description: 'Saving goal successfully updated.', type: SavingGoalDto })
+  @ApiResponse({ status: 500, description: 'Failed to update saving goal.' })
+  public async editSavingGoal(
+    @Headers('Authorization') accessToken: string,
+    @Param('id') savingGoalId: string,
+    @Body() body: SavingGoalDto,
+  ): Promise<SavingGoalDto> {
+    const userId = extractUserIdFromToken(accessToken);
+    const savingGoal = await this.service.editSavingGoal(userId, savingGoalId, body);
+
+    return plainToInstance(SavingGoalDto, savingGoal);
   }
 }

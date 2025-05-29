@@ -32,4 +32,21 @@ export class SavingGoalService {
     await this.SavingGoalRepository.delete(savingGoalId);
     return;
   }
+
+  public async editSavingGoal(userId: string, savingGoalId: string, savingGoalDtoItem: SavingGoalDto): Promise<SavingGoal> {
+    const existingSavingGoal = await this.SavingGoalRepository.findOne({
+      where: { id: savingGoalId, user: { id: userId } },
+    });
+
+    if (!existingSavingGoal) {
+      throw new Error('Saving goal not found or does not belong to the user');
+    }
+
+    existingSavingGoal.name = savingGoalDtoItem.name;
+    existingSavingGoal.targetAmount = savingGoalDtoItem.targetAmount;
+    existingSavingGoal.startDateTimeStamp = savingGoalDtoItem.startDate;
+    existingSavingGoal.endDateTimeStamp = savingGoalDtoItem.endDate;
+
+    return this.SavingGoalRepository.save(existingSavingGoal);
+  }
 }
