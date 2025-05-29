@@ -129,8 +129,7 @@ function deleteSavingGoal(goalId: string) {
 async function handleUpdate() {
   popupVisible.value = false;
   selectedGoal.value = null;
-  await loadSavingGoals();
-  await initSavingGoalOverview();
+  window.location.reload();
 }
 
 function openEditModal(goal: SavingGoal) {
