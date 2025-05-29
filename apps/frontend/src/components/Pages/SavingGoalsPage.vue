@@ -5,15 +5,24 @@
     </div>
 
     <div class="chart-wrapper box-wrapper" v-for="goal in savingGoals" :key="goal.id">
-      <div class="delete-button-wrapper">
-        <button
-          id="delete-saving-goal-button"
-          @click="deleteSavingGoal(goal.id)"
-          @mouseover="hoveredGoalId = goal.id"
-          @mouseleave="hoveredGoalId = null"
-        >
-          {{ hoveredGoalId === goal.id ? 'Löschen 🗑️' : '🗑️' }}
-        </button>
+
+      <div class="saving-goal-buttons-container">
+        <div class="edit-button-wrapper">
+          <button id="edit-saving-goal-button" @mouseover="hoveredEditGoalId = goal.id" @mouseleave="hoveredEditGoalId = null">
+            {{ hoveredEditGoalId === goal.id ? 'Bearbeiten ⚙️' : '⚙️' }}
+          </button>
+        </div>
+
+        <div class="delete-button-wrapper">
+          <button
+            id="delete-saving-goal-button"
+            @click="deleteSavingGoal(goal.id)"
+            @mouseover="hoveredDeleteGoalId = goal.id"
+            @mouseleave="hoveredDeleteGoalId = null"
+          >
+            {{ hoveredDeleteGoalId === goal.id ? 'Löschen 🗑️' : '🗑️' }}
+          </button>
+        </div>
       </div>
 
       <StackedBarChart
@@ -46,7 +55,9 @@ const TRANSACTION_TYPE_SAVINGS_ID = '8140c4b3-b04f-45be-9159-7054ec098918';
 const transactionTypes = ref<TransactionType[]>([]);
 const savingGoals = ref<SavingGoal[]>([]);
 const allResults = ref<Record<string, TransactionData[]>>({});
-const hoveredGoalId = ref<string | null>(null);
+const hoveredDeleteGoalId = ref<string | null>(null);
+const hoveredEditGoalId = ref<string | null>(null);
+const savingGoalTitle = ref<string>('Saving Goals');
 
 onMounted(async () => {
   await loadSavingGoals();
@@ -114,9 +125,11 @@ function deleteSavingGoal(goalId: string) {
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 
-  .delete-button-wrapper {
+  .saving-goal-buttons-container {
     display: flex;
     justify-content: flex-end;
+    padding: 0;
+    margin: 0;
 
     button {
       background-color: transparent;
