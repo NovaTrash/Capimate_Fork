@@ -2,7 +2,6 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 't
 import { User } from '../../users/entities/user.entity';
 import { TransactionType } from '../../transaction/entities/transaction-type.entity';
 
-
 @Entity()
 export class Budget {
   @PrimaryGeneratedColumn('uuid')

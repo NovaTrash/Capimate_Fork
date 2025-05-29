@@ -5,7 +5,6 @@
     </div>
 
     <div class="chart-wrapper box-wrapper" v-for="goal in savingGoals" :key="goal.id">
-
       <div class="saving-goal-buttons-container">
         <div class="edit-button-wrapper">
           <button id="edit-saving-goal-button" @mouseover="hoveredEditGoalId = goal.id" @mouseleave="hoveredEditGoalId = null">

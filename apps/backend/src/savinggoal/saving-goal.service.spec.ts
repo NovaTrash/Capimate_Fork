@@ -14,7 +14,7 @@ describe('SavingGoalService', () => {
     save: jest.fn(),
     delete: jest.fn(),
     findOne: jest.fn(),
-    create : jest.fn(),
+    create: jest.fn(),
   };
 
   beforeEach(async () => {
