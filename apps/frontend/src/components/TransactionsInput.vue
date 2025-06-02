@@ -12,7 +12,7 @@
         <option v-for="type in types" :key="type.id" :value="type.id">{{ type.name }}</option>
       </select>
 
-      <div id="is-income-toggle" class="toggle-wrapper">
+      <div id="is-income-toggle" class="toggle-wrapper" v-if="selectedType !== savingsTypeId">
         <label>{{ isIncome ? 'Einnahme' : 'Ausgabe' }}</label>
         <label class="switch small">
           <input type="checkbox" v-model="isIncome" />
@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { TransactionType } from './Pages/Dashboard.vue';
 import api from '../services/api';
 import { inputForm } from '../composables/inputForm';
@@ -61,6 +61,8 @@ const types = ref<TransactionType[]>([]);
 const isIncome = ref(false);
 const isRepetitiveTransaction = ref(false);
 const numberOfRepetitions = ref<number>();
+
+const savingsTypeId = computed(() => types.value.find(type => type.name === 'savings')?.id);
 
 onMounted(async () => {
   const { data } = await api.get<{ id: string; name: string }[]>(`/transaction-types`);
