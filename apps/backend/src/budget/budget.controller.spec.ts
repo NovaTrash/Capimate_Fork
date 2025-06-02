@@ -71,4 +71,12 @@ describe('BudgetController', () => {
     expect(result).toEqual(expect.objectContaining({ amount: 100 }));
     expect(service.createBudget).toHaveBeenCalled();
   });
+
+  it('should delete a budget', async () => {
+    const budgetId = '1';
+
+    await controller.deleteBudget('Bearer token', budgetId);
+    expect(service.findAllByUserId).toHaveBeenCalled();
+    expect(service.deleteBudget).toHaveBeenCalledWith(budgetId);
+  });
 });

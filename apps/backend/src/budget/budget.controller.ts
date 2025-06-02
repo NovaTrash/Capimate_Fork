@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Post } from '@nestjs/common';
 import { BudgetService } from './budget.service';
 import { ApiResponse } from '@nestjs/swagger';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
@@ -27,5 +27,20 @@ export class BudgetController {
     const budget = await this.budgetService.createBudget(userId, budgetDto);
 
     return plainToInstance(BudgetDto, budget);
+  }
+
+  @Delete(':id')
+  @ApiResponse({ status: 204, description: 'Budget successfully deleted.' })
+  @ApiResponse({ status: 500, description: 'Internal server error.' })
+  public async deleteBudget(@Headers('Authorization') accessToken: string, @Param('id') budgetId: string): Promise<void> {
+    const userId = extractUserIdFromToken(accessToken);
+    const budgets = await this.budgetService.findAllByUserId(userId);
+    const budget = budgets.find((b) => b.id === budgetId);
+
+    if (!budget) {
+      throw new Error('Budget not found');
+    }
+
+    await this.budgetService.deleteBudget(budgetId);
   }
 }
