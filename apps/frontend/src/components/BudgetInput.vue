@@ -1,0 +1,55 @@
+<template>
+  <div class="input-form-content">
+    <label></label>
+
+    <input id="budgetAmount" v-model="amount" type="number" placeholder="Gib hier dein Budget ein" inputmode="numeric" />
+
+    <div class="typification-wrapper">
+      <select id="transactionTypeSelector" v-model="selectedTransactionType">
+        <option value="null" selected>Keine Kategorie</option>
+        <option v-for="type in transactionTypes" :key="type.id" :value="type.id">{{ type.name }}</option>
+      </select>
+    </div>
+
+    <p>{{ submitMessage }}</p>
+    <div class="submit-button-wrapper">
+      <button id="submitButton" :hidden="hiddenSubmitButton" @click="handleSubmit">📤 Abschicken</button>
+    </div>
+  </div>
+</template>
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { TransactionType } from 'capimate-backend/dist/src/transaction/entities/transaction-type.entity';
+import api from '../services/api';
+import { inputForm } from '../composables/inputForm';
+
+const amount = ref<number>();
+const selectedTransactionType = ref<string | null>(null);
+const transactionTypes = ref<TransactionType[]>([]);
+
+onMounted(async () => {
+  const { data } = await api.get<{ id: string; name: string }[]>(`/transaction-types`);
+  transactionTypes.value = data;
+});
+
+async function saveBudget() {}
+
+const { hiddenSubmitButton, submitMessage, handleSubmit } = inputForm({
+  requiredFields: [selectedTransactionType, amount],
+  onSubmit: saveBudget,
+  resetForm: () => {
+    selectedTransactionType.value = null;
+    amount.value = undefined;
+  },
+});
+</script>
+
+<style scoped>
+select {
+  font-size: x-large;
+}
+
+.typification-wrapper {
+  justify-content: center;
+}
+</style>

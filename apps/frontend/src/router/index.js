@@ -4,6 +4,7 @@ import Register from '../components/Pages/Register.vue';
 import Dashboard from '../components/Pages/Dashboard.vue';
 import TransactionsPage from '@/components/Pages/TransactionsPage.vue';
 import SavingGoalsPage from '@/components/Pages/SavingGoalsPage.vue';
+import BudgetsPage from '@/components/Pages/BudgetsPage.vue';
 
 const routes = [
   { path: '/', name: 'Login', component: Login },
@@ -11,6 +12,7 @@ const routes = [
   { path: '/dashboard', name: 'Dashboard', component: Dashboard },
   { path: '/transactions', name: 'Transactions', component: TransactionsPage },
   { path: '/saving_goals', name: 'SavingGoals', component: SavingGoalsPage },
+  { path: '/budgets', name: 'Budgets', component: BudgetsPage },
 ];
 
 const router = createRouter({

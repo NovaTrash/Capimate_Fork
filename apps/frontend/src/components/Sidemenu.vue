@@ -28,6 +28,7 @@ const links = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/transactions', label: 'Transaktionen' },
   { to: '/saving_goals', label: 'Sparziel' },
+  { to: '/budgets', label: 'Budget' },
 ];
 </script>
 

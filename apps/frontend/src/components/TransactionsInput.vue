@@ -116,18 +116,6 @@ const { hiddenSubmitButton, submitMessage, handleSubmit } = inputForm({
 select {
   font-size: x-large;
 }
-.typification-wrapper {
-  padding: 15px 30px 0 30px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 1rem;
-
-  select {
-    flex-grow: 0.5;
-    min-width: 150px;
-  }
-}
 
 .toggle-wrapper {
   display: flex;
