@@ -1,6 +1,6 @@
 <template>
   <div class="input-form-content">
-    <label>💰 Sparziel erstellen</label>
+    <label> 💰 Sparziel erstellen </label>
 
     <input id="savings-goal-amount-input" type="number" v-model="savingsGoalAmount" placeholder="Betrag" inputmode="numeric" />
     <input id="saving-goal-name-input" type="text" v-model="savingsGoalName" placeholder="Name" />

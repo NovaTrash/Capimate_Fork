@@ -1,6 +1,6 @@
 <template>
   <div class="input-form-content">
-    <label></label>
+    <label> 💵 Budget erstellen </label>
 
     <input id="budgetAmount" v-model="amount" type="number" placeholder="Gib hier dein Budget ein" inputmode="numeric" />
 
