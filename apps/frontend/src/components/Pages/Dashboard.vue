@@ -47,7 +47,7 @@ import { ref, onMounted, computed } from 'vue';
 import api from '../../services/api';
 import DoughnutChart from '../Charts/DoughnutChart.vue';
 import BarChart from '../Charts/BarChart.vue';
-import Recommendations from '@/components/Recommendations.vue';
+import Recommendations from '../Recommendations.vue';
 
 interface TransactionData {
   id: string;
@@ -91,8 +91,7 @@ onMounted(async () => {
   try {
     result.value = await loadTransactions();
     transactionTypes.value = await loadTransactionTypes();
-    const monthSums = await getSumTransactionPastMonths(timeDuration.value, timeUnit.value);
-    barDataMap.value = monthSums;
+    barDataMap.value = await getSumTransactionPastMonths(timeDuration.value, timeUnit.value);
   } catch (error) {
     console.error('Fehler beim Laden der Dashboard-Daten:', error);
   }
@@ -181,13 +180,6 @@ const getPastMonths = (date: Date, year: number) => {
   background-color: #ffffff;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-}
-
-.no-items-hint-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
 }
 
 .no-items-hint-wrapper p {
