@@ -15,19 +15,18 @@ const recommendationText = ref<string>('No recommendation available yet.');
 
 onMounted(async () => {
   await getRecommendation();
-})
+});
 
 const getRecommendation = async () => {
   try {
-    const response = await api.get<{recommendation: string}>('/recommendation');
+    const response = await api.get<{ recommendation: string }>('/recommendation');
     recommendationText.value = response.data.recommendation;
     console.log('Empfehlung geladen:', response.data.recommendation);
-  }
-  catch (error) {
+  } catch (error) {
     console.error('Fehler beim Laden der Empfehlung:', error);
     recommendationText.value = 'Es konnte keine Empfehlung geladen werden.';
   }
-}
+};
 </script>
 
 <style scoped>

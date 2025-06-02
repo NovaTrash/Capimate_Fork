@@ -1,6 +1,5 @@
 <template>
   <div class="dashboard-wrapper page-content-wrapper">
-
     <div class="recommendation-wrapper data-wrapper">
       <Recommendations />
     </div>
@@ -48,7 +47,7 @@ import { ref, onMounted, computed } from 'vue';
 import api from '../../services/api';
 import DoughnutChart from '../Charts/DoughnutChart.vue';
 import BarChart from '../Charts/BarChart.vue';
-import Recommendations from "@/components/Recommendations.vue";
+import Recommendations from '@/components/Recommendations.vue';
 
 interface TransactionData {
   id: string;

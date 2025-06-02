@@ -62,7 +62,7 @@ const isIncome = ref(false);
 const isRepetitiveTransaction = ref(false);
 const numberOfRepetitions = ref<number>();
 
-const savingsTypeId = computed(() => types.value.find(type => type.name === 'savings')?.id);
+const savingsTypeId = computed(() => types.value.find((type) => type.name === 'savings')?.id);
 
 onMounted(async () => {
   const { data } = await api.get<{ id: string; name: string }[]>(`/transaction-types`);
