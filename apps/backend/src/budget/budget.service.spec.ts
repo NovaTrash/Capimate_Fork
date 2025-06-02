@@ -3,6 +3,7 @@ import { BudgetService } from './budget.service';
 import { Budget } from './entities/budget.entity';
 import { Repository } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { User } from '../users/entities/user.entity';
 
 describe('BudgetService', () => {
   let service: BudgetService;
@@ -38,12 +39,25 @@ describe('BudgetService', () => {
   });
 
   it('should create a budget', async () => {
-    const budget = { amount: 200, transactionType: { id: '456' }, user: { id: '123' } } as Budget;
+    const dto = { amount: 100, transactionTypeId: '456' };
+
+    const budget = {
+      ...dto,
+      user: { id: '123' } as User,
+      id: '1',
+    };
+
     mockBudgetRepository.save.mockResolvedValue(budget);
 
-    const result = await service.createBudget(budget);
+    const result = await service.createBudget('123', dto);
     expect(result).toEqual(budget);
-    expect(mockBudgetRepository.save).toHaveBeenCalledWith(budget);
+    expect(mockBudgetRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user: { id: '123' } as User,
+        amount: dto.amount,
+        transactionType: { id: dto.transactionTypeId },
+      }),
+    );
   });
 
   it('should delete a budget', async () => {

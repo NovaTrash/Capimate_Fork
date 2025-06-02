@@ -2,6 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Budget } from './entities/budget.entity';
 import { Repository } from 'typeorm';
+import { BudgetDto } from './dto/budget.dto';
+import { User } from '../users/entities/user.entity';
+import { TransactionType } from '../transaction/entities/transaction-type.entity';
 
 @Injectable()
 export class BudgetService {
@@ -14,8 +17,14 @@ export class BudgetService {
     return this.budgetRepository.find({ where: { user: { id: userId } } });
   }
 
-  public createBudget(budget: Budget): Promise<Budget> {
-    return this.budgetRepository.save(budget);
+  public createBudget(userId: string, budget: BudgetDto): Promise<Budget> {
+    const newBudget = new Budget();
+
+    newBudget.user = { id: userId } as User;
+    newBudget.amount = budget.amount;
+    newBudget.transactionType = { id: budget.transactionTypeId } as TransactionType;
+
+    return this.budgetRepository.save(newBudget);
   }
 
   public async deleteBudget(budgetId: string): Promise<void> {

@@ -32,6 +32,7 @@ import { BudgetModule } from './budget/budget.module';
     TransactionTypeModule,
     SavingGoalModule,
     RecommendationModule,
+    BudgetModule,
 
     TypeOrmModule.forRootAsync({
       useFactory: (configService: ConfigService) => {
@@ -52,8 +53,6 @@ import { BudgetModule } from './budget/budget.module';
       },
       inject: [ConfigService],
     }),
-
-    BudgetModule,
   ],
   controllers: [AppController],
   providers: [AppService],
