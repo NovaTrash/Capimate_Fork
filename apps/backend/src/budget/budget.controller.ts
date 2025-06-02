@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Headers, Param, Post } from '@nestjs/common';
 import { BudgetService } from './budget.service';
-import { ApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiResponse } from '@nestjs/swagger';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { plainToInstance } from 'class-transformer';
 import { BudgetDto } from './dto/budget.dto';
@@ -20,6 +20,7 @@ export class BudgetController {
   }
 
   @Post()
+  @ApiBody({ type: BudgetDto })
   @ApiResponse({ status: 201, description: 'Budget successfully created.', type: BudgetDto })
   @ApiResponse({ status: 500, description: 'Internal server error.' })
   public async createBudget(@Headers('Authorization') accessToken: string, @Body() budgetDto: BudgetDto): Promise<BudgetDto> {
