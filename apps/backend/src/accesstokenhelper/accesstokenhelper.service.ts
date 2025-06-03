@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
-import { UnauthorizedException } from '@nestjs/common';
-
+import { UnauthorizedException, NotFoundException } from '@nestjs/common';
+import { UsersService } from '../users/users.service';
 @Injectable()
 export class AccestokenhelperService {
+  constructor(private readonly userService: UsersService) {}
+
   decodeToken(token: string): DecodedToken {
     try {
       return jwt.verify(token, 'access_secret') as DecodedToken;
@@ -15,9 +17,14 @@ export class AccestokenhelperService {
     }
   }
 
-  extractUserIdFromToken(token: string): string {
+  async extractUserIdFromToken(token: string): Promise<string> {
     const cleanedToken = token.replace('Bearer ', '').trim();
     const decodedToken: DecodedToken = this.decodeToken(cleanedToken);
+    const userId = decodedToken.sub;
+
+    if (!(await this.userService.findById(userId))) {
+      throw new NotFoundException(`userId ${userId} not found in database`);
+    }
 
     return decodedToken.sub;
   }
