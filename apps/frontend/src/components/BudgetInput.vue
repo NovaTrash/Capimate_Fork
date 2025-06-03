@@ -23,6 +23,8 @@ import { TransactionType } from 'capimate-backend/dist/src/transaction/entities/
 import api from '../services/api';
 import { inputForm } from '../composables/inputForm';
 
+const emit = defineEmits(['budgetCreated']);
+
 const amount = ref<number>();
 const selectedTransactionType = ref<string | null>(null);
 const transactionTypes = ref<TransactionType[]>([]);
@@ -32,7 +34,14 @@ onMounted(async () => {
   transactionTypes.value = data;
 });
 
-async function saveBudget() {}
+async function saveBudget() {
+  await api.post('budget', {
+    amount: amount.value,
+    transactionTypeId: selectedTransactionType.value,
+  });
+
+  emit('budgetCreated');
+}
 
 const { hiddenSubmitButton, submitMessage, handleSubmit } = inputForm({
   requiredFields: [selectedTransactionType, amount],
