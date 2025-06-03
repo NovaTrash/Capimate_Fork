@@ -14,10 +14,7 @@ describe('AccestokenhelperService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        AccestokenhelperService,
-        { provide: UsersService, useValue: mockUserService },
-      ],
+      providers: [AccestokenhelperService, { provide: UsersService, useValue: mockUserService }],
     }).compile();
 
     service = module.get<AccestokenhelperService>(AccestokenhelperService);

@@ -4,16 +4,20 @@ import { ApiBody, ApiResponse } from '@nestjs/swagger';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { plainToInstance } from 'class-transformer';
 import { BudgetDto } from './dto/budget.dto';
+import { AccestokenhelperService } from '../accesstokenhelper/accesstokenhelper.service';
 
 @Controller('budget')
 export class BudgetController {
-  constructor(private readonly budgetService: BudgetService) {}
+  constructor(
+    private readonly budgetService: BudgetService,
+    private readonly accessHelper: AccestokenhelperService,
+  ) {}
 
   @Get()
   @ApiResponse({ status: 200, description: 'Budgets successfully retrieved.', type: BudgetDto, isArray: true })
   @ApiResponse({ status: 500, description: 'Internal server error.' })
   public async findAllByAccessToken(@Headers('Authorization') accessToken: string): Promise<BudgetDto[]> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
     const budgets = await this.budgetService.findAllByUserId(userId);
 
     return plainToInstance(BudgetDto, budgets);

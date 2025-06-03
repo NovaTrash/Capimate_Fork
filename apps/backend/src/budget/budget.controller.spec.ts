@@ -2,6 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { BudgetController } from './budget.controller';
 import { BudgetService } from './budget.service';
 import { Budget } from './entities/budget.entity';
+import { AccestokenhelperService } from '../accesstokenhelper/accesstokenhelper.service';
+import { extractUserIdFromToken } from 'src/helper/accesstokenhelper';
 
 jest.mock('../helper/accesstokenhelper', () => ({
   extractUserIdFromToken: jest.fn(() => '1'),
@@ -10,6 +12,7 @@ jest.mock('../helper/accesstokenhelper', () => ({
 describe('BudgetController', () => {
   let controller: BudgetController;
   let service: BudgetService;
+  let tokenService: AccestokenhelperService;
 
   const mockedBudgets: Budget[] = [
     {
@@ -36,6 +39,10 @@ describe('BudgetController', () => {
     editBudget: jest.fn().mockResolvedValue(mockedBudgets[0]),
   };
 
+  const mockingTokenService = {
+    extractUserIdFromToken: jest.fn().mockResolvedValue('1'),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [BudgetController],
@@ -43,6 +50,10 @@ describe('BudgetController', () => {
         {
           provide: BudgetService,
           useValue: mockingBudgetService,
+        },
+        {
+          provide: AccestokenhelperService,
+          useValue: mockingTokenService,
         },
       ],
     }).compile();
