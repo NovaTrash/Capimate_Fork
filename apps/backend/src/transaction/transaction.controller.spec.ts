@@ -198,6 +198,7 @@ describe('TransactionController', () => {
     expect(transactionService.findTransactionsByKeywordInDescription).toHaveBeenCalledWith(userId, keyword);
     expect(result).toEqual(plainToInstance(TransactionDto, matchingTransactions));
   });
+
   it('should find transactions between two timestamps and access token', async () => {
     const mockAccessToken = 'mockAccessToken';
     const fromTimestamp = 1700000000000;
@@ -231,6 +232,34 @@ describe('TransactionController', () => {
 
     expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, expect.anything());
     expect(transactionService.findTransactionsBetweenDates).toHaveBeenCalledWith(userId, fromTimestamp, toTimestamp);
+    expect(result).toEqual(plainToInstance(TransactionDto, mockData));
+  });
+
+  it('should return transactions by custom Querys', async () => {
+    const mockAccessToken = 'mockAccessToken';
+    const userId = '123';
+    const amount = 200;
+    const transactionDate = 1701000000000;
+    const transactionTypeId = '1';
+    const description = 'Gaming Stuhl';
+
+    const mockData: Transaction[] = [
+      {
+        id: '1',
+        userId,
+        amount: 200,
+        transactionDate: 1701000000000,
+        description: 'within range',
+        transactionType: { id: '1', name: 'Food' },
+        transactionTypeId: '1',
+      },
+    ];
+
+    (transactionService as any).findTransactionWithFilters = jest.fn().mockResolvedValue(mockData);
+
+    const result = await controller.findTransactionWithFilters(mockAccessToken, amount, transactionDate, transactionTypeId, description)
+
+    expect(transactionService.findTransactionWithFilters).toHaveBeenCalledWith({userId, amount, transactionDate, transactionTypeId, description});
     expect(result).toEqual(plainToInstance(TransactionDto, mockData));
   });
 });

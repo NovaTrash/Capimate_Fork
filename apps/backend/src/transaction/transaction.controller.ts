@@ -121,4 +121,20 @@ export class TransactionController {
     const transactions = await this.transactionService.findTransactionsBetweenDates(userId, fromTimeStamp, toTimeStamp);
     return plainToInstance(TransactionDto, transactions);
   }
+
+  @Get('filtersearch')
+  @ApiResponse({ status: 200, description: 'Transactions successfully retrieved.', type: TransactionDto, isArray: true })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  public async findTransactionWithFilters(
+    @Headers('Authorization') accessToken: string,
+    @Query('amount') amount?: number,
+    @Query('transactionDate') transactionDate?: number,
+    @Query('transactionTypeId') transactionTypeId?: string,
+    @Query('description') description?: string,
+  ): Promise<TransactionDto[]> {
+    const userId = extractUserIdFromToken(accessToken);
+    const transactions = await this.transactionService.findTransactionWithFilters({userId, amount, transactionDate, transactionTypeId, description})
+    return plainToInstance(TransactionDto, transactions)
+  }
 }
