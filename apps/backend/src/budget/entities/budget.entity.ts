@@ -14,7 +14,7 @@ export class Budget {
   @JoinColumn({ name: 'transactionTypeId' })
   transactionType: TransactionType;
 
-  @ManyToOne(() => User, { eager: true })
+  @ManyToOne(() => User, { nullable: false })
   @JoinColumn({ name: 'userId' })
   user: User;
 }
