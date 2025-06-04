@@ -1,11 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AccestokenhelperService } from './accesstokenhelper.service';
+import { AccessTokenHelperService } from './access-token-helper.service';
 import { UsersService } from '../users/users.service';
 import { UnauthorizedException, NotFoundException } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
 
-describe('AccestokenhelperService', () => {
-  let service: AccestokenhelperService;
+describe('AccessTokenHelperService', () => {
+  let service: AccessTokenHelperService;
   let usersService: UsersService;
 
   const mockUserService = {
@@ -14,10 +14,10 @@ describe('AccestokenhelperService', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [AccestokenhelperService, { provide: UsersService, useValue: mockUserService }],
+      providers: [AccessTokenHelperService, { provide: UsersService, useValue: mockUserService }],
     }).compile();
 
-    service = module.get<AccestokenhelperService>(AccestokenhelperService);
+    service = module.get<AccessTokenHelperService>(AccessTokenHelperService);
     usersService = module.get<UsersService>(UsersService);
 
     jest.clearAllMocks();

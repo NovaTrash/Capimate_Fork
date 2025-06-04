@@ -3,7 +3,7 @@ import * as jwt from 'jsonwebtoken';
 import { UnauthorizedException, NotFoundException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 @Injectable()
-export class AccestokenhelperService {
+export class AccessTokenHelperService {
   constructor(private readonly userService: UsersService) {}
 
   decodeToken(token: string): DecodedToken {

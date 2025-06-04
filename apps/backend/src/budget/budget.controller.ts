@@ -4,13 +4,13 @@ import { ApiBody, ApiResponse } from '@nestjs/swagger';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { plainToInstance } from 'class-transformer';
 import { BudgetDto } from './dto/budget.dto';
-import { AccestokenhelperService } from '../accesstokenhelper/accesstokenhelper.service';
+import { AccessTokenHelperService } from '../accesstokenhelper/access-token-helper.service';
 
 @Controller('budget')
 export class BudgetController {
   constructor(
     private readonly budgetService: BudgetService,
-    private readonly accessHelper: AccestokenhelperService,
+    private readonly accessHelper: AccessTokenHelperService,
   ) {}
 
   @Get()
