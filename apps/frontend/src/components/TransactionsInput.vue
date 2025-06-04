@@ -120,6 +120,7 @@ select {
 .toggle-wrapper {
   display: flex;
   padding: 5px;
+  justify-content: center;
 
   label {
     font-size: medium;

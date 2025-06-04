@@ -1,6 +1,6 @@
 <template>
   <div class="saving-goals-page-wrapper page-content-wrapper">
-    <div class="saving-goals-input-wrapper box-wrapper" v-if="savingGoals.length === 0">
+    <div class="saving-goals-input-wrapper input-wrapper" v-if="savingGoals.length === 0">
       <SavingGoalInput @goalCreated="onGoalCreated" />
     </div>
 
@@ -8,7 +8,7 @@
       <SavingGoalEdit v-if="selectedGoal" :goal="selectedGoal" @updated="handleUpdate" @cancel="popupVisible = false" />
     </PopupModal>
 
-    <div class="chart-wrapper box-wrapper" v-for="goal in savingGoals" :key="goal.id">
+    <div class="chart-wrapper input-wrapper" v-for="goal in savingGoals" :key="goal.id">
       <div class="saving-goal-buttons-container">
         <div class="edit-button-wrapper">
           <button
@@ -145,15 +145,6 @@ function openEditModal(goal: SavingGoal) {
 </script>
 
 <style scoped>
-.box-wrapper {
-  flex: 1 1 calc(50% - 1rem);
-  min-width: 200px;
-  min-height: 40vh;
-  padding: 0.5rem;
-  background-color: #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-
   .saving-goal-buttons-container {
     display: flex;
     justify-content: flex-end;
@@ -170,5 +161,4 @@ function openEditModal(goal: SavingGoal) {
       color: gray;
     }
   }
-}
 </style>
