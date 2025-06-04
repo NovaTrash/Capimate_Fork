@@ -44,7 +44,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { TransactionType } from './Pages/Dashboard.vue';
 import api from '../services/api';
-import { inputForm } from '../composables/inputForm';
+import { inputForm } from '@/composables/inputForm';
 
 interface Transaction {
   amount: number;
