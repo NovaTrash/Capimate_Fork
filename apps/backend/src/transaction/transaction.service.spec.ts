@@ -12,10 +12,12 @@ describe('TransactionService', () => {
   const mockQueryBuilder: any = {
     select: jest.fn().mockReturnThis(),
     where: jest.fn().mockReturnThis(),
+    andWhere: jest.fn().mockReturnThis(),
     getRawOne: jest.fn().mockResolvedValue({
       income: '1500.00',
       expense: '750.00',
     }),
+    getMany: jest.fn().mockResolvedValue([]),
   };
 
   const mockRepository = {
@@ -247,11 +249,16 @@ describe('TransactionService', () => {
 
   it('should return transactions by custom query', async () => {
     const mockData = [{ id: '1', userId: 'user1', transactionTypeId: 'typeId' }] as Transaction[];
-    mockRepository.find.mockResolvedValue(mockData);
+
+    mockQueryBuilder.getMany.mockResolvedValue(mockData);
 
     const result = await service.findTransactionWithFilters({ userId: 'user1', transactionTypeId: 'typeId' });
+
     expect(result).toEqual(mockData);
-    expect(mockRepository.find).toHaveBeenCalledWith({ where: { userId: 'user1', transactionTypeId: 'typeId' } });
+    expect(mockRepository.createQueryBuilder).toHaveBeenCalledWith('transaction');
+    expect(mockQueryBuilder.where).toHaveBeenCalledWith('transaction.userId = :userId', { userId: 'user1' });
+    expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('transaction.transactionTypeId = :transactionTypeId', { transactionTypeId: 'typeId' });
+    expect(mockQueryBuilder.getMany).toHaveBeenCalled();
   });
 
   it('should return correct income and expenses aggregation', async () => {
