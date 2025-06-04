@@ -130,7 +130,7 @@ export class TransactionController {
     @Headers('Authorization') accessToken: string,
     @Query('amount') amount?: number,
     @Query('transactionDate') transactionDate?: number,
-    @Query('transactionTypeId') transactionTypeId?: string,
+    @Query('transactionTypeId') transactionTypeId?: string | string[],
     @Query('description') description?: string,
   ): Promise<TransactionDto[]> {
     const userId = extractUserIdFromToken(accessToken);
