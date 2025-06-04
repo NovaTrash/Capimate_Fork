@@ -18,7 +18,7 @@ export class Transaction {
   @Column({ nullable: true })
   transactionTypeId: string;
 
-  @ManyToOne(() => TransactionType, { nullable: true })
+  @ManyToOne(() => TransactionType, { nullable: true, eager: true })
   @JoinColumn({ name: 'transactionTypeId' })
   transactionType: TransactionType;
 

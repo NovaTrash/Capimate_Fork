@@ -111,7 +111,11 @@ async function initSavingGoalOverview() {
 }
 
 async function getSavingsTransactions(): Promise<TransactionData[]> {
-  return (await api.get(`/transaction/byTransactionTypeId?transactionTypeId=${TRANSACTION_TYPE_SAVINGS_ID}`)).data;
+  return (await api.get('/transaction/filtersearch', {
+    params: {
+      transactionTypeId: TRANSACTION_TYPE_SAVINGS_ID
+    }
+  })).data;
 }
 
 async function onGoalCreated() {

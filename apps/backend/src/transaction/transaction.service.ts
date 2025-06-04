@@ -119,7 +119,7 @@ export class TransactionService {
       userId,
       ...(amount !== undefined && { amount }),
       ...(transactionDate !== undefined && { transactionDate }),
-      ...(transactionTypeId && { transactionTypeId: Like(`%${transactionTypeId}%`) }),
+      ...(transactionTypeId && { transactionTypeId }),
       ...(description && { description: Like(`%${description}%`) }),
     };
 
