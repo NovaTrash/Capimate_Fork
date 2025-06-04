@@ -14,5 +14,4 @@ import TransactionsInput from '../TransactionsInput.vue';
 import CSVUploader from '../CSVUploader.vue';
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>

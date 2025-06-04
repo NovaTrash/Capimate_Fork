@@ -145,20 +145,20 @@ function openEditModal(goal: SavingGoal) {
 </script>
 
 <style scoped>
-  .saving-goal-buttons-container {
-    display: flex;
-    justify-content: flex-end;
-    padding: 0;
-    margin: 0;
+.saving-goal-buttons-container {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0;
+  margin: 0;
 
-    button {
-      background-color: transparent;
-      font-size: small;
-      padding: 0.5rem;
-      margin: 0 0.5rem;
-      transition: color 0.2s ease-in-out;
-      cursor: pointer;
-      color: gray;
-    }
+  button {
+    background-color: transparent;
+    font-size: small;
+    padding: 0.5rem;
+    margin: 0 0.5rem;
+    transition: color 0.2s ease-in-out;
+    cursor: pointer;
+    color: gray;
   }
+}
 </style>
