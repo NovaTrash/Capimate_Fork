@@ -11,7 +11,53 @@
 </template>
 
 <script setup lang="ts">
-import BudgetInput from '../BudgetInput.vue';
+import BudgetInput from '@/components/BudgetInput.vue';
+import api from '@/services/api';
+import { onMounted } from 'vue';
+import { TransactionType } from '@/components/Charts/StackedBarChart.vue';
+import { TransactionData } from '@/components/Charts/StackedBarChart.vue';
+
+type Budget = {
+  amount: number;
+  transactionType: TransactionType;
+};
+
+onMounted(async () => {
+  const budgets = await getBudgets();
+  const transactionTypesToLoad = budgets.map((budget) => budget.transactionType.id);
+  await getTransactions(transactionTypesToLoad);
+});
+
+async function getBudgets(): Promise<Budget[]> {
+  try {
+    const response = await api.get('/budget');
+
+    return response.data;
+  } catch (error) {
+    console.error('Fehler beim Abrufen der Budgets:', error);
+
+    return [];
+  }
+}
+
+async function getTransactions(transactionTypeIds: string[]): Promise<TransactionData[]> {
+  const params = new URLSearchParams();
+  transactionTypeIds.forEach((id) => params.append('transactionTypeId', id));
+
+  try {
+    const response = await api.get(`/transaction/filtersearch?${params.toString()}`, {
+      params: {
+        transactionTypeId: transactionTypeIds,
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('Fehler beim Abrufen der Transaktionen:', error);
+
+    return [];
+  }
+}
 </script>
 
 <style scoped>
