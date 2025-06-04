@@ -41,7 +41,9 @@ defineEmits(['close']);
   position: absolute;
   top: 1rem;
   right: 1rem;
-  font-size: medium;
+  font-size: large;
   padding: 0.25rem;
+  background-color: transparent;
+  color: gray;
 }
 </style>

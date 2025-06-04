@@ -1,6 +1,6 @@
 <template>
   <div class="input-form-content">
-    <label>✏️ Sparziel: {{ goal.name }} bearbeiten</label>
+    <label>✏️ Sparziel: <{{ goal.name }}> bearbeiten</label>
 
     <input type="number" v-model="editedGoal.targetAmount" placeholder="Betrag" inputmode="numeric" />
     <input type="text" v-model="editedGoal.name" placeholder="Name" />
