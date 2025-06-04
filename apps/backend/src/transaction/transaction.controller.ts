@@ -134,7 +134,14 @@ export class TransactionController {
     @Query('description') description?: string,
   ): Promise<TransactionDto[]> {
     const userId = extractUserIdFromToken(accessToken);
-    const transactions = await this.transactionService.findTransactionWithFilters({userId, amount, transactionDate, transactionTypeId, description})
-    return plainToInstance(TransactionDto, transactions)
+    const transactions = await this.transactionService.findTransactionWithFilters({
+      userId,
+      amount,
+      transactionDate,
+      transactionTypeId,
+      description,
+    });
+
+    return plainToInstance(TransactionDto, transactions);
   }
 }

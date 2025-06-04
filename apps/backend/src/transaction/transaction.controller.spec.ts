@@ -257,9 +257,9 @@ describe('TransactionController', () => {
 
     (transactionService as any).findTransactionWithFilters = jest.fn().mockResolvedValue(mockData);
 
-    const result = await controller.findTransactionWithFilters(mockAccessToken, amount, transactionDate, transactionTypeId, description)
+    const result = await controller.findTransactionWithFilters(mockAccessToken, amount, transactionDate, transactionTypeId, description);
 
-    expect(transactionService.findTransactionWithFilters).toHaveBeenCalledWith({userId, amount, transactionDate, transactionTypeId, description});
+    expect(transactionService.findTransactionWithFilters).toHaveBeenCalledWith({ userId, amount, transactionDate, transactionTypeId, description });
     expect(result).toEqual(plainToInstance(TransactionDto, mockData));
   });
 });
