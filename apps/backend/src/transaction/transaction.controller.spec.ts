@@ -44,6 +44,7 @@ describe('TransactionController', () => {
             createTransaction: jest.fn().mockImplementation((transaction: Transaction) => Promise.resolve(transaction)),
             findTransactionsForTimePeriod: jest.fn().mockResolvedValue(mockedTransactions),
             deleteTransaction: jest.fn(),
+            editTransaction: jest.fn().mockResolvedValue(mockedTransactions[0]),
             createTransactionManually: jest.fn().mockImplementation((userId: string, dto: CsvUploadItemDto) => {
               const newTransaction = new Transaction();
               newTransaction.id = 'mockId';
@@ -270,5 +271,19 @@ describe('TransactionController', () => {
     await controller.deleteTransaction('Bearer mocktoken', transactionId);
     expect(transactionService.findAllByUserId).toHaveBeenCalled();
     expect(transactionService.deleteTransaction).toHaveBeenCalledWith(transactionId);
+  });
+
+  it('should edit a transaction', async () => {
+    const transactionId = '123';
+    const body = {
+      amount: 500,
+      description: 'Updated transaction',
+      transactionDate: new Date().getTime(),
+      transactionTypeId: '2',
+    }
+
+    const result = await controller.editTransaction('Bearer mocktoken', transactionId, body as TransactionDto);
+    expect(result).toEqual(expect.anything());
+    expect(transactionService.editTransaction).toHaveBeenCalledWith('123', transactionId, body as TransactionDto);
   });
 });
