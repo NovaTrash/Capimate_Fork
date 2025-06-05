@@ -6,20 +6,14 @@ import { Transaction } from '../transaction/entities/transaction.entity';
 @Injectable()
 export class CsvuploadService {
   constructor(private readonly transactionService: TransactionService) {}
-  /*
-  Das hier ist nur ein stub, der zeigen soll, dass das speichern in der datenbank funktioniert.
-  hier wird @dennis noch dafür sorgen, dass mit jwt sichergestellt wird, dass die daten nur ƒür den
-  jeweiligen nutzer angesprochen werden.
-  */
-
   saveData(userId: string, data: CsvUploadItemDto[]): void {
-    for (const entry of data) {
+    data.forEach((entry) => {
       const transaction = new Transaction();
       transaction.userId = userId;
       transaction.amount = entry.amount;
       transaction.transactionDate = entry.transactionDate;
       transaction.description = entry.description;
       void this.transactionService.createTransaction(transaction);
-    }
+    });
   }
 }
