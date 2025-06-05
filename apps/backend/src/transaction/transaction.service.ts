@@ -155,4 +155,33 @@ export class TransactionService {
       expense: result ? parseFloat(result.expense) : 0,
     };
   }
+
+  public async deleteTransaction(transactionId: string): Promise<void> {
+    await this.transactionRepository.delete(transactionId).then(() => {
+      return;
+    });
+  }
+
+  public async editTransaction(userId: string, transactionId: string, transactionDto: CsvUploadItemDto): Promise<Transaction> {
+    const existingTransaction = await this.transactionRepository.findOne({
+      where: { id: transactionId, userId },
+      relations: ['transactionType'],
+    });
+
+    if (!existingTransaction) {
+      throw new Error('Transaction not found or does not belong to the user');
+    }
+
+    existingTransaction.amount = transactionDto.amount;
+    existingTransaction.description = transactionDto.description;
+    existingTransaction.transactionDate = transactionDto.transactionDate;
+
+    if (transactionDto.transactionTypeId) {
+      const transactionType = new TransactionType();
+      transactionType.id = transactionDto.transactionTypeId;
+      existingTransaction.transactionType = transactionType;
+    }
+
+    return this.transactionRepository.save(existingTransaction);
+  }
 }

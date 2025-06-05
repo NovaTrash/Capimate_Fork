@@ -24,6 +24,8 @@ describe('TransactionService', () => {
     find: jest.fn(),
     save: jest.fn(),
     createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+    delete: jest.fn().mockReturnValue(mockQueryBuilder),
+    findOne: jest.fn().mockReturnValue(mockQueryBuilder),
   };
 
   beforeEach(async () => {
@@ -292,5 +294,34 @@ describe('TransactionService', () => {
     ]);
     expect(mockQueryBuilder.where).toHaveBeenCalledWith('transaction.userId = :userId', { userId: 'user1' });
     expect(mockGetRawOne).toHaveBeenCalled();
+  });
+
+  it('should should delete a transaction', () => {
+    const transactionId = '1';
+    mockRepository.delete = jest.fn().mockResolvedValue({ affected: 1 });
+
+    service.deleteTransaction(transactionId).then(() => {
+      expect(mockRepository.delete).toHaveBeenCalledWith(transactionId);
+    });
+  });
+
+  it('should edit a transaction', async () => {
+    const transactionId = '1';
+    const userId = 'user1';
+    const updatedTransaction = {
+      id: transactionId,
+      userId,
+      amount: 200,
+      description: 'Updated transaction',
+      transactionDate: Date.now(),
+      transactionType: { id: 'type1' },
+    } as Transaction;
+
+    mockRepository.findOne.mockResolvedValue(updatedTransaction);
+    mockRepository.save.mockResolvedValue(updatedTransaction);
+
+    const result = await service.editTransaction(userId, transactionId, updatedTransaction);
+    expect(result).toEqual(expect.objectContaining(updatedTransaction));
+    expect(mockRepository.save).toHaveBeenCalledWith(updatedTransaction);
   });
 });
