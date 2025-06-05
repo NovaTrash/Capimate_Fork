@@ -45,9 +45,7 @@ describe('CsvuploadService', () => {
 
     service.saveData(userId, csvData);
 
-    // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(transactionService.createTransaction).toHaveBeenCalledTimes(2);
-    // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(transactionService.createTransaction).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'test-user-id',
@@ -56,7 +54,6 @@ describe('CsvuploadService', () => {
         transactionDate: 1745660927915,
       }),
     );
-    // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(transactionService.createTransaction).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'test-user-id',

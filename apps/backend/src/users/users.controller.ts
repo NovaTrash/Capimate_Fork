@@ -6,38 +6,31 @@ import { User } from './entities/user.entity';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  // GET /users
   @Get()
   findAll(): Promise<User[]> {
     return this.usersService.findAll();
   }
 
-  // GET /users/id/1
   @Get('id/:id')
   findById(@Param('id') id: string): Promise<User | null> {
     return this.usersService.findById(id);
   }
 
-  // GET /users/email/dennis@gmail.com
   @Get('email/:email')
   findByEmail(@Param('email') email: string): Promise<User | null> {
     return this.usersService.findByEmail(email);
   }
 
-  // POST /users
   @Post()
   create(@Body() user: User): Promise<User> {
     return this.usersService.create(user);
   }
 
-  //DELETE /users/id/1
   @Delete('delete/:id')
   delete(@Param('id') id: string): Promise<User> {
     return this.usersService.delete(id);
   }
 
-  //stub for frontend testing
-  // POST /users/login
   @Post('login')
   async login(@Body() body: { email: string; password: string }): Promise<{ success: boolean; message: string }> {
     const user = await this.usersService.findByEmail(body.email);
