@@ -7,10 +7,12 @@ import * as jwt from 'jsonwebtoken';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 import { plainToInstance } from 'class-transformer';
 import { TransactionDto } from './dto/transaction.dto';
+import { AccessTokenHelperService } from '../accesstokenhelper/access-token-helper.service';
 
 describe('TransactionController', () => {
   let controller: TransactionController;
   let transactionService: TransactionService;
+  let accessTokenHelperService: AccessTokenHelperService;
 
   const mockedTransactions: Transaction[] = [
     {
@@ -32,6 +34,10 @@ describe('TransactionController', () => {
       transactionTypeId: '2',
     },
   ];
+
+  const mockingAccessTokenHelperService = {
+    extractUserIdFromToken: jest.fn().mockResolvedValue('1'),
+  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -58,6 +64,10 @@ describe('TransactionController', () => {
             }),
           },
         },
+        {
+          provide: AccessTokenHelperService,
+          useValue: mockingAccessTokenHelperService,
+        },
       ],
     }).compile();
 
@@ -70,21 +80,9 @@ describe('TransactionController', () => {
   });
 
   it('should find transactions by access token', async () => {
-    const mockAccessToken = 'mockAccessToken';
+    const result = await controller.findTransactionsByAccessToken('Bearer token');
 
-    jest.spyOn(jwt, 'verify').mockImplementation(() => {
-      return {
-        sub: '123',
-        email: 'test@example.com',
-        iat: 0,
-        exp: 0,
-      } as jwt.JwtPayload;
-    });
-
-    const result = await controller.findTransactionsByAccessToken(mockAccessToken);
-
-    expect(jwt.verify).toHaveBeenCalled();
-    expect(transactionService.findAllByUserId).toHaveBeenCalledWith('123');
+    expect(transactionService.findAllByUserId).toHaveBeenCalledWith('1');
     expect(result).toEqual(mockedTransactions);
   });
 
@@ -93,20 +91,9 @@ describe('TransactionController', () => {
     const mockNumberOfMonths = 3;
     const mockTimeUnit = 'months';
 
-    jest.spyOn(jwt, 'verify').mockImplementation(
-      () =>
-        ({
-          sub: '123',
-          email: 'test@example.com',
-          iat: 0,
-          exp: 0,
-        }) as jwt.JwtPayload,
-    );
-
     const result = await controller.getTransactionsForTimePeriod(mockAccessToken, mockNumberOfMonths, mockTimeUnit);
 
-    expect(jwt.verify).toHaveBeenCalled();
-    expect(transactionService.findTransactionsForTimePeriod).toHaveBeenCalledWith('123', mockNumberOfMonths, mockTimeUnit);
+    expect(transactionService.findTransactionsForTimePeriod).toHaveBeenCalledWith('1', mockNumberOfMonths, mockTimeUnit);
     expect(result).toEqual(mockedTransactions);
   });
 
@@ -120,20 +107,10 @@ describe('TransactionController', () => {
       transactionTypeId: '3',
     };
 
-    jest.spyOn(jwt, 'verify').mockImplementation(
-      () =>
-        ({
-          sub: '123',
-          email: 'test@example.com',
-          iat: 0,
-          exp: 0,
-        }) as jwt.JwtPayload,
-    );
-
     const result = await controller.uploadTransaction(mockAccessToken, mockUploadDto);
 
     expect(result).toMatchObject({
-      userId: '123',
+      userId: '1',
       amount: 300,
       description: 'New transaction',
       transactionDate: mockUploadDto.transactionDate,
@@ -144,7 +121,7 @@ describe('TransactionController', () => {
   it('should find transactions by transactionTypeId and access token', async () => {
     const mockAccessToken = 'mockAccessToken';
     const transactionTypeId = '1';
-    const userId = '123';
+    const userId = '1';
 
     const filteredTransactions = mockedTransactions.filter((t) => t.userId === userId && t.transactionTypeId === transactionTypeId);
 
@@ -162,7 +139,6 @@ describe('TransactionController', () => {
 
     const result = await controller.findTransactionsByTransactionId(mockAccessToken, transactionTypeId);
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, expect.anything());
     expect(transactionService.findTransactionsByTransactionType).toHaveBeenCalledWith(userId, transactionTypeId);
     expect(result).toEqual(filteredTransactions);
   });
@@ -170,7 +146,7 @@ describe('TransactionController', () => {
   it('should find transactions by keyword in description and access token', async () => {
     const mockAccessToken = 'mockAccessToken';
     const keyword = 'Test';
-    const userId = '123';
+    const userId = '1';
 
     const matchingTransactions = [
       {
@@ -183,20 +159,10 @@ describe('TransactionController', () => {
       },
     ] as Transaction[];
 
-    jest.spyOn(jwt, 'verify').mockImplementation(() => {
-      return {
-        sub: userId,
-        email: 'test@example.com',
-        iat: 0,
-        exp: 0,
-      } as jwt.JwtPayload;
-    });
-
     (transactionService as any).findTransactionsByKeywordInDescription = jest.fn().mockResolvedValue(matchingTransactions);
 
     const result = await controller.findTransactionByKeywordInDescription(mockAccessToken, keyword);
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, expect.anything());
     expect(transactionService.findTransactionsByKeywordInDescription).toHaveBeenCalledWith(userId, keyword);
     expect(result).toEqual(plainToInstance(TransactionDto, matchingTransactions));
   });
@@ -205,7 +171,7 @@ describe('TransactionController', () => {
     const mockAccessToken = 'mockAccessToken';
     const fromTimestamp = 1700000000000;
     const toTimestamp = 1705000000000;
-    const userId = '123';
+    const userId = '1';
 
     const mockData: Transaction[] = [
       {
@@ -232,14 +198,13 @@ describe('TransactionController', () => {
 
     const result = await controller.findTransactionBetweenDates(mockAccessToken, fromTimestamp, toTimestamp);
 
-    expect(jwt.verify).toHaveBeenCalledWith(mockAccessToken, expect.anything());
     expect(transactionService.findTransactionsBetweenDates).toHaveBeenCalledWith(userId, fromTimestamp, toTimestamp);
     expect(result).toEqual(plainToInstance(TransactionDto, mockData));
   });
 
   it('should return transactions by custom Querys', async () => {
     const mockAccessToken = 'mockAccessToken';
-    const userId = '123';
+    const userId = '1';
     const amount = 200;
     const transactionDate = 1701000000000;
     const transactionTypeId = '1';
@@ -284,6 +249,6 @@ describe('TransactionController', () => {
 
     const result = await controller.editTransaction('Bearer mocktoken', transactionId, body as TransactionDto);
     expect(result).toEqual(expect.anything());
-    expect(transactionService.editTransaction).toHaveBeenCalledWith('123', transactionId, body as TransactionDto);
+    expect(transactionService.editTransaction).toHaveBeenCalledWith('1', transactionId, body as TransactionDto);
   });
 });

@@ -1,22 +1,26 @@
 import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { TransactionService } from './transaction.service';
-import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 import { ApiBody, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { TransactionDto } from './dto/transaction.dto';
 import { plainToInstance } from 'class-transformer';
+import { AccessTokenHelperService } from '../accesstokenhelper/access-token-helper.service';
 
 @Controller('transaction')
 export class TransactionController {
-  constructor(private readonly transactionService: TransactionService) {}
+  constructor(
+    private readonly transactionService: TransactionService,
+    private readonly accessTokenHelperService: AccessTokenHelperService,
+  ) {}
 
   @Get()
   @ApiResponse({ status: 200, description: 'Transactions successfully retrieved.', type: TransactionDto, isArray: true })
   @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
   @ApiResponse({ status: 500, description: 'Failed to retrieve transactions.' })
   public async findTransactionsByAccessToken(@Headers('Authorization') accessToken: string): Promise<TransactionDto[]> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transactions = await this.transactionService.findAllByUserId(userId);
+
     return plainToInstance(TransactionDto, transactions);
   }
 
@@ -32,7 +36,7 @@ export class TransactionController {
     @Query('timeUnitCount') timeUnitCount: number,
     @Query('timeUnit') timeUnit: string,
   ): Promise<TransactionDto[]> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transactions = await this.transactionService.findTransactionsForTimePeriod(userId, timeUnitCount, timeUnit);
 
     return plainToInstance(TransactionDto, transactions);
@@ -44,7 +48,7 @@ export class TransactionController {
   @ApiResponse({ status: 400, description: 'Validation failed.' })
   @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
   public async uploadTransaction(@Headers('Authorization') accessToken: string, @Body() body: CsvUploadItemDto): Promise<TransactionDto> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transaction = await this.transactionService.createTransactionManually(userId, body);
 
     return plainToInstance(TransactionDto, transaction);
@@ -59,7 +63,7 @@ export class TransactionController {
     @Headers('Authorization') accessToken: string,
     @Query('amount') amount: number,
   ): Promise<TransactionDto[]> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transactions = await this.transactionService.findTransactionsAboveAmount(userId, amount);
     return plainToInstance(TransactionDto, transactions);
   }
@@ -73,7 +77,7 @@ export class TransactionController {
     @Headers('Authorization') accessToken: string,
     @Query('amount') amount: number,
   ): Promise<TransactionDto[]> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transactions = await this.transactionService.findTransactionsUnderAmount(userId, amount);
     return plainToInstance(TransactionDto, transactions);
   }
@@ -87,7 +91,7 @@ export class TransactionController {
     @Headers('Authorization') accessToken: string,
     @Query('transactionTypeId') transactionTypeId: string,
   ): Promise<TransactionDto[]> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transactions = await this.transactionService.findTransactionsByTransactionType(userId, transactionTypeId);
     return plainToInstance(TransactionDto, transactions);
   }
@@ -101,7 +105,7 @@ export class TransactionController {
     @Headers('Authorization') accessToken: string,
     @Query('keyword') keyword: string,
   ): Promise<TransactionDto[]> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transactions = await this.transactionService.findTransactionsByKeywordInDescription(userId, keyword);
     return plainToInstance(TransactionDto, transactions);
   }
@@ -117,7 +121,7 @@ export class TransactionController {
     @Query('fromTimeStamp') fromTimeStamp: number,
     @Query('toTimeStamp') toTimeStamp: number,
   ): Promise<TransactionDto[]> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transactions = await this.transactionService.findTransactionsBetweenDates(userId, fromTimeStamp, toTimeStamp);
     return plainToInstance(TransactionDto, transactions);
   }
@@ -133,7 +137,7 @@ export class TransactionController {
     @Query('transactionTypeId') transactionTypeId?: string | string[],
     @Query('description') description?: string,
   ): Promise<TransactionDto[]> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
 
     const transactions = await this.transactionService.findTransactionWithFilters({
       userId,
@@ -151,7 +155,7 @@ export class TransactionController {
   @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
   @ApiResponse({ status: 404, description: 'Transaction not found.' })
   public async deleteTransaction(@Headers('Authorization') accessToken: string, @Param('id') id: string): Promise<void> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transactions = await this.transactionService.findAllByUserId(userId);
     const transaction = transactions.find((transaction) => transaction.id === id);
 
@@ -172,7 +176,7 @@ export class TransactionController {
     @Query('id') id: string,
     @Body() body: TransactionDto,
   ): Promise<TransactionDto> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
     const transaction = await this.transactionService.editTransaction(userId, id, body);
 
     if (!transaction) {
