@@ -33,16 +33,16 @@ export class SavingGoalController {
   @Delete(':id')
   @ApiResponse({ status: 204, description: 'Saving goal successfully deleted.' })
   @ApiResponse({ status: 500, description: 'Failed to delete saving goal.' })
-  public async deleteSavingGoal(@Headers('Authorization') accessToken: string, @Param('id') savingGoalId: string): Promise<void> {
+  public async deleteSavingGoal(@Headers('Authorization') accessToken: string, @Param('id') id: string): Promise<void> {
     const userId = extractUserIdFromToken(accessToken);
     const savingGoals = await this.service.findByUserId(userId);
-    const savingGoal = savingGoals.find((goal) => goal.id === savingGoalId);
+    const savingGoal = savingGoals.find((goal) => goal.id === id);
 
     if (!savingGoal) {
       throw new Error('Saving goal not found');
     }
 
-    await this.service.deleteSavingGoal(savingGoalId);
+    await this.service.deleteSavingGoal(id);
   }
 
   @Patch(':id')
@@ -56,6 +56,10 @@ export class SavingGoalController {
   ): Promise<SavingGoalDto> {
     const userId = extractUserIdFromToken(accessToken);
     const savingGoal = await this.service.editSavingGoal(userId, savingGoalId, body);
+
+    if (!savingGoal) {
+      throw new Error('Saving goal not found or does not belong to the user');
+    }
 
     return plainToInstance(SavingGoalDto, savingGoal);
   }
