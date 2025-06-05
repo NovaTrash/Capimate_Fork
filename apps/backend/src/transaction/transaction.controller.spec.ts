@@ -280,7 +280,7 @@ describe('TransactionController', () => {
       description: 'Updated transaction',
       transactionDate: new Date().getTime(),
       transactionTypeId: '2',
-    }
+    };
 
     const result = await controller.editTransaction('Bearer mocktoken', transactionId, body as TransactionDto);
     expect(result).toEqual(expect.anything());
