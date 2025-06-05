@@ -28,7 +28,7 @@ export class BudgetController {
   @ApiResponse({ status: 201, description: 'Budget successfully created.', type: BudgetDto })
   @ApiResponse({ status: 500, description: 'Internal server error.' })
   public async createBudget(@Headers('Authorization') accessToken: string, @Body() budgetDto: BudgetDto): Promise<BudgetDto> {
-    const userId = extractUserIdFromToken(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
     const budget = await this.budgetService.createBudget(userId, budgetDto);
 
     return plainToInstance(BudgetDto, budget);
