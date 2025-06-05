@@ -1,11 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { SavingGoalController } from './saving-goal.controller';
 import { SavingGoalService } from './saving-goal.service';
+import { AccessTokenHelperService } from '../accesstokenhelper/access-token-helper.service';
 import { SavingGoal } from './entities/saving-goal.entity';
-
-jest.mock('../helper/accesstokenhelper', () => ({
-  extractUserIdFromToken: jest.fn(() => '1'),
-}));
 
 describe('SavingGoalController', () => {
   let controller: SavingGoalController;
@@ -39,6 +36,10 @@ describe('SavingGoalController', () => {
     editSavingGoal: jest.fn().mockResolvedValue(mockedSavingGoals[0]),
   };
 
+  const mockAccessHelperService = {
+    extractUserIdFromToken: jest.fn().mockResolvedValue('1'),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [SavingGoalController],
@@ -46,6 +47,10 @@ describe('SavingGoalController', () => {
         {
           provide: SavingGoalService,
           useValue: mockSavingGoalService,
+        },
+        {
+          provide: AccessTokenHelperService,
+          useValue: mockAccessHelperService,
         },
       ],
     }).compile();
@@ -61,7 +66,7 @@ describe('SavingGoalController', () => {
   it('should return saving goals for a user', async () => {
     const result = await controller.findSavingGoalByAccessToken('Bearer mocktoken');
     expect(result).toEqual(expect.any(Array));
-    expect(service.findByUserId).toHaveBeenCalled();
+    expect(service.findByUserId).toHaveBeenCalledWith('1');
   });
 
   it('should create a saving goal', async () => {
@@ -74,14 +79,14 @@ describe('SavingGoalController', () => {
 
     const result = await controller.createSavingGoal('Bearer mocktoken', body as any);
     expect(result).toEqual(expect.objectContaining({ name: 'Test Goal' }));
-    expect(service.createSavingGoal).toHaveBeenCalled();
+    expect(service.createSavingGoal).toHaveBeenCalledWith('1', body);
   });
 
   it('should delete a saving goal', async () => {
     const savingGoalId = '1';
 
     await controller.deleteSavingGoal('Bearer mocktoken', savingGoalId);
-    expect(service.findByUserId).toHaveBeenCalled();
+    expect(service.findByUserId).toHaveBeenCalledWith('1');
     expect(service.deleteSavingGoal).toHaveBeenCalledWith(savingGoalId);
   });
 
