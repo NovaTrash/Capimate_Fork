@@ -17,7 +17,6 @@ export class CsvuploadController {
   @ApiResponse({ status: 201, description: 'CSV Items successfully imported.' })
   @ApiResponse({ status: 400, description: 'Validation failed.' })
   async importCSV(@Headers('Authorization') accessToken: string, @Body() body: CsvUploadItemDto[]): Promise<{ rows: number }> {
-    //const userId = extractUserIdFromToken(accessToken);
     const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
     this.csvuploadService.saveData(userId, body);
     return { rows: body.length };
