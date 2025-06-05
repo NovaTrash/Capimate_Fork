@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { TransactionService } from './transaction.service';
 import { extractUserIdFromToken } from '../helper/accesstokenhelper';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
@@ -144,5 +144,41 @@ export class TransactionController {
     });
 
     return plainToInstance(TransactionDto, transactions);
+  }
+
+  @Delete(':id')
+  @ApiResponse({ status: 200, description: 'Transaction successfully deleted.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  @ApiResponse({ status: 404, description: 'Transaction not found.' })
+  public async deleteTransaction(@Headers('Authorization') accessToken: string, @Param('id') id: string): Promise<void> {
+    const userId = extractUserIdFromToken(accessToken);
+    const transactions = await this.transactionService.findAllByUserId(userId);
+    const transaction = transactions.find((transaction) => transaction.id === id);
+
+    if (!transaction) {
+      throw new Error('Transaction not found');
+    }
+
+    await this.transactionService.deleteTransaction(id);
+  }
+
+  @Patch(':id')
+  @ApiBody({ type: TransactionDto })
+  @ApiResponse({ status: 200, description: 'Transaction successfully updated.', type: TransactionDto })
+  @ApiResponse({ status: 400, description: 'Validation failed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  public async editTransaction(
+    @Headers('Authorization') accessToken: string,
+    @Query('id') id: string,
+    @Body() body: TransactionDto,
+  ): Promise<TransactionDto> {
+    const userId = extractUserIdFromToken(accessToken);
+    const transaction = await this.transactionService.editTransaction(userId, id, body);
+
+    if (!transaction) {
+      throw new Error('Transaction not found or does not belong to the user');
+    }
+
+    return plainToInstance(TransactionDto, transaction);
   }
 }
