@@ -191,11 +191,16 @@ export class TransactionController {
   @ApiResponse({ status: 200, description: 'CSV export initiated.' })
   @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
   @ApiResponse({ status: 500, description: 'Failed to export transactions.' })
-  public async exportTransactionsAsCSV(@Headers('Authorization') accessToken: string, @Res() res: Response): Promise<void> {
+  public async exportTransactionsAsCSV(
+    @Headers('Authorization') accessToken: string,
+    @Res() res: Response,
+    @Query('fromTimeStamp') fromTimeStamp: number,
+    @Query('toTimeStamp') toTimeStamp: number,
+  ): Promise<void> {
     const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
 
     try {
-      const csvString = await this.transactionService.exportTransactionsToCsvString(userId);
+      const csvString = await this.transactionService.exportTransactionsToCsvString(userId, fromTimeStamp, toTimeStamp);
 
       res.setHeader('Content-Type', 'text/csv');
       res.setHeader('Content-Disposition', `attachment; filename="transactions-${Date.now()}.csv"`);

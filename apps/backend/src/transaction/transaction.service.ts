@@ -186,10 +186,12 @@ export class TransactionService {
     return this.transactionRepository.save(existingTransaction);
   }
 
-  public async exportTransactionsToCsvString(userId: string): Promise<string> {
+  public async exportTransactionsToCsvString(userId: string, fromTimeStamp: number, toTimeStamp: number): Promise<string> {
     const transactions = await this.transactionRepository.find({
-      where: { userId },
-      relations: ['transactionType'],
+      where: {
+        userId,
+        transactionDate: Between(fromTimeStamp, toTimeStamp),
+      },
     });
 
     const csvStringifier = createObjectCsvStringifier({

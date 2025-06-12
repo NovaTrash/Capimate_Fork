@@ -24,7 +24,8 @@ import api from '@/services/api';
 
 const exportTransactions = async () => {
   try {
-    const response = await api.get('/transaction/export', {
+    //TODO @Dennis: Implement date range selection for export in UI
+    const response = await api.get(`/transaction/export?fromTimeStamp=${Date.now() - 30 * 24 * 60 * 60 * 1000}&toTimeStamp=${Date.now()}`, {
       responseType: 'blob',
     });
 

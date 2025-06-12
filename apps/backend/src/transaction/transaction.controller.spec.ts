@@ -259,6 +259,8 @@ describe('TransactionController', () => {
     const mockAccessToken = 'Bearer mockAccessToken';
     const mockUserId = '1';
     const mockCsvString = 'ID,Amount,Description,Transaction Date,Transaction Type\n1,100,Test,2025-06-12T12:00:00.000Z,Food';
+    const fromTimeStamp = 1700000000000;
+    const toTimeStamp = 1700000000001;
 
     jest.spyOn(accessTokenHelperService, 'extractUserIdFromToken').mockResolvedValue(mockUserId);
     jest.spyOn(transactionService, 'exportTransactionsToCsvString').mockResolvedValue(mockCsvString);
@@ -269,10 +271,10 @@ describe('TransactionController', () => {
       status: jest.fn().mockReturnThis(),
     } as unknown as Response;
 
-    await controller.exportTransactionsAsCSV(mockAccessToken, res);
+    await controller.exportTransactionsAsCSV(mockAccessToken, res, fromTimeStamp, toTimeStamp);
 
     expect(accessTokenHelperService.extractUserIdFromToken).toHaveBeenCalledWith(mockAccessToken);
-    expect(transactionService.exportTransactionsToCsvString).toHaveBeenCalledWith(mockUserId);
+    expect(transactionService.exportTransactionsToCsvString).toHaveBeenCalledWith(mockUserId, fromTimeStamp, toTimeStamp);
     expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/csv');
     expect(res.setHeader).toHaveBeenCalledWith(expect.stringContaining('Content-Disposition'), expect.any(String));
     expect(res.send).toHaveBeenCalledWith(mockCsvString);
@@ -282,6 +284,8 @@ describe('TransactionController', () => {
     const mockAccessToken = 'Bearer mockAccessToken';
     const mockUserId = '1';
     const error = new Error('some error');
+    const fromTimeStamp = 1700000000000;
+    const toTimeStamp = 1700000000001;
 
     jest.spyOn(accessTokenHelperService, 'extractUserIdFromToken').mockResolvedValue(mockUserId);
     jest.spyOn(transactionService, 'exportTransactionsToCsvString').mockRejectedValue(error);
@@ -294,10 +298,10 @@ describe('TransactionController', () => {
 
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-    await controller.exportTransactionsAsCSV(mockAccessToken, res);
+    await controller.exportTransactionsAsCSV(mockAccessToken, res, fromTimeStamp, toTimeStamp);
 
     expect(accessTokenHelperService.extractUserIdFromToken).toHaveBeenCalledWith(mockAccessToken);
-    expect(transactionService.exportTransactionsToCsvString).toHaveBeenCalledWith(mockUserId);
+    expect(transactionService.exportTransactionsToCsvString).toHaveBeenCalledWith(mockUserId, fromTimeStamp, toTimeStamp);
     expect(consoleErrorSpy).toHaveBeenCalledWith('Error exporting transactions to CSV:', error);
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.send).toHaveBeenCalledWith('Failed to export transactions');
