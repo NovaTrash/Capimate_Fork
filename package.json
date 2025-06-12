@@ -15,8 +15,9 @@
     "lint": "npm run lint --prefix apps/backend && npm run lint --prefix apps/frontend",
     "format": "npm run format --prefix apps/backend && npm run format --prefix apps/frontend"
   },
-  "dependencies": {},
-  "devDependencies": {},
+  "dependencies": {
+    "csv-writer": "^1.6.0"
+  },
   "workspaces": [
     "apps/backend",
     "apps/frontend"

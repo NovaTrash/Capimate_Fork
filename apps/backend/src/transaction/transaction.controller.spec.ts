@@ -8,6 +8,7 @@ import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 import { plainToInstance } from 'class-transformer';
 import { TransactionDto } from './dto/transaction.dto';
 import { AccessTokenHelperService } from '../accesstokenhelper/access-token-helper.service';
+import { Response } from 'express';
 
 describe('TransactionController', () => {
   let controller: TransactionController;
@@ -62,6 +63,7 @@ describe('TransactionController', () => {
 
               return Promise.resolve(newTransaction);
             }),
+            exportTransactionsToCsvString: jest.fn(),
           },
         },
         {
@@ -73,6 +75,7 @@ describe('TransactionController', () => {
 
     controller = module.get<TransactionController>(TransactionController);
     transactionService = module.get<TransactionService>(TransactionService);
+    accessTokenHelperService = module.get<AccessTokenHelperService>(AccessTokenHelperService);
   });
 
   it('should be defined', () => {
@@ -250,5 +253,55 @@ describe('TransactionController', () => {
     const result = await controller.editTransaction('Bearer mocktoken', transactionId, body as TransactionDto);
     expect(result).toEqual(expect.anything());
     expect(transactionService.editTransaction).toHaveBeenCalledWith('1', transactionId, body as TransactionDto);
+  });
+
+  it('should export transactions as CSV and send response', async () => {
+    const mockAccessToken = 'Bearer mockAccessToken';
+    const mockUserId = '1';
+    const mockCsvString = 'ID,Amount,Description,Transaction Date,Transaction Type\n1,100,Test,2025-06-12T12:00:00.000Z,Food';
+
+    jest.spyOn(accessTokenHelperService, 'extractUserIdFromToken').mockResolvedValue(mockUserId);
+    jest.spyOn(transactionService, 'exportTransactionsToCsvString').mockResolvedValue(mockCsvString);
+
+    const res = {
+      setHeader: jest.fn(),
+      send: jest.fn(),
+      status: jest.fn().mockReturnThis(),
+    } as unknown as Response;
+
+    await controller.exportTransactionsAsCSV(mockAccessToken, res);
+
+    expect(accessTokenHelperService.extractUserIdFromToken).toHaveBeenCalledWith(mockAccessToken);
+    expect(transactionService.exportTransactionsToCsvString).toHaveBeenCalledWith(mockUserId);
+    expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/csv');
+    expect(res.setHeader).toHaveBeenCalledWith(expect.stringContaining('Content-Disposition'), expect.any(String));
+    expect(res.send).toHaveBeenCalledWith(mockCsvString);
+  });
+
+  it('should handle errors and respond with 500 status', async () => {
+    const mockAccessToken = 'Bearer mockAccessToken';
+    const mockUserId = '1';
+    const error = new Error('some error');
+
+    jest.spyOn(accessTokenHelperService, 'extractUserIdFromToken').mockResolvedValue(mockUserId);
+    jest.spyOn(transactionService, 'exportTransactionsToCsvString').mockRejectedValue(error);
+
+    const res = {
+      setHeader: jest.fn(),
+      send: jest.fn(),
+      status: jest.fn().mockReturnThis(),
+    } as unknown as Response;
+
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    await controller.exportTransactionsAsCSV(mockAccessToken, res);
+
+    expect(accessTokenHelperService.extractUserIdFromToken).toHaveBeenCalledWith(mockAccessToken);
+    expect(transactionService.exportTransactionsToCsvString).toHaveBeenCalledWith(mockUserId);
+    expect(consoleErrorSpy).toHaveBeenCalledWith('Error exporting transactions to CSV:', error);
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.send).toHaveBeenCalledWith('Failed to export transactions');
+
+    consoleErrorSpy.mockRestore();
   });
 });

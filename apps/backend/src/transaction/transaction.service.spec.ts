@@ -324,4 +324,34 @@ describe('TransactionService', () => {
     expect(result).toEqual(expect.objectContaining(updatedTransaction));
     expect(mockRepository.save).toHaveBeenCalledWith(updatedTransaction);
   });
+
+  it('should return CSV string for transactions of a user', async () => {
+    const userId = 'user1';
+    const mockTransactions = [
+      {
+        description: 'Lunch',
+        amount: 12.5,
+        transactionDate: 1700000000000, // Beispiel: Timestamp
+        transactionType: { name: 'Food' },
+      },
+      {
+        description: 'Salary',
+        amount: 3000,
+        transactionDate: 1700000000000,
+        transactionType: { name: 'Income' },
+      },
+    ];
+
+    mockRepository.find.mockResolvedValue(mockTransactions);
+
+    const csv = await service.exportTransactionsToCsvString(userId);
+
+    expect(csv).toContain('Description,Amount,Transaction Date,Transaction Type');
+    expect(csv).toContain('Lunch,12.5,');
+    expect(csv).toContain('Salary,3000,');
+    expect(mockRepository.find).toHaveBeenCalledWith({
+      where: { userId },
+      relations: ['transactionType'],
+    });
+  });
 });

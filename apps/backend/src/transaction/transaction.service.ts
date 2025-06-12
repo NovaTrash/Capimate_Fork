@@ -4,6 +4,7 @@ import { Transaction } from './entities/transaction.entity';
 import { Between, ILike, LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 import { TransactionType } from './entities/transaction-type.entity';
+import { createObjectCsvStringifier } from 'csv-writer';
 
 type FilterParams = { userId: string; amount?: number; transactionDate?: number; transactionTypeId?: string | string[]; description?: string };
 
@@ -183,5 +184,33 @@ export class TransactionService {
     }
 
     return this.transactionRepository.save(existingTransaction);
+  }
+
+  public async exportTransactionsToCsvString(userId: string): Promise<string> {
+    const transactions = await this.transactionRepository.find({
+      where: { userId },
+      relations: ['transactionType'],
+    });
+
+    const csvStringifier = createObjectCsvStringifier({
+      header: [
+        { id: 'description', title: 'Description' },
+        { id: 'amount', title: 'Amount' },
+        { id: 'transactionDate', title: 'Transaction Date' },
+        { id: 'transactionType', title: 'Transaction Type' },
+      ],
+    });
+
+    const records = transactions.map((transaction) => ({
+      description: transaction.description ?? 'N/A',
+      amount: transaction.amount,
+      transactionDate: new Date(Number(transaction.transactionDate)).toISOString(),
+      transactionType: transaction.transactionType?.name || 'N/A',
+    }));
+
+    const header = csvStringifier.getHeaderString();
+    const body = csvStringifier.stringifyRecords(records);
+
+    return header + body;
   }
 }

@@ -1,10 +1,11 @@
-import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query, Res } from '@nestjs/common';
 import { TransactionService } from './transaction.service';
 import { CsvUploadItemDto } from '../csvupload/dto/upload-csv.dto';
 import { ApiBody, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { TransactionDto } from './dto/transaction.dto';
 import { plainToInstance } from 'class-transformer';
 import { AccessTokenHelperService } from '../accesstokenhelper/access-token-helper.service';
+import { Response } from 'express';
 
 @Controller('transaction')
 export class TransactionController {
@@ -184,5 +185,24 @@ export class TransactionController {
     }
 
     return plainToInstance(TransactionDto, transaction);
+  }
+
+  @Get('export')
+  @ApiResponse({ status: 200, description: 'CSV export initiated.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
+  @ApiResponse({ status: 500, description: 'Failed to export transactions.' })
+  public async exportTransactionsAsCSV(@Headers('Authorization') accessToken: string, @Res() res: Response): Promise<void> {
+    const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
+
+    try {
+      const csvString = await this.transactionService.exportTransactionsToCsvString(userId);
+
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="transactions-${Date.now()}.csv"`);
+      res.send(csvString);
+    } catch (error) {
+      console.error('Error exporting transactions to CSV:', error);
+      res.status(500).send('Failed to export transactions');
+    }
   }
 }
