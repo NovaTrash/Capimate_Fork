@@ -4,7 +4,7 @@
       <label> 💵 Transaktionen </label>
 
       <div class="filter-input-container">
-        <select>
+        <select id="transaction-filter-type" v-model="filerTypeText">
           <option>Beschreibung</option>
           <option>Transaktionstyp</option>
           <option>Datum</option>
@@ -14,7 +14,7 @@
         <input
           type="text"
           id="transaction-filter-input"
-          placeholder="Filtere nach Beschreibung..."
+          :placeholder="`Filtere nach ${filerTypeText}...`"
           v-model="filterText"
         />
       </div>
@@ -116,6 +116,7 @@ const timeUnitOptions = ref<string[]>(TIME_UNIT_OPTIONS);
 const timeDuration = ref<number>(TIME_DURATION_OPTIONS[5]);
 const appliedTimeUnit = ref<string>(TIME_UNIT_DEFAULT);
 const appliedTimeDuration = ref<number>(TIME_DURATION_OPTIONS[5]);
+const filerTypeText = ref<string>('Beschreibung');
 
 const getTimeDurationOptions = computed(() => {
   const timeDurationOptionsMap: Record<string, number[]> = {
