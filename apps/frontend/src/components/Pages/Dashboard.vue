@@ -249,6 +249,7 @@ const deleteTransaction = async (transactionId: string) => {
   try {
     await api.delete(`/transaction/${transactionId}`);
     result.value = result.value.filter((transaction) => transaction.id !== transactionId);
+    filteredTransactions.value = filteredTransactions.value.filter((transaction) => transaction.id !== transactionId);
   } catch (error) {
     console.error('Fehler beim Löschen der Transaktion:', error);
   }
