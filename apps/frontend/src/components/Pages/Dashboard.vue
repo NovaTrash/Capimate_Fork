@@ -70,8 +70,8 @@
                 <span
                   class="transaction-amount transaction-data-item"
                   :style="{ color: parseFloat(transaction.amount) < 0 ? 'red' : 'var(--capimate-green)' }"
-                  >{{ transaction.amount }} €</span
-                >
+                  >{{ transaction.amount }} €
+                </span>
                 <span class="transaction-date transaction-data-item">{{ getDisplayDate(transaction.transactionDate) }}</span>
                 <button id="edit-transaction-button" title="Bearbeiten" @click="openEditModal(transaction)">✏️</button>
                 <button id="delete-transaction-button" title="Löschen" @click="deleteTransaction(transaction.id)">🗑️</button>
