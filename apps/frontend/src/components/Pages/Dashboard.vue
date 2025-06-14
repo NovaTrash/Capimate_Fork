@@ -1,45 +1,5 @@
 <template>
   <div class="dashboard-wrapper page-content-wrapper">
-    <div class="transaction-actions-container data-wrapper">
-      <label> 💵 Transaktionen </label>
-
-      <div class="filter-input-container">
-        <select id="transaction-filter-type" v-model="filerTypeText">
-          <option>Beschreibung</option>
-          <option>Transaktionstyp</option>
-          <option>Datum</option>
-          <option>Betrag</option>
-        </select>
-
-        <input
-          type="text"
-          id="transaction-filter-input"
-          :placeholder="`Filtere nach ${filerTypeText}...`"
-          v-model="filterText"
-        />
-      </div>
-
-      <div class="transaction-container">
-        <div class="no-items-hint-wrapper" v-if="result.length === 0">
-          <p>Keine Transaktionen gefunden. Bitte füge welche hinzu.</p>
-        </div>
-        <div v-else>
-
-          <ul>
-            <li v-for="transaction in result" :key="transaction.id">
-              <div class="transaction-item-container">
-                <span class="transaction-description">{{ transaction.description }}</span>
-                <span class="transaction-amount" :style="{ color: transaction.amount < 0 ? 'red' : 'var(--capimate-green)' }">{{ transaction.amount }} €</span>
-                <span class="transaction-date">{{ new Date(Date.now()).toDateString() }}</span>
-                <button id="edit-transaction-button" title="Bearbeiten">✏️</button>
-                <button id="delete-transaction-button" title="Löschen">🗑️</button>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
     <div class="recommendation-wrapper data-wrapper">
       <Recommendations />
     </div>
@@ -78,6 +38,46 @@
 
     <div class="chart-wrapper data-wrapper">
       <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="false" title="💰 Einnahmen" />
+    </div>
+
+    <div class="transaction-actions-container data-wrapper">
+      <label> 💵 Transaktionen </label>
+
+      <div class="filter-input-container">
+        <select id="transaction-filter-type" v-model="filerTypeText">
+          <option>Beschreibung</option>
+          <option>Transaktionstyp</option>
+          <option>Datum</option>
+          <option>Betrag</option>
+        </select>
+
+        <input
+          type="text"
+          id="transaction-filter-input"
+          :placeholder="`Filtere nach ${filerTypeText}...`"
+          v-model="filterText"
+        />
+      </div>
+
+      <div class="transaction-container">
+        <div class="no-items-hint-wrapper" v-if="result.length === 0">
+          <p>Keine Transaktionen gefunden. Bitte füge welche hinzu.</p>
+        </div>
+        <div v-else>
+
+          <ul>
+            <li v-for="transaction in result" :key="transaction.id">
+              <div class="transaction-item-container">
+                <span class="transaction-description">{{ transaction.description }}</span>
+                <span class="transaction-amount" :style="{ color: transaction.amount < 0 ? 'red' : 'var(--capimate-green)' }">{{ transaction.amount }} €</span>
+                <span class="transaction-date">{{ new Date(Date.now()).toDateString() }}</span>
+                <button id="edit-transaction-button" title="Bearbeiten">✏️</button>
+                <button id="delete-transaction-button" title="Löschen">🗑️</button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </template>
