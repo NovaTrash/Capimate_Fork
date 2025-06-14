@@ -40,6 +40,10 @@
       <DoughnutChart :transactions="result" :transactionTypes="transactionTypes" :isExpense="false" title="💰 Einnahmen" />
     </div>
 
+    <PopupModal v-if="popupVisible" @close="popupVisible = false">
+      <TransactionEdit v-if="selectedTransaction" :transaction="selectedTransaction" @updated="handleUpdate" @cancel="popupVisible = false" />
+    </PopupModal>
+
     <div class="transaction-actions-container data-wrapper">
       <label> 💵 Transaktionen </label>
 
@@ -51,12 +55,7 @@
           <option>Betrag</option>
         </select>
 
-        <input
-          type="text"
-          id="transaction-filter-input"
-          :placeholder="`Filtere nach ${filerTypeText}...`"
-          v-model="filterText"
-        />
+        <input type="text" id="transaction-filter-input" :placeholder="`Filtere nach ${filerTypeText}...`" v-model="filerTypeText" />
       </div>
 
       <div class="transaction-container">
@@ -64,15 +63,18 @@
           <p>Keine Transaktionen gefunden. Bitte füge welche hinzu.</p>
         </div>
         <div v-else>
-
           <ul>
             <li v-for="transaction in result" :key="transaction.id">
               <div class="transaction-item-container">
                 <span class="transaction-description transaction-data-item">{{ transaction.description }}</span>
-                <span class="transaction-amount transaction-data-item" :style="{ color: transaction.amount < 0 ? 'red' : 'var(--capimate-green)' }">{{ transaction.amount }} €</span>
-                <span class="transaction-date transaction-data-item">{{ getDisplayDate(transaction.transactionDate)}}</span>
-                <button id="edit-transaction-button" title="Bearbeiten">✏️</button>
-                <button id="delete-transaction-button" title="Löschen">🗑️</button>
+                <span
+                  class="transaction-amount transaction-data-item"
+                  :style="{ color: parseFloat(transaction.amount) < 0 ? 'red' : 'var(--capimate-green)' }"
+                  >{{ transaction.amount }} €</span
+                >
+                <span class="transaction-date transaction-data-item">{{ getDisplayDate(transaction.transactionDate) }}</span>
+                <button id="edit-transaction-button" title="Bearbeiten" @click="openEditModal(transaction)">✏️</button>
+                <button id="delete-transaction-button" title="Löschen" @click="deleteTransaction(transaction.id)">🗑️</button>
               </div>
             </li>
           </ul>
@@ -88,6 +90,8 @@ import api from '../../services/api';
 import DoughnutChart from '../Charts/DoughnutChart.vue';
 import BarChart from '../Charts/BarChart.vue';
 import Recommendations from '../Recommendations.vue';
+import PopupModal from '@/components/Modals/PopupModal.vue';
+import TransactionEdit from '@/components/TransactionEdit.vue';
 
 interface TransactionData {
   id: string;
@@ -117,6 +121,8 @@ const timeDuration = ref<number>(TIME_DURATION_OPTIONS[5]);
 const appliedTimeUnit = ref<string>(TIME_UNIT_DEFAULT);
 const appliedTimeDuration = ref<number>(TIME_DURATION_OPTIONS[5]);
 const filerTypeText = ref<string>('Beschreibung');
+const popupVisible = ref(false);
+const selectedTransaction = ref<TransactionData | null>(null);
 
 const getTimeDurationOptions = computed(() => {
   const timeDurationOptionsMap: Record<string, number[]> = {
@@ -133,6 +139,7 @@ onMounted(async () => {
     result.value = await loadTransactions();
     transactionTypes.value = await loadTransactionTypes();
     barDataMap.value = await getSumTransactionPastMonths(timeDuration.value, timeUnit.value);
+    filerTypeText.value = 'Beschreibung';
   } catch (error) {
     console.error('Fehler beim Laden der Dashboard-Daten:', error);
   }
@@ -219,6 +226,26 @@ const getDisplayDate = (timestamp: string): string => {
     day: '2-digit',
   });
 };
+
+const deleteTransaction = async (transactionId: string) => {
+  try {
+    await api.delete(`/transaction/${transactionId}`);
+    result.value = result.value.filter((transaction) => transaction.id !== transactionId);
+  } catch (error) {
+    console.error('Fehler beim Löschen der Transaktion:', error);
+  }
+};
+
+function openEditModal(transaction: TransactionData) {
+  selectedTransaction.value = transaction;
+  popupVisible.value = true;
+}
+
+async function handleUpdate() {
+  popupVisible.value = false;
+  selectedTransaction.value = null;
+  window.location.reload();
+}
 </script>
 
 <style scoped>
