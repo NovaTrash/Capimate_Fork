@@ -68,9 +68,9 @@
           <ul>
             <li v-for="transaction in result" :key="transaction.id">
               <div class="transaction-item-container">
-                <span class="transaction-description">{{ transaction.description }}</span>
-                <span class="transaction-amount" :style="{ color: transaction.amount < 0 ? 'red' : 'var(--capimate-green)' }">{{ transaction.amount }} €</span>
-                <span class="transaction-date">{{ new Date(Date.now()).toDateString() }}</span>
+                <span class="transaction-description transaction-data-item">{{ transaction.description }}</span>
+                <span class="transaction-amount transaction-data-item" :style="{ color: transaction.amount < 0 ? 'red' : 'var(--capimate-green)' }">{{ transaction.amount }} €</span>
+                <span class="transaction-date transaction-data-item">{{ getDisplayDate(transaction.transactionDate)}}</span>
                 <button id="edit-transaction-button" title="Bearbeiten">✏️</button>
                 <button id="delete-transaction-button" title="Löschen">🗑️</button>
               </div>
@@ -210,6 +210,15 @@ const getPastMonths = (date: Date, year: number) => {
 
   return `${year}-${month.toString().padStart(2, '0')}`;
 };
+
+const getDisplayDate = (timestamp: string): string => {
+  const date = new Date(parseFloat(timestamp));
+  return date.toLocaleDateString('de-DE', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+};
 </script>
 
 <style scoped>
@@ -310,21 +319,15 @@ const getPastMonths = (date: Date, year: number) => {
     border: 1px dashed var(--capimate-green);
     border-radius: 10px;
 
-    .transaction-description {
+    .transaction-data-item {
       flex: 1;
       margin-right: 1rem;
       align-self: center;
-    }
-
-    .transaction-amount {
-      flex: 1;
-      align-self: center;
+      font-size: medium;
     }
 
     .transaction-date {
       color: gray;
-      flex: 1;
-      align-self: center;
     }
 
     button {
