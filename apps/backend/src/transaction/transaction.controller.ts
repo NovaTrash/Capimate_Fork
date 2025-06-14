@@ -174,7 +174,7 @@ export class TransactionController {
   @ApiResponse({ status: 401, description: 'Unauthorized access token.' })
   public async editTransaction(
     @Headers('Authorization') accessToken: string,
-    @Query('id') id: string,
+    @Param('id') id: string,
     @Body() body: TransactionDto,
   ): Promise<TransactionDto> {
     const userId = await this.accessTokenHelperService.extractUserIdFromToken(accessToken);
