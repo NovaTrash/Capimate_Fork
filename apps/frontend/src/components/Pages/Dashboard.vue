@@ -1,5 +1,45 @@
 <template>
   <div class="dashboard-wrapper page-content-wrapper">
+    <div class="transaction-actions-container data-wrapper">
+      <label> 💵 Transaktionen </label>
+
+      <div class="filter-input-container">
+        <select>
+          <option>Beschreibung</option>
+          <option>Transaktionstyp</option>
+          <option>Datum</option>
+          <option>Betrag</option>
+        </select>
+
+        <input
+          type="text"
+          id="transaction-filter-input"
+          placeholder="Filtere nach Beschreibung..."
+          v-model="filterText"
+        />
+      </div>
+
+      <div class="transaction-container">
+        <div class="no-items-hint-wrapper" v-if="result.length === 0">
+          <p>Keine Transaktionen gefunden. Bitte füge welche hinzu.</p>
+        </div>
+        <div v-else>
+
+          <ul>
+            <li v-for="transaction in result" :key="transaction.id">
+              <div class="transaction-item-container">
+                <span class="transaction-description">{{ transaction.description }}</span>
+                <span class="transaction-amount" :style="{ color: transaction.amount < 0 ? 'red' : 'var(--capimate-green)' }">{{ transaction.amount }} €</span>
+                <span class="transaction-date">{{ new Date(Date.now()).toDateString() }}</span>
+                <button id="edit-transaction-button" title="Bearbeiten">✏️</button>
+                <button id="delete-transaction-button" title="Löschen">🗑️</button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
     <div class="recommendation-wrapper data-wrapper">
       <Recommendations />
     </div>
@@ -208,6 +248,91 @@ const getPastMonths = (date: Date, year: number) => {
   select {
     margin-left: 1rem;
     font-size: medium;
+  }
+}
+
+.transaction-actions-container {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+
+  .filter-input-container {
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1rem;
+    padding-left: 1rem;
+
+    select {
+      max-width: 300px;
+      margin-right: 1rem;
+      padding: 0.5rem;
+      font-size: medium;
+      border-radius: 5px;
+      border: 1px solid var(--capimate-green);
+    }
+
+    input {
+      width: 100%;
+      max-width: 300px;
+      padding: 0.5rem;
+      font-size: medium;
+      border-radius: 5px;
+      border: 1px solid var(--capimate-green);
+    }
+  }
+
+  label {
+    display: flex;
+    justify-content: center;
+    font-size: large;
+    font-weight: bold;
+    margin-bottom: 1rem;
+  }
+}
+
+.transaction-container {
+  max-height: 40vh;
+  overflow: auto;
+
+  ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .transaction-item-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 0.5rem;
+    margin: 1rem;
+    border: 1px dashed var(--capimate-green);
+    border-radius: 10px;
+
+    .transaction-description {
+      flex: 1;
+      margin-right: 1rem;
+      align-self: center;
+    }
+
+    .transaction-amount {
+      flex: 1;
+      align-self: center;
+    }
+
+    .transaction-date {
+      color: gray;
+      flex: 1;
+      align-self: center;
+    }
+
+    button {
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: gray;
+    }
   }
 }
 </style>
