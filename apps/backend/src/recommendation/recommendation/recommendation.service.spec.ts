@@ -31,6 +31,7 @@ describe('RecommendationService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+    expect(transactionService).toBeDefined();
   });
 
   it('should return is zero message', async () => {
