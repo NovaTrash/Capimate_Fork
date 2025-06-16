@@ -33,7 +33,7 @@ describe('RecommendationService', () => {
     expect(service).toBeDefined();
   });
 
-  it('should not return is zero message because income is not zero', async () => {
+  it('should return is zero message', async () => {
     mockTransactionService.findAllByUserId.mockResolvedValue([
       {
         id: '2',
