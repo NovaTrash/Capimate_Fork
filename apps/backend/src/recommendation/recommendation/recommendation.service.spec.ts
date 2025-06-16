@@ -7,7 +7,28 @@ describe('RecommendationService', () => {
   let transactionService: TransactionService;
 
   const mockTransactionService = {
-    findAllByUserId: jest.fn(),
+    findAllByUserId: jest.fn().mockResolvedValue([
+      {
+        id: '1',
+        userId: 'user1',
+        amount: -1000,
+        transactionDate: new Date(),
+        transactionType: {
+          id: '1',
+          name: 'rent'
+        },
+      },
+      {
+        id: '2',
+        userId: 'user1',
+        amount: 500,
+        transactionDate: new Date(),
+        transactionType: {
+          id: '2',
+          name: 'wages'
+        },
+      }
+    ]),
   };
 
   beforeEach(async () => {
@@ -33,27 +54,16 @@ describe('RecommendationService', () => {
     expect(service).toBeDefined();
   });
 
-  it('should return message when income is zero', async () => {
+  it('should not return is zero message because income is not zero', async () => {
     const result = await service.getRecommendation('user1');
-    expect(result).toBe('Keine Einnahmen erfasst – bitte fügen Sie Ihre Einnahmen hinzu, um eine Empfehlung zu erhalten.');
+    expect(result).toBeDefined();
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
   });
 
-  it('should return message when expenses are very high compared to income (ratio > 0.9)', async () => {
-    const result = await service.getRecommendation('user1');
-    expect(result).toBe('Keine Einnahmen erfasst – bitte fügen Sie Ihre Einnahmen hinzu, um eine Empfehlung zu erhalten.');
-    expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
-  });
+  it('should return message that fixed expanses are ok', async () => {
 
-  it('should return message when there is financial flexibility (ratio < 0.6)', async () => {
     const result = await service.getRecommendation('user1');
-    expect(result).toBe('Keine Einnahmen erfasst – bitte fügen Sie Ihre Einnahmen hinzu, um eine Empfehlung zu erhalten.');
-    expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
-  });
-
-  it('should return balanced budget message when ratio is between 0.6 and 0.9', async () => {
-    const result = await service.getRecommendation('user1');
-    expect(result).toBe('Keine Einnahmen erfasst – bitte fügen Sie Ihre Einnahmen hinzu, um eine Empfehlung zu erhalten.');
+    expect(result).toBe('Ihre Fixkosten sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.  ');
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
   });
 });

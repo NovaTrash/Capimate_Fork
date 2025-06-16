@@ -32,7 +32,7 @@ export class RecommendationService {
 
       transactions.forEach((transaction) => {
         if (transactionTypeNames.includes(transaction.transactionType?.name)) {
-          sum += transaction.amount * 1;
+          sum += transaction.amount;
         }
       });
     } catch (error) {
@@ -64,6 +64,10 @@ export class RecommendationService {
 
     const ratioFixedExpanses = (expansesFixedTransactions / incomeTransactions) * -1;
 
+    if (ratioFixedExpanses == 0) {
+      return Promise.resolve('');
+    }
+
     if (ratioFixedExpanses <= 0.05) {
       responseString = responseString.concat('Ihre Fixkosten sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
     } else {
@@ -78,6 +82,10 @@ export class RecommendationService {
 
     const ratioFreeTimeExpanses = (expansesFreeTimeTransactions / incomeTransactions) * -1;
 
+    if (ratioFreeTimeExpanses == 0) {
+      return Promise.resolve('');
+    }
+
     if (ratioFreeTimeExpanses <= 0.03) {
       responseString = responseString.concat('Ihre Freizeit-Ausgaben sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
     } else {
@@ -91,6 +99,10 @@ export class RecommendationService {
     const expansesInvestmentsTransactions = await this.getExpensesSumForTransactionTypeNames(userId, this.INVESTMENTS_TYPE_NAMES);
 
     const ratioInvestmentsExpanses = (expansesInvestmentsTransactions / incomeTransactions) * -1;
+
+    if (ratioInvestmentsExpanses == 0) {
+      return Promise.resolve('');
+    }
 
     if (ratioInvestmentsExpanses <= 0.02) {
       responseString = responseString.concat('Ihre Investitionen sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
