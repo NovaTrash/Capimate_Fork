@@ -46,7 +46,7 @@ export class RecommendationService {
     const incomeTransactions = await this.getExpensesSumForTransactionTypeNames(userId, this.INCOME_TYPE_NAMES);
     let responseString = '';
 
-    if (incomeTransactions === 0) {
+    if (incomeTransactions === 0 || !incomeTransactions) {
       return 'Keine Einnahmen erfasst – bitte fügen Sie Ihre Einnahmen hinzu, um eine Empfehlung zu erhalten.';
     }
 
@@ -68,7 +68,7 @@ export class RecommendationService {
       return Promise.resolve('');
     }
 
-    if (ratioFixedExpanses <= 0.05) {
+    if (ratioFixedExpanses <= 0.5) {
       responseString = responseString.concat('Ihre Fixkosten sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
     } else {
       responseString = responseString.concat('Ihre Fixkosten sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.');
@@ -86,7 +86,7 @@ export class RecommendationService {
       return Promise.resolve('');
     }
 
-    if (ratioFreeTimeExpanses <= 0.03) {
+    if (ratioFreeTimeExpanses <= 0.3) {
       responseString = responseString.concat('Ihre Freizeit-Ausgaben sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
     } else {
       responseString = responseString.concat('Ihre Freizeit-Ausgaben sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.');
@@ -104,7 +104,7 @@ export class RecommendationService {
       return Promise.resolve('');
     }
 
-    if (ratioInvestmentsExpanses <= 0.02) {
+    if (ratioInvestmentsExpanses <= 0.2) {
       responseString = responseString.concat('Ihre Investitionen sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
     } else {
       responseString = responseString.concat('Ihre Investitionen sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.');
