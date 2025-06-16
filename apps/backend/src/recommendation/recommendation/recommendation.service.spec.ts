@@ -77,7 +77,7 @@ describe('RecommendationService', () => {
     ]);
 
     const result = await service.getRecommendation('user1');
-    expect(result).toBe('Ihre Fixkosten sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.  ');
+    expect(result).toBe(service.FIXED_EXPANSES_OK_MESSAGE);
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
   });
 
@@ -106,7 +106,7 @@ describe('RecommendationService', () => {
     ]);
 
     const result = await service.getRecommendation('user1');
-    expect(result).toBe(' Ihre Freizeit-Ausgaben sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden. ');
+    expect(result).toBe(service.FREE_TIME_EXPANSES_OK_MESSAGE);
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
   });
 
@@ -135,7 +135,7 @@ describe('RecommendationService', () => {
     ]);
 
     const result = await service.getRecommendation('user1');
-    expect(result).toBe('  Ihre Investitionen sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
+    expect(result).toBe(service.INVESTMENTS_EXPANSES_OK_MESSAGE);
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
   });
 });

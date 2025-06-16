@@ -6,6 +6,17 @@ import { Transaction } from '../../transaction/entities/transaction.entity';
 export class RecommendationService {
   constructor(private readonly transactionService: TransactionService) {}
 
+  public readonly FIXED_EXPANSES_OK_MESSAGE = 'Ihre Fixkosten sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.';
+  public readonly FIXED_EXPANSES_TOO_HIGH_MESSAGE = 'Ihre Fixkosten sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.';
+
+  public readonly FREE_TIME_EXPANSES_OK_MESSAGE = 'Ihre Freizeit-Ausgaben sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.';
+  public readonly FREE_TIME_EXPANSES_TOO_HIGH_MESSAGE =
+    'Ihre Freizeit-Ausgaben sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.';
+
+  public readonly INVESTMENTS_EXPANSES_OK_MESSAGE = 'Ihre Investitionen sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.';
+  public readonly INVESTMENTS_EXPANSES_TOO_HIGH_MESSAGE =
+    'Ihre Investitionen sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.';
+
   protected FIXED_EXPANSES_TYPE_NAMES: string[] = ['rent', 'food', 'transportation', 'health', 'insurance'];
   protected FREE_TIME_EXPANSES_TYPE_NAMES: string[] = [
     'entertainment',
@@ -54,7 +65,7 @@ export class RecommendationService {
     const fixedFreeTimeString = await this.checkRatioFreeTimeExpanses(userId, responseString, incomeTransactions);
     const investemntsString = await this.checkRatioInvestmentsExpanses(userId, responseString, incomeTransactions);
 
-    responseString = fixedString.concat(' ').concat(fixedFreeTimeString).concat(' ').concat(investemntsString);
+    responseString = fixedString.concat(fixedFreeTimeString).concat(investemntsString);
 
     return Promise.resolve(responseString);
   }
@@ -69,9 +80,9 @@ export class RecommendationService {
     }
 
     if (ratioFixedExpanses <= 0.5) {
-      responseString = responseString.concat('Ihre Fixkosten sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
+      responseString = responseString.concat(this.FIXED_EXPANSES_OK_MESSAGE);
     } else {
-      responseString = responseString.concat('Ihre Fixkosten sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.');
+      responseString = responseString.concat(this.FIXED_EXPANSES_TOO_HIGH_MESSAGE);
     }
 
     return Promise.resolve(responseString);
@@ -87,9 +98,9 @@ export class RecommendationService {
     }
 
     if (ratioFreeTimeExpanses <= 0.3) {
-      responseString = responseString.concat('Ihre Freizeit-Ausgaben sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
+      responseString = responseString.concat(this.FREE_TIME_EXPANSES_OK_MESSAGE);
     } else {
-      responseString = responseString.concat('Ihre Freizeit-Ausgaben sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.');
+      responseString = responseString.concat(this.FREE_TIME_EXPANSES_TOO_HIGH_MESSAGE);
     }
 
     return Promise.resolve(responseString);
@@ -105,9 +116,9 @@ export class RecommendationService {
     }
 
     if (ratioInvestmentsExpanses <= 0.2) {
-      responseString = responseString.concat('Ihre Investitionen sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
+      responseString = responseString.concat(this.INVESTMENTS_EXPANSES_OK_MESSAGE);
     } else {
-      responseString = responseString.concat('Ihre Investitionen sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.');
+      responseString = responseString.concat(this.INVESTMENTS_EXPANSES_TOO_HIGH_MESSAGE);
     }
 
     return Promise.resolve(responseString);
