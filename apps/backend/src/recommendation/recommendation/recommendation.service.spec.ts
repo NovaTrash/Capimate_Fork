@@ -42,9 +42,9 @@ describe('RecommendationService', () => {
         transactionDate: new Date(),
         transactionType: {
           id: '2',
-          name: 'wages'
+          name: 'wages',
         },
-      }
+      },
     ]);
 
     const result = await service.getRecommendation('user1');
@@ -57,27 +57,27 @@ describe('RecommendationService', () => {
       {
         id: '1',
         userId: 'user1',
-        amount: -1000,
+        amount: -50,
         transactionDate: new Date(),
         transactionType: {
           id: '1',
-          name: 'rent'
+          name: 'rent',
         },
       },
       {
         id: '2',
         userId: 'user1',
-        amount: 500,
+        amount: 1000,
         transactionDate: new Date(),
         transactionType: {
           id: '2',
-          name: 'wages'
+          name: 'wages',
         },
-      }
+      },
     ]);
 
     const result = await service.getRecommendation('user1');
-    expect(result).toBe('Ihre Fixkosten sind zu hoch. Überlegen Sie, ob Sie hier Einsparungen vornehmen können.  ');
+    expect(result).toBe('Ihre Fixkosten sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.  ');
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
   });
 
@@ -90,7 +90,7 @@ describe('RecommendationService', () => {
         transactionDate: new Date(),
         transactionType: {
           id: '1',
-          name: 'entertainment'
+          name: 'entertainment',
         },
       },
       {
@@ -100,9 +100,9 @@ describe('RecommendationService', () => {
         transactionDate: new Date(),
         transactionType: {
           id: '2',
-          name: 'wages'
+          name: 'wages',
         },
-      }
+      },
     ]);
 
     const result = await service.getRecommendation('user1');
@@ -119,7 +119,7 @@ describe('RecommendationService', () => {
         transactionDate: new Date(),
         transactionType: {
           id: '1',
-          name: 'investments'
+          name: 'investments',
         },
       },
       {
@@ -129,13 +129,13 @@ describe('RecommendationService', () => {
         transactionDate: new Date(),
         transactionType: {
           id: '2',
-          name: 'wages'
+          name: 'wages',
         },
-      }
+      },
     ]);
 
     const result = await service.getRecommendation('user1');
     expect(result).toBe('  Ihre Investitionen sind im Rahmen. Achten Sie darauf, dass sie nicht zu hoch werden.');
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
-  })
+  });
 });
