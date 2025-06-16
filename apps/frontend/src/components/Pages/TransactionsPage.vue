@@ -11,6 +11,17 @@
     <div class="download-button-wrapper input-wrapper">
       <div class="input-form-content">
         <label>Download Ihrer Transaktionen als CSV-Datei</label>
+        <div class="date-input-container">
+          <div class="date-input-wrapper">
+            <label>Startdatum</label>
+            <input id="export-start-date" type="date" v-model="fromTimeStamp" />
+          </div>
+
+          <div class="date-input-wrapper">
+            <label>Enddatum</label>
+            <input id="export-end-date" type="date" v-model="toTimeStamp" />
+          </div>
+        </div>
         <button id="transactions-download-button" @click="exportTransactions" title="Download all inspections as CSV file">📥</button>
       </div>
     </div>
@@ -21,13 +32,19 @@
 import TransactionsInput from '../TransactionsInput.vue';
 import CSVUploader from '../CSVUploader.vue';
 import api from '@/services/api';
+import { ref } from 'vue';
+
+const fromTimeStamp = ref<number>(Date.now() - 30 * 24 * 60 * 60 * 1000);
+const toTimeStamp = ref<number>(Date.now());
 
 const exportTransactions = async () => {
   try {
-    //TODO @Dennis: Implement date range selection for export in UI
-    const response = await api.get(`/transaction/export?fromTimeStamp=${Date.now() - 30 * 24 * 60 * 60 * 1000}&toTimeStamp=${Date.now()}`, {
-      responseType: 'blob',
-    });
+    const response = await api.get(
+      `/transaction/export?fromTimeStamp=${new Date(fromTimeStamp.value).getTime()}&toTimeStamp=${new Date(toTimeStamp.value).getTime()}`,
+      {
+        responseType: 'blob',
+      }
+    );
 
     const contentDisposition = response.headers['content-disposition'];
     let fileName = 'transactions_export.csv';
@@ -51,4 +68,21 @@ const exportTransactions = async () => {
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+.date-input-container {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  .date-input-wrapper {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    margin: 2rem;
+  }
+
+  input {
+    flex-grow: 1;
+  }
+}
+</style>
