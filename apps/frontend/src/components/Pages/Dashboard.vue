@@ -48,26 +48,26 @@
       <label> 💵 Transaktionen </label>
 
       <div class="filter-input-container">
-        <select id="transaction-filter-type" v-model="filerTypeText" @change="queryString = null">
+        <select id="transaction-filter-type" v-model="filterTypeString" @change="queryString = null">
           <option>Beschreibung</option>
           <option>Datum</option>
           <option>Betrag</option>
         </select>
 
         <input
-          v-if="filerTypeText === 'Beschreibung'"
+          v-if="filterTypeString === 'Beschreibung'"
           type="text"
           id="transaction-string-query-input"
-          :placeholder="`Filtere nach ${filerTypeText}...`"
+          :placeholder="`Filtere nach ${filterTypeString}...`"
           v-model="queryString"
         />
-        <input v-if="filerTypeText === 'Datum'" type="date" id="transaction-date-query-input" v-model="queryString" />
+        <input v-if="filterTypeString === 'Datum'" type="date" id="transaction-date-query-input" v-model="queryString" />
         <input
-          v-if="filerTypeText === 'Betrag'"
+          v-if="filterTypeString === 'Betrag'"
           type="number"
           id="transaction-number-query-input"
           v-model="queryString"
-          :placeholder="`Filtere nach ${filerTypeText}...`"
+          :placeholder="`Filtere nach ${filterTypeString}...`"
         />
 
         <button id="submit-filter-query" @click="onSubmitFilterQuery">Anwenden</button>
@@ -135,7 +135,7 @@ const timeUnitOptions = ref<string[]>(TIME_UNIT_OPTIONS);
 const timeDuration = ref<number>(TIME_DURATION_OPTIONS[5]);
 const appliedTimeUnit = ref<string>(TIME_UNIT_DEFAULT);
 const appliedTimeDuration = ref<number>(TIME_DURATION_OPTIONS[5]);
-const filerTypeText = ref<string>('Beschreibung');
+const filterTypeString = ref<string>('Beschreibung');
 const queryString = ref<string | null>(null);
 const popupVisible = ref(false);
 const selectedTransaction = ref<TransactionData | null>(null);
@@ -157,7 +157,7 @@ onMounted(async () => {
     filteredTransactions.value = result.value;
     transactionTypes.value = await loadTransactionTypes();
     barDataMap.value = await getSumTransactionPastMonths(timeDuration.value, timeUnit.value);
-    filerTypeText.value = 'Beschreibung';
+    filterTypeString.value = 'Beschreibung';
   } catch (error) {
     console.error('Fehler beim Laden der Dashboard-Daten:', error);
   }
@@ -283,7 +283,7 @@ function getFilterQueryString(): string {
     Datum: () => `transactionDate=${queryString.value ? new Date(queryString.value).getTime() : ''}`,
     Betrag: () => `amount=${queryString.value ? parseFloat(queryString.value) : ''}`,
   };
-  return filterMap[filerTypeText.value]?.() || '';
+  return filterMap[filterTypeString.value]?.() || '';
 }
 </script>
 

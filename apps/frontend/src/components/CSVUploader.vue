@@ -41,6 +41,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import Papa from 'papaparse';
+import api from '@/services/api';
 
 const file = ref<File | null>(null);
 const message = ref<string | null>(null);
@@ -126,7 +127,7 @@ async function uploadCSV(): Promise<void> {
     if (!accessToken) {
       throw new Error('Kein AccessToken gefunden.');
     }
-
+    /*
     const res = await fetch('http://localhost:3000/csvupload', {
       method: 'POST',
       headers: {
@@ -135,12 +136,14 @@ async function uploadCSV(): Promise<void> {
       },
       body: JSON.stringify(transformedData),
     });
+*/
+    const res = await api.post('/csvupload', JSON.stringify(transformedData));
 
-    if (!res.ok) {
+    if (!res.status || res.status !== 201) {
       throw new Error('Fehler beim Hochladen.');
     }
 
-    const data = await res.json();
+    const data = await res.data;
     message.value = `Datei erfolgreich hochgeladen (${data.rows} Zeilen)`;
     success.value = true;
   } catch (error) {
