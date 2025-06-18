@@ -43,23 +43,29 @@ export class AuthService {
 
   async register(user: User) {
     const existing = await this.usersService.findByEmail(user.email);
-    if (existing) throw new Error('User already exists');
+
+    if (existing) {
+      throw new Error('User already exists');
+    }
 
     user.password = await this.hashData(user.password);
     const newUser = await this.usersService.create(user);
     const tokens = await this.getTokens(newUser.id, newUser.email);
     await this.updateRefreshToken(newUser.id, tokens.refreshToken);
+
     return tokens;
   }
 
   async login(email: string, password: string) {
     const user = await this.usersService.findByEmail(email);
+
     if (!user || !(await argon2.verify(user.password, password))) {
-      throw new Error('Invalid credentials');
+      throw new Error('Invalid credentials!');
     }
 
     const tokens = await this.getTokens(user.id, user.email);
     await this.updateRefreshToken(user.id, tokens.refreshToken);
+
     return tokens;
   }
 
@@ -69,7 +75,10 @@ export class AuthService {
 
   async refreshTokens(userId: string) {
     const user = await this.usersService.findById(userId);
-    if (!user || !user.refreshToken) throw new Error('Access Denied');
+
+    if (!user || !user.refreshToken) {
+      throw new Error('Access Denied');
+    }
 
     const tokens = await this.getTokens(user.id, user.email);
     await this.updateRefreshToken(user.id, tokens.refreshToken);

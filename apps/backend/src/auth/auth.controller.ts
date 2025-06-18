@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpException, HttpStatus, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { Request } from 'express';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -24,68 +24,68 @@ export class AuthController {
   @Post('register')
   @ApiBody({ type: UserRegisterDto, isArray: true })
   @ApiResponse({ status: 201, description: 'User successfully created.' })
+  @ApiResponse({ status: 400, description: 'User already exists.' })
   @ApiResponse({ status: 500, description: 'Creation failed.' })
-  register(@Body() user: UserRegisterDto) {
-    const userToRegister = new User();
-    userToRegister.email = user.email;
-    userToRegister.password = user.password;
-    userToRegister.name = user.name;
-    userToRegister.firstName = user.firstName;
-    userToRegister.birthdate = user.birthdate;
+  public async register(@Body() user: UserRegisterDto) {
+    try {
+      const userToRegister = new User();
+      userToRegister.email = user.email;
+      userToRegister.password = user.password;
+      userToRegister.name = user.name;
+      userToRegister.firstName = user.firstName;
+      userToRegister.birthdate = user.birthdate;
 
-    return this.authService.register(userToRegister);
+      return await this.authService.register(userToRegister);
+    } catch (error) {
+      throw new HttpException((error as Error).message ?? 'An error occurred during registration', HttpStatus.BAD_REQUEST);
+    }
   }
 
   @ApiBody({ type: UserLoginDto, isArray: true })
-  @ApiResponse({
-    status: 200,
-    description: 'Login successful.',
-    schema: {
-      example: {
-        accessToken: 'your-jwt-token',
-        refreshToken: 'your-refresh-token',
-      },
-    },
-  })
+  @ApiResponse({ status: 200, description: 'Login successful.' })
   @ApiResponse({ status: 401, description: 'Wrong E-Mail or Password' })
   @ApiResponse({ status: 500, description: 'Login failed.' })
   @Post('login')
-  login(@Body() body: UserLoginDto) {
-    return this.authService.login(body.email, body.password);
+  public async login(@Body() body: UserLoginDto) {
+    try {
+      return await this.authService.login(body.email, body.password);
+    } catch (error) {
+      throw new HttpException((error as Error).message ?? 'An error occurred during login', HttpStatus.UNAUTHORIZED);
+    }
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('logout')
-  logout(@Req() req: RequestWithUser) {
+  @ApiResponse({ status: 200, description: 'User successfully logged out.' })
+  @ApiResponse({ status: 401, description: 'User ID not found in request' })
+  @ApiResponse({ status: 500, description: 'Logout failed.' })
+  public async logout(@Req() req: RequestWithUser) {
     const userId = req.user?.sub;
+
     if (!userId) {
-      throw new Error('User ID not found in request');
+      throw new UnauthorizedException('User ID not found in request');
     }
 
-    return this.authService.logout(userId);
+    return await this.authService.logout(userId);
   }
 
   @UseGuards(RefreshTokenGuard)
   @Post('refresh')
-  @ApiResponse({
-    status: 200,
-    description: 'Tokens successfully refreshed.',
-    schema: {
-      example: {
-        accessToken: 'new-jwt-token',
-        refreshToken: 'new-refresh-token',
-      },
-    },
-  })
+  @ApiResponse({ status: 200, description: 'Tokens successfully refreshed.' })
   @ApiResponse({ status: 401, description: 'No user ID found in token' })
   @ApiResponse({ status: 500, description: 'Token refresh failed.' })
   @Post('refresh')
-  refresh(@Req() req: RequestWithUser) {
+  public async refresh(@Req() req: RequestWithUser) {
     const userId = req.user?.sub;
+
     if (!userId) {
       throw new UnauthorizedException('No user ID found in token');
     }
 
-    return this.authService.refreshTokens(userId);
+    try {
+      return await this.authService.refreshTokens(userId);
+    } catch (error) {
+      throw new HttpException((error as Error).message ?? 'An error occurred during token refresh', HttpStatus.UNAUTHORIZED);
+    }
   }
 }
