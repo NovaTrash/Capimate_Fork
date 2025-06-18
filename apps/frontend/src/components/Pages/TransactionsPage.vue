@@ -14,12 +14,12 @@
         <div class="date-input-container">
           <div class="date-input-wrapper">
             <label>Startdatum</label>
-            <input id="export-start-date" type="date" v-model="fromTimeStamp" />
+            <input id="export-start-date" type="date" v-model="fromDateString" />
           </div>
 
           <div class="date-input-wrapper">
             <label>Enddatum</label>
-            <input id="export-end-date" type="date" v-model="toTimeStamp" />
+            <input id="export-end-date" type="date" v-model="toDateString" />
           </div>
         </div>
         <button id="transactions-download-button" @click="exportTransactions" title="Download all inspections as CSV file">📥</button>
@@ -32,10 +32,24 @@
 import TransactionsInput from '../TransactionsInput.vue';
 import CSVUploader from '../CSVUploader.vue';
 import api from '@/services/api';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const fromTimeStamp = ref<number>(Date.now() - 30 * 24 * 60 * 60 * 1000);
 const toTimeStamp = ref<number>(Date.now());
+
+const fromDateString = computed({
+  get: () => new Date(fromTimeStamp.value).toISOString().slice(0, 10),
+  set: (value: string) => {
+    fromTimeStamp.value = new Date(value).getTime();
+  },
+});
+
+const toDateString = computed({
+  get: () => new Date(toTimeStamp.value).toISOString().slice(0, 10),
+  set: (value: string) => {
+    toTimeStamp.value = new Date(value).getTime();
+  },
+});
 
 const exportTransactions = async () => {
   try {
