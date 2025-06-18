@@ -15,9 +15,10 @@ export class SavingGoalController {
   @Get()
   @ApiResponse({ status: 200, description: 'Saving goals successfully retrieved.', type: SavingGoalDto, isArray: true })
   @ApiResponse({ status: 401, description: 'Unauthorized. Access token is missing or invalid.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @ApiResponse({ status: 500, description: 'Failed to retrieve saving goals.' })
   public async findSavingGoalByAccessToken(@Headers('Authorization') accessToken: string): Promise<SavingGoalDto[]> {
-    const userId = await this.extractUserIdOrThrow(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
 
     try {
       const savingGoals = await this.service.findByUserId(userId);
@@ -33,9 +34,10 @@ export class SavingGoalController {
   @ApiBody({ type: SavingGoalDto })
   @ApiResponse({ status: 201, description: 'Saving goal successfully created.', type: SavingGoalDto })
   @ApiResponse({ status: 401, description: 'Unauthorized. Access token is missing or invalid.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @ApiResponse({ status: 500, description: 'Failed to create saving goal.' })
   public async createSavingGoal(@Headers('Authorization') accessToken: string, @Body() body: SavingGoalDto): Promise<SavingGoalDto> {
-    const userId = await this.extractUserIdOrThrow(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
 
     try {
       const savingGoal = await this.service.createSavingGoal(userId, body);
@@ -50,10 +52,10 @@ export class SavingGoalController {
   @Delete(':id')
   @ApiResponse({ status: 204, description: 'Saving goal successfully deleted.' })
   @ApiResponse({ status: 401, description: 'Unauthorized. Access token is missing or invalid.' })
-  @ApiResponse({ status: 404, description: 'Saving goal not found' })
+  @ApiResponse({ status: 404, description: 'Saving goal or user not found' })
   @ApiResponse({ status: 500, description: 'Failed to delete saving goal.' })
   public async deleteSavingGoal(@Headers('Authorization') accessToken: string, @Param('id') id: string): Promise<void> {
-    const userId = await this.extractUserIdOrThrow(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
 
     const savingGoal = (await this.service.findByUserId(userId)).find((goal) => goal.id === id);
 
@@ -73,13 +75,14 @@ export class SavingGoalController {
   @ApiBody({ type: SavingGoalDto })
   @ApiResponse({ status: 200, description: 'Saving goal successfully updated.', type: SavingGoalDto })
   @ApiResponse({ status: 401, description: 'Unauthorized. Access token is missing or invalid.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @ApiResponse({ status: 500, description: 'Failed to update saving goal.' })
   public async editSavingGoal(
     @Headers('Authorization') accessToken: string,
     @Param('id') savingGoalId: string,
     @Body() body: SavingGoalDto,
   ): Promise<SavingGoalDto> {
-    const userId = await this.extractUserIdOrThrow(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
 
     try {
       const savingGoal = await this.service.editSavingGoal(userId, savingGoalId, body);
@@ -88,15 +91,6 @@ export class SavingGoalController {
     } catch (error) {
       console.error('Error updating saving goal:', error);
       throw new HttpException((error as Error).message ?? 'Failed to update saving goal', HttpStatus.INTERNAL_SERVER_ERROR);
-    }
-  }
-
-  private async extractUserIdOrThrow(accessToken: string): Promise<string> {
-    try {
-      return await this.accessHelper.extractUserIdFromToken(accessToken);
-    } catch (error) {
-      console.error('Error extracting user ID from token:', error);
-      throw new HttpException((error as Error).message ?? 'Fehler beim Extrahieren der User-ID aus dem Token', HttpStatus.UNAUTHORIZED);
     }
   }
 }

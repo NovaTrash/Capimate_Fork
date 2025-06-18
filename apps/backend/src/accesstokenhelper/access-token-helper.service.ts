@@ -1,6 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import * as jwt from 'jsonwebtoken';
-import { UnauthorizedException, NotFoundException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 @Injectable()
 export class AccessTokenHelperService {
@@ -11,9 +10,12 @@ export class AccessTokenHelperService {
       return jwt.verify(token, 'access_secret') as DecodedToken;
     } catch (error: unknown) {
       if (error instanceof jwt.TokenExpiredError) {
+        console.error(error);
         throw new UnauthorizedException('Access token is expired');
       }
-      throw new UnauthorizedException('Invalid access token');
+
+      console.error(error);
+      throw new UnauthorizedException('Unauthorized access token');
     }
   }
 
@@ -23,7 +25,7 @@ export class AccessTokenHelperService {
     const userId = decodedToken.sub;
 
     if (!(await this.userService.findById(userId))) {
-      throw new NotFoundException(`userId ${userId} not found in database`);
+      throw new NotFoundException('User not found');
     }
 
     return decodedToken.sub;

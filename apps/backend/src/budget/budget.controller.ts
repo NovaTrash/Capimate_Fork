@@ -15,9 +15,10 @@ export class BudgetController {
   @Get()
   @ApiResponse({ status: 200, description: 'Budgets successfully retrieved.', type: BudgetDto, isArray: true })
   @ApiResponse({ status: 401, description: 'Unauthorized. Access token is missing or invalid.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @ApiResponse({ status: 500, description: 'Internal server error.' })
   public async findAllByAccessToken(@Headers('Authorization') accessToken: string): Promise<BudgetDto[]> {
-    const userId = await this.extractUserIdOrThrow(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
 
     try {
       return plainToInstance(BudgetDto, await this.budgetService.findAllByUserId(userId));
@@ -31,9 +32,10 @@ export class BudgetController {
   @ApiBody({ type: BudgetDto })
   @ApiResponse({ status: 201, description: 'Budget successfully created.', type: BudgetDto })
   @ApiResponse({ status: 401, description: 'Unauthorized. Access token is missing or invalid.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @ApiResponse({ status: 500, description: 'Internal server error.' })
   public async createBudget(@Headers('Authorization') accessToken: string, @Body() budgetDto: BudgetDto): Promise<BudgetDto> {
-    const userId = await this.extractUserIdOrThrow(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
 
     try {
       return plainToInstance(BudgetDto, await this.budgetService.createBudget(userId, budgetDto));
@@ -46,9 +48,10 @@ export class BudgetController {
   @Delete(':id')
   @ApiResponse({ status: 204, description: 'Budget successfully deleted.' })
   @ApiResponse({ status: 401, description: 'Unauthorized. Access token is missing or invalid.' })
+  @ApiResponse({ status: 404, description: 'Budget or User not found.' })
   @ApiResponse({ status: 500, description: 'Internal server error.' })
   public async deleteBudget(@Headers('Authorization') accessToken: string, @Param('id') budgetId: string): Promise<void> {
-    const userId = await this.extractUserIdOrThrow(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
 
     const budget = (await this.budgetService.findAllByUserId(userId)).find((budget) => budget.id === budgetId);
 
@@ -61,15 +64,6 @@ export class BudgetController {
     } catch (error) {
       console.error('Delete failed:', error);
       throw new HttpException((error as Error).message ?? 'An error occurred while deleting the budget', HttpStatus.INTERNAL_SERVER_ERROR);
-    }
-  }
-
-  private async extractUserIdOrThrow(accessToken: string): Promise<string> {
-    try {
-      return await this.accessHelper.extractUserIdFromToken(accessToken);
-    } catch (error) {
-      console.error('Error extracting user ID from token:', error);
-      throw new HttpException((error as Error).message ?? 'Fehler beim Extrahieren der User-ID aus dem Token', HttpStatus.UNAUTHORIZED);
     }
   }
 }

@@ -13,7 +13,7 @@ export class RecommendationController {
 
   @Get()
   @ApiResponse({ status: 200, description: 'Recommendation retrieved successfully.', type: RecommendationResponseDto })
-  @ApiResponse({ status: 404, description: 'Unauthorized access.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @ApiResponse({ status: 500, description: 'Internal server error.' })
   async getRecommendation(@Headers('Authorization') accessToken: string): Promise<{ recommendation: string }> {
     {

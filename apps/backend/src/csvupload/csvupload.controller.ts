@@ -16,9 +16,10 @@ export class CsvuploadController {
   @ApiBody({ type: CsvUploadItemDto, isArray: true })
   @ApiResponse({ status: 201, description: 'CSV Items successfully imported.' })
   @ApiResponse({ status: 401, description: 'Unauthorized. Access token is missing or invalid.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
   @ApiResponse({ status: 500, description: 'Internal server error.' })
   async importCSV(@Headers('Authorization') accessToken: string, @Body() body: CsvUploadItemDto[]): Promise<{ rows: number }> {
-    const userId = await this.extractUserIdOrThrow(accessToken);
+    const userId = await this.accessHelper.extractUserIdFromToken(accessToken);
 
     try {
       this.csvuploadService.saveData(userId, body);
@@ -27,15 +28,6 @@ export class CsvuploadController {
     } catch (error) {
       console.error('CSV import failed:', error);
       throw new HttpException((error as Error).message ?? 'An error occurred while importing CSV data', HttpStatus.INTERNAL_SERVER_ERROR);
-    }
-  }
-
-  private async extractUserIdOrThrow(accessToken: string): Promise<string> {
-    try {
-      return await this.accessHelper.extractUserIdFromToken(accessToken);
-    } catch (error) {
-      console.error('Error extracting user ID from token:', error);
-      throw new HttpException((error as Error).message ?? 'An error occurred while extracting user ID from token', HttpStatus.UNAUTHORIZED);
     }
   }
 }
