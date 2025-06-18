@@ -3,11 +3,6 @@ import { BudgetController } from './budget.controller';
 import { BudgetService } from './budget.service';
 import { Budget } from './entities/budget.entity';
 import { AccessTokenHelperService } from '../accesstokenhelper/access-token-helper.service';
-import { extractUserIdFromToken } from 'src/helper/accesstokenhelper';
-
-jest.mock('../helper/accesstokenhelper', () => ({
-  extractUserIdFromToken: jest.fn(() => '1'),
-}));
 
 describe('BudgetController', () => {
   let controller: BudgetController;
