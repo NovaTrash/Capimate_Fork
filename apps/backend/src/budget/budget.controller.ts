@@ -45,6 +45,7 @@ export class BudgetController {
 
   @Delete(':id')
   @ApiResponse({ status: 204, description: 'Budget successfully deleted.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized. Access token is missing or invalid.' })
   @ApiResponse({ status: 500, description: 'Internal server error.' })
   public async deleteBudget(@Headers('Authorization') accessToken: string, @Param('id') budgetId: string): Promise<void> {
     const userId = await this.extractUserIdOrThrow(accessToken);
