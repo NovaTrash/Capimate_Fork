@@ -19,5 +19,6 @@ import { RefreshTokenStrategy } from './refresh-token.strategy';
   ],
   providers: [AuthService, JwtStrategy, JwtAuthGuard, RefreshTokenStrategy],
   controllers: [AuthController],
+  exports: [AuthService, JwtModule, JwtAuthGuard, RefreshTokenStrategy],
 })
 export class AuthModule {}
