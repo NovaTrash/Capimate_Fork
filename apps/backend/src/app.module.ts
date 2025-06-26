@@ -16,6 +16,8 @@ import { TransactionTypeModule } from './transaction/types/transaction-type.modu
 import { SavingGoalModule } from './savinggoal/saving-goal.module';
 import { RecommendationModule } from './recommendation/recommendation/recommendation.module';
 import { BudgetModule } from './budget/budget.module';
+import { Budget } from './budget/entities/budget.entity';
+import { SavingGoal } from './savinggoal/entities/saving-goal.entity';
 
 @Module({
   imports: [
@@ -46,7 +48,7 @@ import { BudgetModule } from './budget/budget.module';
           password: dbConfig ? dbConfig.password : 'nestpassword',
           database: dbConfig ? dbConfig.name : 'nestdb',
           autoLoadEntities: true,
-          entities: [User, Transaction, TransactionType],
+          entities: [User, Transaction, TransactionType, Budget, SavingGoal],
           synchronize: true,
           ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
         };
