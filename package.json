@@ -14,7 +14,8 @@
     "frontend:build": "npm run build --prefix apps/frontend",
     "frontend:test": "npm run test --prefix apps/frontend",
     "lint": "npm run lint --prefix apps/backend && npm run lint --prefix apps/frontend",
-    "format": "npm run format --prefix apps/backend && npm run format --prefix apps/frontend"
+    "format": "npm run format --prefix apps/backend && npm run format --prefix apps/frontend",
+    "prepare": "npm run lint && npm run format"
   },
   "dependencies": {
     "csv-writer": "^1.6.0"
