@@ -9,6 +9,7 @@
     "backend:docker": "npm run docker:start --prefix apps/backend",
     "backend:seed": "npm run seed --prefix apps/backend",
     "backend:docker:stop": "npm run docker:stop --prefix apps/backend",
+    "backend:start:prod": "npm run start:prod --prefix apps/backend",
     "frontend:dev": "npm run dev --prefix apps/frontend",
     "frontend:build": "npm run build --prefix apps/frontend",
     "frontend:test": "npm run test --prefix apps/frontend",
