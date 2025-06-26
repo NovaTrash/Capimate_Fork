@@ -9,13 +9,11 @@ dotenv.config();
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  if (!process.env.PORT) {
-    app.enableCors({
-      origin: 'http://localhost:5173',
-      methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-      allowedHeaders: 'Content-Type, Authorization',
-    });
-  }
+  app.enableCors({
+    origin: process.env.NODE_ENV === 'production' ? 'https://capimate-backend.onrender.com' : 'http://localhost:5173',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    allowedHeaders: 'Content-Type, Authorization',
+  });
 
   const config = new DocumentBuilder().setTitle('Cats example').setDescription('The cats API description').setVersion('1.0').addTag('cats').build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
