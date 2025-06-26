@@ -18,6 +18,7 @@ import { RecommendationModule } from './recommendation/recommendation/recommenda
 import { BudgetModule } from './budget/budget.module';
 import { Budget } from './budget/entities/budget.entity';
 import { SavingGoal } from './savinggoal/entities/saving-goal.entity';
+import { SeedModule } from './seed/seed.module';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { SavingGoal } from './savinggoal/entities/saving-goal.entity';
     SavingGoalModule,
     RecommendationModule,
     BudgetModule,
+    SeedModule,
 
     TypeOrmModule.forRootAsync({
       useFactory: (configService: ConfigService) => {
