@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prod": "vite NODE_ENV=production",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "npx eslint . --config eslint.config.js",
