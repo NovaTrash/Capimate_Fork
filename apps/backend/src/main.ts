@@ -10,7 +10,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.enableCors({
-    origin: process.env.NODE_ENV === 'production' ? 'http://localhost:4173' : 'http://localhost:5173',
+    origin: process.env.NODE_ENV === 'production' ? 'https://capimate.onrender.com' : 'http://localhost:5173',
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     allowedHeaders: 'Content-Type, Authorization',
   });

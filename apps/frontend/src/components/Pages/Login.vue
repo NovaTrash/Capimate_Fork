@@ -46,7 +46,7 @@ const navigateToDashBoard = () => {
 const login = async () => {
   isLoading.value = true;
   loginMessage.value = '';
-  const baseURL = import.meta.env.NODE_ENV == 'production' ? import.meta.env.VITE_API_BASE_URL : 'http://localhost:3000';
+  const baseURL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
 
   try {
     const response = await fetch(baseURL + '/auth/login', {
