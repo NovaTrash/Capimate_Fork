@@ -40,14 +40,6 @@ import { SavingGoal } from './savinggoal/entities/saving-goal.entity';
       useFactory: (configService: ConfigService) => {
         const dbConfig = configService.get<DatabaseConfig>('database');
 
-        console.log({
-          host: process.env.DB_HOST,
-          port: process.env.DB_PORT,
-          user: process.env.DB_USER,
-          password: process.env.DB_PASSWORD,
-          db: process.env.DB_NAME,
-        });
-
         return {
           type: 'postgres',
           host: dbConfig ? dbConfig.host : 'localhost',

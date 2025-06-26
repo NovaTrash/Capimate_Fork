@@ -44,7 +44,9 @@ const register = async () => {
       return;
     }
 
-    const response = await fetch('http://localhost:3000/auth/register', {
+    const baseURL = import.meta.env.NODE_ENV == 'production' ? import.meta.env.VITE_API_BASE_URL : 'http://localhost:3000'
+
+    const response = await fetch(baseURL + '/auth/register', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

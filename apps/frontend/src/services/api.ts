@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:3000',
+  baseURL: import.meta.env.NODE_ENV == 'production' ? import.meta.env.VITE_API_BASE_URL : 'http://localhost:3000',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -38,7 +38,7 @@ api.interceptors.response.use(
 
     try {
       const refreshResponse = await axios.post(
-        'http://localhost:3000/auth/refresh',
+        import.meta.env.NODE_ENV == 'production' ? import.meta.env.VITE_API_BASE_URL : 'http://localhost:3000',
         {},
         {
           headers: {
