@@ -1,5 +1,11 @@
 {
-  "routes": {
-    "/**": "index.html"
-  }
+  "routes": [
+    {
+      "handle": "filesystem"
+    },
+    {
+      "source": "/**",
+      "destination": "/index.html"
+    }
+  ]
 }
