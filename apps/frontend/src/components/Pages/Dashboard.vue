@@ -44,6 +44,11 @@
       <TransactionEdit v-if="selectedTransaction" :transaction="selectedTransaction" @updated="handleUpdate" @cancel="popupVisible = false" />
     </PopupModal>
 
+    <ConfirmDeletionPopupModal v-if="confirmTransactionDeleteVisible" @confirm="executeTransactionDelete" @cancel="cancelTransactionDelete">
+      <template #header> Löschbestätigung </template>
+      Möchtest du die Transaktion '{{ transactionToDelete?.description }}' wirklich löschen?
+    </ConfirmDeletionPopupModal>
+
     <div class="transaction-actions-container data-wrapper">
       <label> 💵 Transaktionen </label>
 
@@ -89,7 +94,7 @@
                 </span>
                 <span class="transaction-date transaction-data-item">{{ getDisplayDate(transaction.transactionDate) }}</span>
                 <button id="edit-transaction-button" title="Bearbeiten" @click="openEditModal(transaction)">✏️</button>
-                <button id="delete-transaction-button" title="Löschen" @click="deleteTransaction(transaction.id)">🗑️</button>
+                <button id="delete-transaction-button" title="Löschen" @click="confirmDeleteTransaction(transaction)">🗑️</button>
               </div>
             </li>
           </ul>
@@ -107,6 +112,7 @@ import BarChart from '../Charts/BarChart.vue';
 import Recommendations from '../Recommendations.vue';
 import PopupModal from '@/components/Modals/PopupModal.vue';
 import TransactionEdit from '@/components/TransactionEdit.vue';
+import ConfirmDeletionPopupModal from '@/components/Modals/ConfirmDeletionPopupModal.vue';
 
 interface TransactionData {
   id: string;
@@ -140,6 +146,8 @@ const queryString = ref<string | null>(null);
 const popupVisible = ref(false);
 const selectedTransaction = ref<TransactionData | null>(null);
 const filteredTransactions = ref<TransactionData[]>([]);
+const confirmTransactionDeleteVisible = ref(false);
+const transactionToDelete = ref<TransactionData | null>(null);
 
 const getTimeDurationOptions = computed(() => {
   const timeDurationOptionsMap: Record<string, number[]> = {
@@ -244,6 +252,30 @@ const getDisplayDate = (timestamp: string): string => {
     day: '2-digit',
   });
 };
+
+function confirmDeleteTransaction(transaction: TransactionData): void {
+  transactionToDelete.value = transaction;
+  confirmTransactionDeleteVisible.value = true;
+}
+
+async function executeTransactionDelete() {
+  if (!transactionToDelete.value) return;
+  try {
+    await api.delete(`/transaction/${transactionToDelete.value.id}`);
+    result.value = result.value.filter((transaction) => transaction.id !== transactionToDelete.value?.id);
+    filteredTransactions.value = filteredTransactions.value.filter((transaction) => transaction.id !== transactionToDelete.value?.id);
+  } catch (error) {
+    console.error('Fehler beim Löschen der Transaktion:', error);
+  } finally {
+    confirmTransactionDeleteVisible.value = false;
+    transactionToDelete.value = null;
+  }
+}
+
+function cancelTransactionDelete() {
+  confirmTransactionDeleteVisible.value = false;
+  transactionToDelete.value = null;
+}
 
 const deleteTransaction = async (transactionId: string) => {
   try {
