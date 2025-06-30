@@ -8,6 +8,11 @@
       <SavingGoalEdit v-if="selectedGoal" :goal="selectedGoal" @updated="handleUpdate" @cancel="popupVisible = false" />
     </PopupModal>
 
+    <ConfirmDeletionPopupModal v-if="confirmDeleteVisible" @confirm="executeDelete" @cancel="confirmDeleteVisible = false">
+      <template #header> Löschbestätigung </template>
+      Möchtest du das Sparziel: '{{ goalToDelete?.name }}' wirklich löschen?
+    </ConfirmDeletionPopupModal>
+
     <div class="chart-wrapper input-wrapper" v-for="goal in savingGoals" :key="goal.id">
       <div class="saving-goal-buttons-container">
         <div class="edit-button-wrapper">
@@ -25,7 +30,7 @@
         <div class="delete-button-wrapper">
           <button
             id="delete-saving-goal-button"
-            @click="deleteSavingGoal(goal.id)"
+            @click="confirmDeleteGoal(goal)"
             @mouseover="hoveredDeleteGoalId = goal.id"
             @mouseleave="hoveredDeleteGoalId = null"
           >
@@ -52,6 +57,7 @@ import { onMounted, ref } from 'vue';
 import api from '../../services/api';
 import SavingGoalEdit from '../SavingGoalEdit.vue';
 import PopupModal from '../Modals/PopupModal.vue';
+import ConfirmDeletionPopupModal from '@/components/Modals/ConfirmDeletionPopupModal.vue';
 
 type SavingGoal = {
   id: string;
@@ -70,6 +76,8 @@ const hoveredDeleteGoalId = ref<string | null>(null);
 const hoveredEditGoalId = ref<string | null>(null);
 const popupVisible = ref(false);
 const selectedGoal = ref<SavingGoal | null>(null);
+const confirmDeleteVisible = ref(false);
+const goalToDelete = ref<SavingGoal | null>(null);
 
 onMounted(async () => {
   await loadSavingGoals();
@@ -125,10 +133,23 @@ async function onGoalCreated() {
   await initSavingGoalOverview();
 }
 
-function deleteSavingGoal(goalId: string) {
+function confirmDeleteGoal(goal: SavingGoal): void {
+  goalToDelete.value = goal;
+  confirmDeleteVisible.value = true;
+}
+
+function executeDelete(): void {
+  if (!goalToDelete.value) {
+    return;
+  }
+
+  const goalId = goalToDelete.value.id;
+
   api.delete(`/saving-goal/${goalId}`).then(() => {
     savingGoals.value = savingGoals.value.filter((goal) => goal.id !== goalId);
     delete allResults.value[goalId];
+    confirmDeleteVisible.value = false;
+    goalToDelete.value = null;
   });
 }
 
