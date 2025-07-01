@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:5173/registration');
+    await page.goto('http://localhost:5173/register');
 });
 
-test('registration page should be reacheable', async({ page })=>{
-    await expect (page.getByTestId('register-email-input')).toBeVisible();
+test('registration page should be visible', async ({ page }) => {
+    await expect (page.getByTestId('register_email_input')).toBeVisible();
 
-})
+});
