@@ -11,7 +11,7 @@
 
     <button data-testid="redirect_register_button" @click="navigateToRegister">Registrierung</button>
 
-    <p>{{ loginMessage }}</p>
+    <p data-testid="login_message">{{ loginMessage }}</p>
   </div>
 </template>
 
