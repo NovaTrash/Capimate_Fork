@@ -20,8 +20,10 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "seed": "cross-env NODE_ENV=development ts-node -r tsconfig-paths/register ./seed.ts",
     "backend": "docker-compose up -d && npm run dev",
-    "docker:start": "docker-compose up -d",
-    "docker:stop": "docker-compose down"
+    "e2e:database:up": "docker-compose -f ./docker-compose.e2e.yml up -d --build",
+    "e2e:database:down": "docker-compose -f ./docker-compose.e2e.yml down -v",
+    "docker:start": "docker-compose -f ./docker-compose.yml up -d",
+    "docker:stop": "docker-compose -f ./docker-compose.yml down -v"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
