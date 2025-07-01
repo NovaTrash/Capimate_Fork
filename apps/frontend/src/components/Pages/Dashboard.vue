@@ -1,6 +1,6 @@
 <template>
-  <div class="dashboard-wrapper page-content-wrapper">
-    <div class="recommendation-wrapper data-wrapper">
+  <div data-testid="dashboard" class="dashboard-wrapper page-content-wrapper">
+    <div data-testid="recommendations" class="recommendation-wrapper data-wrapper">
       <Recommendations />
     </div>
 

@@ -10,7 +10,7 @@
         </h1>
       </div>
       <Sidemenu :isOpen="isSidebarOpen" @toggle="toggleSidebar" />
-      <button v-if="authStore.isLoggedIn" @click="logout">Logout</button>
+      <button data-testid="log_button" v-if="authStore.isLoggedIn" @click="logout">Logout</button>
     </header>
     <main class="main-content">
       <router-view />

@@ -1,6 +1,6 @@
 <template>
   <div class="sidebar-container">
-    <button class="menu-button" @click="$emit('toggle')">☰</button>
+    <button data-testid="menu_button" class="menu-button" @click="$emit('toggle')">☰</button>
 
     <div v-if="isOpen" class="sidebar-overlay" @click="$emit('toggle')"></div>
 
