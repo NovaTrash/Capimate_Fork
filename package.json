@@ -23,5 +23,9 @@
   "workspaces": [
     "apps/backend",
     "apps/frontend"
-  ]
+  ],
+  "devDependencies": {
+    "@playwright/test": "^1.53.2",
+    "@types/node": "^24.0.8"
+  }
 }
