@@ -9,7 +9,7 @@
       {{ isLoading ? 'Lädt...' : 'Einloggen' }}
     </button>
 
-    <button data-testid="redirect_register_button"@click="navigateToRegister">Registrierung</button>
+    <button data-testid="redirect_register_button" @click="navigateToRegister">Registrierung</button>
 
     <p>{{ loginMessage }}</p>
   </div>
@@ -19,7 +19,7 @@
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import '../../assets/global.css';
-import { useAuthStore } from '../../store/auth';
+import { useAuthStore } from '@/store/auth';
 
 const router = useRouter();
 const authStore = useAuthStore();

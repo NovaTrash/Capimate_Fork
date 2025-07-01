@@ -12,7 +12,7 @@
       <BarChart :dataMap="barDataMap" title="📈 Bilanz" :timeUnit="appliedTimeUnit" :timeDuration="appliedTimeDuration" />
 
       <div class="time-input-wrapper">
-        <div id="time-unit-input">
+        <div data-testid="time_unit_input">
           <label for="time-unit">Zeiteinheit</label>
           <select id="time-unit-selector" v-model="timeUnit">
             <option v-for="unit in timeUnitOptions" :key="unit" :value="unit">
@@ -21,7 +21,7 @@
           </select>
         </div>
 
-        <div id="time-duration-input">
+        <div data-testid="time_duration_input">
           <label for="time-duration">Zeitraum</label>
           <select id="time-duration-selector" v-model="timeDuration">
             <option v-for="duration in getTimeDurationOptions" :key="duration" :value="duration">
@@ -31,7 +31,7 @@
         </div>
 
         <div class="submit-button-wrapper">
-          <button id="submitTimeDurationSelectionButton" @click="updateData">Anwenden</button>
+          <button data-testid="submit_time_duration_selection_button" @click="updateData">Anwenden</button>
         </div>
       </div>
     </div>
@@ -53,7 +53,7 @@
       <label> 💵 Transaktionen </label>
 
       <div class="filter-input-container">
-        <select id="transaction-filter-type" v-model="filterTypeString" @change="queryString = null">
+        <select data-testid="transaction_filter_type" v-model="filterTypeString" @change="queryString = null">
           <option>Beschreibung</option>
           <option>Datum</option>
           <option>Betrag</option>
@@ -62,7 +62,7 @@
         <input
           v-if="filterTypeString === 'Beschreibung'"
           type="text"
-          id="transaction-string-query-input"
+          data-testid="transaction_string_query_input"
           :placeholder="`Filtere nach ${filterTypeString}...`"
           v-model="queryString"
         />
@@ -70,12 +70,12 @@
         <input
           v-if="filterTypeString === 'Betrag'"
           type="number"
-          id="transaction-number-query-input"
+          data-testid="transaction_number_query_input"
           v-model="queryString"
           :placeholder="`Filtere nach ${filterTypeString}...`"
         />
 
-        <button id="submit-filter-query" @click="onSubmitFilterQuery">Anwenden</button>
+        <button data-testid="submit_filter_query" @click="onSubmitFilterQuery">Anwenden</button>
       </div>
 
       <div class="transaction-container">
@@ -93,8 +93,8 @@
                   >{{ transaction.amount }} €
                 </span>
                 <span class="transaction-date transaction-data-item">{{ getDisplayDate(transaction.transactionDate) }}</span>
-                <button id="edit-transaction-button" title="Bearbeiten" @click="openEditModal(transaction)">✏️</button>
-                <button id="delete-transaction-button" title="Löschen" @click="confirmDeleteTransaction(transaction)">🗑️</button>
+                <button data-testid="edit_transaction_button" title="Bearbeiten" @click="openEditModal(transaction)">✏️</button>
+                <button data-testid="delete_transaction_button" title="Löschen" @click="confirmDeleteTransaction(transaction)">🗑️</button>
               </div>
             </li>
           </ul>
