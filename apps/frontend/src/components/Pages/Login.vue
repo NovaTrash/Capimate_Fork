@@ -2,14 +2,14 @@
   <div class="page-container login-container">
     <h2>Login</h2>
 
-    <input v-model="email" type="email" placeholder="E-Mail" required autofocus="true" />
-    <input v-model="password" type="password" placeholder="Passwort" required @keydown.enter="login" />
+    <input data-testid="login_email_input" v-model="email" type="email" placeholder="E-Mail" required autofocus="true" />
+    <input data-testid="login_password_input" v-model="password" type="password" placeholder="Passwort" required @keydown.enter="login" />
 
-    <button @click="login" :disabled="isLoading">
+    <button data-testid="login_button" @click="login" :disabled="isLoading">
       {{ isLoading ? 'Lädt...' : 'Einloggen' }}
     </button>
 
-    <button @click="navigateToRegister">Registrierung</button>
+    <button data-testid="redirect_register_button"@click="navigateToRegister">Registrierung</button>
 
     <p>{{ loginMessage }}</p>
   </div>
