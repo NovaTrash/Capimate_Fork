@@ -44,6 +44,13 @@ const register = async () => {
       return;
     }
 
+    // TODO @Dennis: remove when going live
+    if (import.meta.env.VITE_API_BASE_URL) {
+      registerMessage.value = '❌ Registrierung ist nicht erlaubt';
+
+      return;
+    }
+
     const baseURL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
 
     const response = await fetch(baseURL + '/auth/register', {
