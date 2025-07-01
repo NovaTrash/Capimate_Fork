@@ -1,15 +1,15 @@
 <template>
   <div class="page-container register-container">
     <h2>Registrieren</h2>
-    <input v-model="email" type="email" placeholder="E-Mail" />
-    <input v-model="name" type="text" placeholder="Name" />
-    <input v-model="firstName" type="text" placeholder="Vorname" />
-    <input v-model="password" type="password" placeholder="Passwort" />
-    <input v-model="passwordConfirmation" type="password" placeholder="Passwort bestaetigen" />
-    <input v-model="birthdate" type="date" />
-    <button @click="register">Registrieren</button>
+    <input data-testid="register_email_input" v-model="email" type="email" placeholder="E-Mail" />
+    <input data-testid="register_name_input" v-model="name" type="text" placeholder="Name" />
+    <input data-testid="register_firstname_input" v-model="firstName" type="text" placeholder="Vorname" />
+    <input data-testid="register_password_input" v-model="password" type="password" placeholder="Passwort" />
+    <input data-testid="register_passwordConfirm_input" v-model="passwordConfirmation" type="password" placeholder="Passwort bestaetigen" />
+    <input data-testid="register_birthday_input" v-model="birthdate" type="date" />
+    <button data-testid="register_button" @click="register">Registrieren</button>
     <div class="accept_tos_wrapper">
-      <input v-model="acceptTOS" type="checkbox" id="acceptTOS" />
+      <input data-testid="register_acceptTOS_button" v-model="acceptTOS" type="checkbox" id="acceptTOS" />
       <label for="acceptTOS">Ich akzeptiere die AGB</label>
     </div>
     <p>{{ registerMessage }}</p>
