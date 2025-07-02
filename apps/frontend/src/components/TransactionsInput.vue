@@ -2,9 +2,9 @@
   <div class="input-form-content">
     <label>Transaktionserfassung</label>
 
-    <input id="transactionAmount" v-model="amount" type="number" placeholder="Betrag" inputmode="numeric" />
-    <input id="transactionDescription" v-model="description" type="text" placeholder="Beschreibung" />
-    <input id="transactionDate" v-model="transactionDate" type="date" />
+    <input data-testid="transaction_amount_button" id="transactionAmount" v-model="amount" type="number" placeholder="Betrag" inputmode="numeric" />
+    <input data-testid="transaction_description_button" id="transactionDescription" v-model="description" type="text" placeholder="Beschreibung" />
+    <input data-testid="transaction_datepicker" id="transactionDate" v-model="transactionDate" type="date" />
 
     <div class="typification-wrapper">
       <select id="transactionTypeSelector" v-model="selectedType">

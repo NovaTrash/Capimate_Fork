@@ -7,10 +7,8 @@ const testUser = {
   password: "123456"
 };
 
-// Absoluter Pfad zur CSV-Datei (relativ zur aktuellen Testdatei)
 const pathToCsv = path.resolve(__dirname, 'rsc/transactions.csv');
 
-// Optional: Debug-Ausgabe, ob Datei existiert
 if (!fs.existsSync(pathToCsv)) {
   console.error('CSV-Datei nicht gefunden unter:', pathToCsv);
 }
@@ -28,4 +26,11 @@ test('csv upload should work', async ({ page }) => {
   const fileInput = page.locator('input[type="file"]');
   await fileInput.setInputFiles(pathToCsv);
   await page.getByRole('button', { name: 'CSV hochladen' }).click();
+});
+
+test('user should be able to enter a transaction manually', async ({ page }) => {
+  await page.getByTestId('transaction_amount_button').fill('100');
+  await page.getByTestId('transaction_description_button').fill('Der neue Battlepass');
+  await page.getByTestId('transaction_datepicker').fill('2023-10-01');
+  await page.getByRole('button', { name: '📤 Abschicken' }).click();
 });
