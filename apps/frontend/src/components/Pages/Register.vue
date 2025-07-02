@@ -45,8 +45,8 @@ const register = async () => {
     }
 
     // TODO @Dennis: remove when going live
-    if (import.meta.env.VITE_API_BASE_URL) {
-      registerMessage.value = '❌ Registrierung ist nicht erlaubt';
+    if (import.meta.env.PROD) {
+      registerMessage.value = '❌  ist nicht erlaubt';
 
       return;
     }

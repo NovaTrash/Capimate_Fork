@@ -16,7 +16,9 @@
     "lint": "npm run lint --prefix apps/backend && npm run lint --prefix apps/frontend",
     "format": "npm run format --prefix apps/backend && npm run format --prefix apps/frontend",
     "lint:format": "npm run lint && npm run format",
-    "e2e": "npx playwright test"
+    "e2e": "npx playwright test && npm run e2e:database:down --prefix apps/backend",
+    "start:backend:e2e": "npm run e2e:database:up --prefix apps/backend && npm run start:test --prefix apps/backend",
+    "start:frontend:e2e": "npm run frontend:dev"
   },
   "dependencies": {
     "csv-writer": "^1.6.0"
