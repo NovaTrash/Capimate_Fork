@@ -1,6 +1,20 @@
 name: e2e.yml
 
-on: [pull_request]
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/frontend/**'
+      - 'apps/backend/**'
+      - 'e2e/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'apps/frontend/**'
+      - 'apps/backend/**'
+      - 'tests/**'
 
 jobs:
   e2e:
@@ -9,7 +23,7 @@ jobs:
       postgres:
         image: postgres:15
         ports:
-          - 5432:5432
+          - 5433:5432
         env:
           POSTGRES_USER: nesttestuser
           POSTGRES_PASSWORD: nesttestpassword
@@ -21,30 +35,30 @@ jobs:
           --health-retries 5
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: 🧾 Checkout Code
+        uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install dependencies
-        run: npm install
+      - name: 📦 Install Dependencies
+        run: npm ci
 
-      - name: Setup Playwright
-        run: npx playwright install --with-deps
-
-      - name: Install docker-compose
+      - name: 🧱 Install docker-compose
         run: |
           sudo curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
           sudo chmod +x /usr/local/bin/docker-compose
           docker-compose --version
 
-      - name: Install rollup
-        run:  npm install @rollup/rollup-linux-x64-gnu
+      - name: 🔧 Install Rollup (falls zwingend nötig)
+        run: npm install @rollup/rollup-linux-x64-gnu
 
-      - name: Run E2E tests
+      - name: 🎭 Setup Playwright
+        run: npx playwright install --with-deps
+
+      - name: 🧪 Run E2E Tests
         run: npm run e2e
         env:
           NODE_ENV: test
