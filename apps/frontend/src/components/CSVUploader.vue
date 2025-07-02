@@ -11,7 +11,7 @@
       <input type="file" ref="fileInput" @change="handleFile" accept=".csv" />
       <p>Oder zieh eine CSV-Datei hierher 📂</p>
 
-      <button type="submit" :disabled="!file">CSV hochladen</button>
+      <button data-testid="csv_upload_button" type="submit" :disabled="!file">CSV hochladen</button>
     </form>
 
     <p v-if="message" :class="{ success: success, error: !success }">

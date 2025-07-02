@@ -22,7 +22,7 @@
             <input id="export-end-date" type="date" v-model="toDateString" />
           </div>
         </div>
-        <button id="transactions-download-button" @click="exportTransactions" title="Download all inspections as CSV file">📥</button>
+        <button data-testid="csv_upload_button" id="transactions-download-button" @click="exportTransactions" title="Download all inspections as CSV file">📥</button>
       </div>
     </div>
   </div>
