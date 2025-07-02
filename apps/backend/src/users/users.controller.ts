@@ -11,6 +11,11 @@ export class UsersController {
     return this.usersService.findAll();
   }
 
+  @Get('id/:id')
+  findById(@Param('id') id: string): Promise<User | null> {
+    return this.usersService.findById(id);
+  }
+
   @Get('email/:email')
   findByEmail(@Param('email') email: string): Promise<User | null> {
     return this.usersService.findByEmail(email);
