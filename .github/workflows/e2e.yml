@@ -46,5 +46,8 @@ jobs:
         env:
           NODE_ENV: test
           JWT_ACCESS_TOKEN_SECRET: ${{ secrets.JWT_ACCESS_TOKEN_SECRET }}
-          DATABASE_URL: postgres://postgres:nesttestpassword@localhost:5434/nesttestdb
-
+          DB_HOST: localhost
+          DB_PORT: 5434
+          DB_USER: nesttestuser
+          DB_PASS: nesttestpassword
+          DB_NAME: nesttestdb
