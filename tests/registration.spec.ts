@@ -14,4 +14,13 @@ test('registration page should be visible', async ({ page }) => {
     await expect (page.getByTestId('register_button')).toBeVisible();
     await expect (page.getByTestId('register_acceptTOS_button')).toBeVisible();
 
+    await page.getByTestId('register_email_input').fill('test@testmail.com');
+    await page.getByTestId('register_name_input').fill('Test');
+    await page.getByTestId('register_firstname_input').fill('User');
+    await page.getByTestId('register_password_input').fill('123456');
+    await page.getByTestId('register_passwordConfirm_input').fill('123456');
+    await page.getByTestId('register_birthday_input').fill('2000-01-01');
+    await page.getByTestId('register_acceptTOS_button').click();
+    await page.getByTestId('register_button').click();
+
 });
