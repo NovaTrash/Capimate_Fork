@@ -22,7 +22,7 @@ import { SavingGoal } from './savinggoal/entities/saving-goal.entity';
 @Module({
   imports: [
     ConfigModule.forRoot({
-      envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
+      envFilePath: process.env.CI ? undefined : `.env.${process.env.NODE_ENV || 'development'}`,
       isGlobal: true,
       load: [databaseConfig],
     }),
