@@ -14,7 +14,6 @@ jobs:
           POSTGRES_USER: nesttestuser
           POSTGRES_PASSWORD: nesttestpassword
           POSTGRES_DB: nesttestdb
-          JWT_ACCESS_TOKEN_SECRET: ${{ secrets.JWT_ACCESS_TOKEN_SECRET }}
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -46,5 +45,6 @@ jobs:
         run: npm run e2e
         env:
           NODE_ENV: test
+          JWT_ACCESS_TOKEN_SECRET: ${{ secrets.JWT_ACCESS_TOKEN_SECRET }}
           DATABASE_URL: postgres://postgres:nesttestpassword@localhost:5434/nesttestdb
 
