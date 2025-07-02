@@ -6,7 +6,7 @@
           <img src="./components/icons/capimate_logo.png" alt="logo" class="app-logo" />
         </div>
         <h1>
-          <span class="title-highlight" @click="routingToDashboard" @mouseenter="changeMouseOver"> Capimate </span>
+          <span data-testid="title" class="title-highlight" @click="routingToDashboard" @mouseenter="changeMouseOver"> Capimate </span>
         </h1>
       </div>
       <Sidemenu :isOpen="isSidebarOpen" @toggle="toggleSidebar" />

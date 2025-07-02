@@ -57,3 +57,8 @@ test('menu links should be clickable and navigate correctly', async ({ page }) =
   await sparzielLink.click();
   await page.waitForURL('http://localhost:5173/saving_goals');
 });
+
+test('clicking on the title should navigate to the dashboard', async ({ page }) => {
+  await page.getByTestId('title').click();
+  await page.waitForURL('http://localhost:5173/dashboard');
+});
