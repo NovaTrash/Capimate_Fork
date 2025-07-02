@@ -41,6 +41,9 @@ jobs:
           sudo chmod +x /usr/local/bin/docker-compose
           docker-compose --version
 
+      - name: Install rollup
+        run:  npm install @rollup/rollup-linux-x64-gnu
+
       - name: Run E2E tests
         run: npm run e2e
         env:
