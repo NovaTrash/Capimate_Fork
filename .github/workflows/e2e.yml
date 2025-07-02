@@ -1,0 +1,43 @@
+name: e2e.yml
+
+on: [push, pull_request]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        ports:
+          - 5434:5432
+        env:
+          POSTGRES_USER: nesttestuser
+          POSTGRES_PASSWORD: nesttestpassword
+          POSTGRES_DB: nesttestdb
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Setup Playwright
+        run: npx playwright install --with-deps
+
+      - name: Run E2E tests
+        run: npm run e2e
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgres://postgres:nesttestpassword@localhost:5434/nesttestdb
+
