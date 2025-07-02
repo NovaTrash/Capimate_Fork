@@ -7,7 +7,7 @@ on:
     paths:
       - 'apps/frontend/**'
       - 'apps/backend/**'
-      - 'e2e/**'
+      - 'tests/**'
   pull_request:
     branches:
       - main
