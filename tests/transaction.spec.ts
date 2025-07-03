@@ -29,7 +29,7 @@ test('csv upload should work', async ({ page }) => {
   await fileChooser.setFiles(pathToCsv);
 
   const submitCSVButton = page.getByRole('button', { name: 'CSV hochladen' });
-  if (!await submitCSVButton.isEnabled()) {
+  if (!(await submitCSVButton.isEnabled())) {
     return;
   }
 
