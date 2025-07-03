@@ -62,3 +62,7 @@ test('clicking on the title should navigate to the dashboard', async ({ page }) 
   await page.getByTestId('title').click();
   await page.waitForURL('http://localhost:5173/dashboard');
 });
+
+test('paragraph no transaction shoud be visible', async ({ page }) => {
+  await expect (page.getByTestId('paragraph_notransaction')).toBeVisible();
+});
