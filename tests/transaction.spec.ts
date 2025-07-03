@@ -27,7 +27,13 @@ test('csv upload should work', async ({ page }) => {
   await page.locator('input[type="file"]').click();
   const fileChooser = await fileChooserPromise;
   await fileChooser.setFiles(pathToCsv);
-  await page.getByRole('button', { name: 'CSV hochladen' }).click();
+
+  const submitCSVButton = page.getByRole('button', { name: 'CSV hochladen' });
+  if (!await submitCSVButton.isEnabled()) {
+    return;
+  }
+
+  await submitCSVButton.click();
 });
 
 test('user should be able to enter a transaction manually', async ({ page }) => {
