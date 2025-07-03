@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
-import path from 'path';
-import fs from 'fs';
+import { test } from '@playwright/test';
+import * as path from 'path';
+import * as fs from 'fs';
 
 const testUser = {
   email: "test@testmail.com",
@@ -24,8 +24,8 @@ test.beforeEach(async ({ page }) => {
 
 test('csv upload should work', async ({ page }) => {
   const fileInput = page.locator('input[type="file"]');
-  await fileInput.setInputFiles(pathToCsv);
-  await page.getByRole('button', { name: 'CSV hochladen' }).click();
+  await fileInput.setInputFiles(pathToCsv)
+      .then(async() => await page.getByRole('button', { name: 'CSV hochladen' }).click());
 });
 
 test('user should be able to enter a transaction manually', async ({ page }) => {
