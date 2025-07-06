@@ -24,9 +24,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineEmits } from 'vue';
+import { ref } from 'vue';
 import api from '../services/api';
-import { inputForm } from '../composables/inputForm';
+import { inputForm } from '@/composables/inputForm';
 
 const emit = defineEmits(['goalCreated']);
 

@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 import api from '@/services/api';
-import { ref, defineProps, defineEmits, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 
 const props = defineProps<{
   transaction: {
