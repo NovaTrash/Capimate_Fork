@@ -1,5 +1,5 @@
 <template>
-  <div class="sidebar-container">
+  <div class="sidebar-container" v-cloak>
     <button data-testid="menu_button" class="menu-button" @click="$emit('toggle')">☰</button>
 
     <div v-if="isOpen" class="sidebar-overlay" @click="$emit('toggle')"></div>
@@ -61,7 +61,7 @@ const links = [
 .sidebar {
   position: fixed;
   top: 0;
-  left: -260px;
+  left: -300px;
   min-width: 15%;
   width: fit-content;
   height: 100%;
@@ -119,5 +119,9 @@ const links = [
 .router-link-active {
   color: var(--capimate-light-green);
   font-weight: bold;
+}
+
+[v-cloak] {
+  display: none;
 }
 </style>
