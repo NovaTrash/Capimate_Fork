@@ -23,7 +23,7 @@
           </div>
         </div>
         <button
-          data-testid="csv_upload_button"
+          data-testid="csv_download_button"
           id="transactions-download-button"
           @click="exportTransactions"
           title="Download all inspections as CSV file"
