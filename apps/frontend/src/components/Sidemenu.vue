@@ -61,7 +61,7 @@ const links = [
 .sidebar {
   position: fixed;
   top: 0;
-  left: -300px;
+  left: -3000px;
   min-width: 15%;
   width: fit-content;
   height: 100%;
