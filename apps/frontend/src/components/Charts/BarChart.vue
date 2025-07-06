@@ -93,6 +93,7 @@ const localOptions = {
       display: true,
       text: props.title,
       font: { size: 18 },
+      color: '#3f3f46'
     },
   },
   scales: {

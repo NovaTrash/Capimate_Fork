@@ -65,6 +65,7 @@ const chartOptions: ChartOptions<'bar'> = {
     title: {
       display: true,
       text: props.title,
+      color: '#3f3f46',
     },
   },
   scales: {
