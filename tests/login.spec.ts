@@ -1,14 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { testUser, wrongTestUser } from './testUser';
 
-const testUser = {
-  email : "test@testmail.com",
-  password : "123456"
-}
-
-const wrronTestUser = {
-  email : "ronniecoleman@massispower.com",
-  password : "YEAHHHBUDDY"
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('http://localhost:5173/');
@@ -28,8 +20,8 @@ test('user should be able to login', async ({ page }) => {
 });
 
 test('user should not be able to login with wrong credentials', async ({ page }) => {
-  await page.getByTestId('login_email_input').fill(wrronTestUser.email);
-  await page.getByTestId('login_password_input').fill(wrronTestUser.password);
+  await page.getByTestId('login_email_input').fill(wrongTestUser.email);
+  await page.getByTestId('login_password_input').fill(wrongTestUser.password);
   await page.getByTestId('login_button').click();
 
   await expect(page).not.toHaveURL("http://localhost:5173/dashboard");

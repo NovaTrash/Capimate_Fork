@@ -1,9 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { testUser } from './testUser';
 
-const testUser = {
-  email : "test@testmail.com",
-  password : "123456"
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('http://localhost:5173/dashboard');

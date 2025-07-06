@@ -80,7 +80,7 @@
 
       <div class="transaction-container">
         <div class="no-items-hint-wrapper" v-if="result.length === 0">
-          <p data-testid="paragraph_notransaction" >Keine Transaktionen gefunden. Bitte füge welche hinzu.</p>
+          <p data-testid="paragraph_notransaction">Keine Transaktionen gefunden. Bitte füge welche hinzu.</p>
         </div>
         <div v-else>
           <ul>
