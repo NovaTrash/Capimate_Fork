@@ -1,6 +1,6 @@
 <template>
   <div class="sidebar-container" v-cloak>
-    <button data-testid="menu_button" class="menu-button" @click="$emit('toggle')">☰</button>
+    <button v-if="showMenuButton" data-testid="menu_button" class="menu-button" @click="$emit('toggle')">☰</button>
 
     <div v-if="isOpen" class="sidebar-overlay" @click="$emit('toggle')"></div>
 
@@ -18,6 +18,12 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
+const showMenuButton = computed(() => route.name !== 'Register' && route.name !== 'Login');
+
 defineProps<{
   isOpen: boolean;
 }>();
