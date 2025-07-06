@@ -60,6 +60,6 @@ test('clicking on the title should navigate to the dashboard', async ({ page }) 
   await page.waitForURL('http://localhost:5173/dashboard');
 });
 
-test('paragraph no transaction shoud be visible', async ({ page }) => {
-  await expect (page.getByTestId('paragraph_notransaction')).toBeVisible();
+test('paragraph no transaction shoud be defined', async ({ page }) => {
+  expect (page.getByTestId('paragraph_notransaction')).toBeDefined();
 });

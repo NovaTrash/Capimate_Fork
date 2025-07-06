@@ -39,3 +39,16 @@ test('user should be able to enter a transaction manually', async ({ page }) => 
   await page.getByTestId('transaction_datepicker').fill('2023-10-01');
   await page.getByRole('button', { name: '📤 Abschicken' }).click();
 });
+
+test('csv download should work', async ({ page }) => {
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByTestId('csv_download_button').click();
+    const download = await downloadPromise;
+
+    const downloadPath = await download.path();
+    if (!downloadPath) {
+        throw new Error('Download path is undefined');
+    }
+
+    await download.delete();
+});
