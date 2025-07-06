@@ -1,1 +1,0 @@
-// TODO: Hier wird das setup gemacht, das wir unsere Datenbank nicht vollmüllen

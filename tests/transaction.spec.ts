@@ -2,6 +2,7 @@ import { test } from '@playwright/test';
 import * as path from 'path';
 import * as fs from 'fs';
 import { testUser } from './testUser';
+import {loginAndNavigateToTransactions} from "./utils/testUtils";
 
 
 const pathToCsv = path.resolve(__dirname, 'rsc/transactions.csv');
@@ -11,12 +12,8 @@ if (!fs.existsSync(pathToCsv)) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('http://localhost:5173/dashboard');
-  await page.getByTestId('login_email_input').fill(testUser.email);
-  await page.getByTestId('login_password_input').fill(testUser.password);
-  await page.getByTestId('login_button').click();
-  await page.waitForURL("http://localhost:5173/dashboard");
-  await page.goto('http://localhost:5173/transactions');
+    await loginAndNavigateToTransactions(page, testUser);
+    await page.goto('http://localhost:5173/transactions');
 });
 
 test('csv upload should work', async ({ page }) => {
