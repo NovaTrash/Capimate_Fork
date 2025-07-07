@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { RecommendationService } from './recommendation.service';
 import { TransactionService } from '../../transaction/transaction.service';
+import { RECOMMENDATION_MESSAGES } from './recommendation.constants';
+
 
 describe('RecommendationService', () => {
   let service: RecommendationService;
@@ -78,7 +80,7 @@ describe('RecommendationService', () => {
     ]);
 
     const result = await service.getRecommendation('user1');
-    expect(result).toBe(service.FIXED_EXPANSES_OK_MESSAGE);
+    expect(result).toBe(RECOMMENDATION_MESSAGES.FIXED_EXPENSES_OK);
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
   });
 
@@ -107,7 +109,7 @@ describe('RecommendationService', () => {
     ]);
 
     const result = await service.getRecommendation('user1');
-    expect(result).toBe(service.FREE_TIME_EXPANSES_OK_MESSAGE);
+    expect(result).toBe(RECOMMENDATION_MESSAGES.FREE_TIME_EXPENSES_OK);
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
   });
 
@@ -136,7 +138,7 @@ describe('RecommendationService', () => {
     ]);
 
     const result = await service.getRecommendation('user1');
-    expect(result).toBe(service.INVESTMENTS_EXPANSES_OK_MESSAGE);
+    expect(result).toBe(RECOMMENDATION_MESSAGES.INVESTMENTS_OK);
     expect(mockTransactionService.findAllByUserId).toHaveBeenCalledWith('user1');
   });
 });
