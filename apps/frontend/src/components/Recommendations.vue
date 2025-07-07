@@ -2,7 +2,7 @@
   <div class="input-form-content">
     <label>📖 Empfehlung</label>
     <div class="recommendation-text">
-      <p>{{ recommendationText }}</p>
+      <p v-for="(paragraph, index) in formattedRecommendationText" :key="index">{{ paragraph }}.</p>
     </div>
   </div>
 </template>
@@ -11,7 +11,7 @@
 import { onMounted, ref } from 'vue';
 import api from '../services/api';
 
-const recommendationText = ref<string>('No recommendation available yet.');
+const formattedRecommendationText = ref<string[]>([]);
 
 onMounted(async () => {
   await getRecommendation();
@@ -20,11 +20,10 @@ onMounted(async () => {
 const getRecommendation = async () => {
   try {
     const response = await api.get<{ recommendation: string }>('/recommendation');
-    recommendationText.value = response.data.recommendation;
-    console.log('Empfehlung geladen:', response.data.recommendation);
+    formattedRecommendationText.value = response.data.recommendation.split('.');
   } catch (error) {
     console.error('Fehler beim Laden der Empfehlung:', error);
-    recommendationText.value = 'Es konnte keine Empfehlung geladen werden.';
+    formattedRecommendationText.value = ['Es konnte keine Empfehlung geladen werden.'];
   }
 };
 </script>
@@ -37,6 +36,6 @@ label {
   font-size: large;
   font-weight: bold;
   color: #181818;
-  padding: 3rem;
+  padding: 2rem;
 }
 </style>

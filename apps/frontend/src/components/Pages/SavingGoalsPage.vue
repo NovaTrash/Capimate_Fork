@@ -68,7 +68,7 @@ type SavingGoal = {
   endDateTimeStamp: string;
 };
 
-const TRANSACTION_TYPE_SAVINGS_ID = '8140c4b3-b04f-45be-9159-7054ec098918';
+const TRANSACTION_TYPE_SAVINGS_ID = 'c552f189-d806-46f9-803f-8c3359155636';
 const transactionTypes = ref<TransactionType[]>([]);
 const savingGoals = ref<SavingGoal[]>([]);
 const allResults = ref<Record<string, TransactionData[]>>({});
