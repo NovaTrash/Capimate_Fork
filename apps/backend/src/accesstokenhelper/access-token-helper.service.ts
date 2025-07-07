@@ -10,12 +10,10 @@ export class AccessTokenHelperService {
       return jwt.verify(token, 'access_secret') as DecodedToken;
     } catch (error: unknown) {
       if (error instanceof jwt.TokenExpiredError) {
-        console.error(error);
-        throw new UnauthorizedException('Access token is expired');
+        throw new UnauthorizedException('Access token is expired', error);
       }
 
-      console.error(error);
-      throw new UnauthorizedException('Unauthorized access token');
+      throw new UnauthorizedException('Unauthorized access token', error as Error);
     }
   }
 
