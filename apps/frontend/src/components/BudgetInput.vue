@@ -2,7 +2,7 @@
   <div class="input-form-content">
     <label> 💵 Budget erstellen </label>
 
-    <input id="budgetAmount" v-model="amount" type="number" placeholder="Gib hier dein Budget ein" inputmode="numeric" />
+    <input data-testid="budget-amount-input" id="budgetAmount" v-model="amount" type="number" placeholder="Gib hier dein Budget ein" inputmode="numeric" />
 
     <div class="typification-wrapper">
       <select id="transactionTypeSelector" v-model="selectedTransactionType">
@@ -13,7 +13,7 @@
 
     <p>{{ submitMessage }}</p>
     <div class="submit-button-wrapper">
-      <button id="submitButton" :hidden="hiddenSubmitButton" @click="handleSubmit">📤 Abschicken</button>
+      <button data-testid="budget-submit-button" id="submitButton" :hidden="hiddenSubmitButton" @click="handleSubmit">📤 Abschicken</button>
     </div>
   </div>
 </template>
