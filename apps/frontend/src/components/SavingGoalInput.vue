@@ -2,23 +2,23 @@
   <div class="input-form-content">
     <label> 💰 Sparziel erstellen </label>
 
-    <input id="savings-goal-amount-input" type="number" v-model="savingsGoalAmount" placeholder="Betrag" inputmode="numeric" />
-    <input id="saving-goal-name-input" type="text" v-model="savingsGoalName" placeholder="Name" />
+    <input data-testid="savings-goal-amount-input" type="number" v-model="savingsGoalAmount" placeholder="Betrag" inputmode="numeric" />
+    <input data-testid="saving-goal-name-input" type="text" v-model="savingsGoalName" placeholder="Name" />
 
     <div class="date-input-wrapper">
       <div class="date-wrapper">
         <label>Startdatum</label>
-        <input id="start-date-input" type="date" v-model="startDate" />
+        <input data-testid="start-date-input" type="date" v-model="startDate" />
       </div>
       <div class="date-wrapper">
         <label>Enddatum</label>
-        <input id="end-date-input" type="date" v-model="endDate" />
+        <input data-testid="end-date-input" type="date" v-model="endDate" />
       </div>
     </div>
 
     <div class="submit-button-wrapper">
       <p>{{ submitMessage }}</p>
-      <button id="submit-saving-goal-button" :hidden="hiddenSubmitButton" @click="handleSubmit">📤 Abschicken</button>
+      <button data-testid="submit-saving-goal-button" :hidden="hiddenSubmitButton" @click="handleSubmit">📤 Abschicken</button>
     </div>
   </div>
 </template>
@@ -84,3 +84,4 @@ const { hiddenSubmitButton, submitMessage, handleSubmit } = inputForm({
   }
 }
 </style>
+/

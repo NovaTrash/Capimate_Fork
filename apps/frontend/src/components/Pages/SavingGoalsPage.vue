@@ -29,7 +29,7 @@
 
         <div class="delete-button-wrapper">
           <button
-            id="delete-saving-goal-button"
+            data-testid="delete-saving-goal-button"
             @click="confirmDeleteGoal(goal)"
             @mouseover="hoveredDeleteGoalId = goal.id"
             @mouseleave="hoveredDeleteGoalId = null"

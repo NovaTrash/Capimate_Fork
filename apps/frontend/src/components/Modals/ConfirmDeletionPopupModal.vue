@@ -9,7 +9,7 @@
       </section>
       <footer class="modal-footer">
         <button class="cancel-button" @click="cancel">Abbrechen</button>
-        <button class="confirm-button" @click="confirm">Bestätigen</button>
+        <button data-testid="confirm-delete-button" class="confirm-button" @click="confirm">Bestätigen</button>
       </footer>
     </div>
   </div>
