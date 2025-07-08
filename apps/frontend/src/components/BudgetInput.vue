@@ -7,7 +7,7 @@
     <div class="typification-wrapper">
       <select id="transactionTypeSelector" v-model="selectedTransactionType">
         <option value="null" selected>Keine Kategorie</option>
-        <option v-for="type in transactionTypes" :key="type.id" :value="type.id">{{ type.name }}</option>
+        <option v-for="type in transactionTypes" :key="type.id" :value="type.id">{{ t(`types.${type.name}`) }}</option>
       </select>
     </div>
 
@@ -21,9 +21,11 @@
 import { onMounted, ref } from 'vue';
 import { TransactionType } from 'capimate-backend/dist/src/transaction/entities/transaction-type.entity';
 import api from '../services/api';
-import { inputForm } from '../composables/inputForm';
+import { inputForm } from '@/composables/inputForm';
+import { useI18n } from 'vue-i18n';
 
 const emit = defineEmits(['budgetCreated']);
+const { t } = useI18n();
 
 const amount = ref<number>();
 const selectedTransactionType = ref<string | null>(null);

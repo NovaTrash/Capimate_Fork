@@ -50,7 +50,7 @@ async function loadBudgets() {
 
     transactionTypes.value.push({
       id: DIFFERENCE_TRANSACTION_TYPE_ID,
-      name: 'Verfügbarer Betrag',
+      name: 'available_amount',
     });
   } catch (error) {
     console.error('Fehler beim Abrufen der Budgets:', error);

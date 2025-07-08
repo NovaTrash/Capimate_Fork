@@ -13,6 +13,7 @@
 import { computed } from 'vue';
 import { Doughnut } from 'vue-chartjs';
 import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, ChartData } from 'chart.js';
+import { useI18n } from 'vue-i18n';
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement);
 
@@ -36,6 +37,8 @@ const props = defineProps<{
   isExpense: boolean;
   title: string;
 }>();
+
+const { t } = useI18n();
 
 const chartBackgroundColors = [
   'rgba(255, 99, 132, 1)',
@@ -83,13 +86,14 @@ const chartData = computed<ChartData<'doughnut'>>(() => {
   const other = entries.find(([id]) => id === null)?.[1] ?? 0;
 
   const labels = props.transactionTypes.filter((type) => valid.some(([id]) => id === type.id)).map((type) => type.name);
+  const labelsTranslated = labels.map((label) => t(`types.${label}`));
 
   if (other > 0) labels.push('Sonstige');
 
   const values = valid.map(([, amt]) => amt).concat(other);
 
   return {
-    labels,
+    labels: labelsTranslated,
     datasets: [
       {
         label: props.title,

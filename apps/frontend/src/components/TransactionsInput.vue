@@ -9,7 +9,7 @@
     <div class="typification-wrapper">
       <select id="transactionTypeSelector" v-model="selectedType">
         <option value="null" selected>Keine Kategorie</option>
-        <option v-for="type in types" :key="type.id" :value="type.id">{{ type.name }}</option>
+        <option v-for="type in types" :key="type.id" :value="type.id">{{ t(`types.${type.name}`) }}</option>
       </select>
 
       <div id="is-income-toggle" class="toggle-wrapper" v-if="selectedType !== savingsTypeId">
@@ -45,6 +45,7 @@ import { computed, onMounted, ref } from 'vue';
 import { TransactionType } from './Pages/Dashboard.vue';
 import api from '../services/api';
 import { inputForm } from '@/composables/inputForm';
+import { useI18n } from 'vue-i18n';
 
 interface Transaction {
   amount: number;
@@ -52,6 +53,8 @@ interface Transaction {
   transactionDate: number;
   transactionTypeId: string | null;
 }
+
+const { t } = useI18n();
 
 const amount = ref<number>();
 const description = ref<string | null>(null);

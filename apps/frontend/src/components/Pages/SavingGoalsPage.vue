@@ -89,7 +89,7 @@ async function loadSavingGoals() {
 
   transactionTypes.value = [
     { id: TRANSACTION_TYPE_SAVINGS_ID, name: 'savings' },
-    { id: '2', name: 'Difference to goal' },
+    { id: '2', name: 'difference_to_goal' },
   ];
 }
 

@@ -3,7 +3,6 @@ import { RecommendationService } from './recommendation.service';
 import { TransactionService } from '../../transaction/transaction.service';
 import { RECOMMENDATION_MESSAGES } from './recommendation.constants';
 
-
 describe('RecommendationService', () => {
   let service: RecommendationService;
   let transactionService: TransactionService;

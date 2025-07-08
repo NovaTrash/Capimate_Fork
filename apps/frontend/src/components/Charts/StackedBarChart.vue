@@ -9,6 +9,7 @@
 import { Bar } from 'vue-chartjs';
 import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, Title, Tooltip, Legend, ChartData, ChartOptions } from 'chart.js';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Title, Tooltip, Legend);
 
@@ -33,6 +34,8 @@ const props = defineProps<{
   title: string;
 }>();
 
+const { t } = useI18n();
+
 const backgroundColors = ['rgba(255, 99, 132, 0.7)', 'rgba(54, 162, 235, 0.7)'];
 
 const chartData = computed<ChartData<'bar'>>(() => {
@@ -48,7 +51,7 @@ const chartData = computed<ChartData<'bar'>>(() => {
   return {
     labels: [''],
     datasets: props.transactionTypes.map((type, index) => ({
-      label: type.name,
+      label: t(`types.${type.name}`),
       data: [grouped[type.name] ?? 0],
       backgroundColor: backgroundColors[index % backgroundColors.length],
     })),
@@ -64,7 +67,7 @@ const chartOptions: ChartOptions<'bar'> = {
     },
     title: {
       display: true,
-      text: props.title,
+      text: t(`types.${props.title}`).replace('types.', ''),
       color: '#3f3f46',
     },
   },
