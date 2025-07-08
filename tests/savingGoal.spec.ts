@@ -15,6 +15,8 @@ test('entering a saving goal should work', async ({ page }) => {
   await page.getByTestId('savings-goal-amount-input').fill('1000');
   await page.getByTestId('saving-goal-name-input').fill('Dickes Macbook');
   await page.getByTestId('submit-saving-goal-button').click();
+
+  await editSavingGoal(page);
   await deleteSavingGoal(page);
 });
 
@@ -30,4 +32,15 @@ async function deleteSavingGoal(page) {
   }
 }
 
+async function editSavingGoal ( page ) {
+  const editButton = page.getByTestId('edit-saving-goal-button');
+  if (await editButton.isVisible()) {
+    await editButton.click();
 
+    const amountInput = page.getByTestId('target-amount-input');
+    await amountInput.fill('2000');
+    const amountName = page.getByTestId('target-name-input');
+    await amountName.fill('Mac Pro');
+    await page.getByTestId('target-edit-submit-button').click();
+  }
+}

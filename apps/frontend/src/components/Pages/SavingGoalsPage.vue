@@ -17,7 +17,7 @@
       <div class="saving-goal-buttons-container">
         <div class="edit-button-wrapper">
           <button
-            id="edit-saving-goal-button"
+            data-testid="edit-saving-goal-button"
             ref="btn"
             @mouseover="hoveredEditGoalId = goal.id"
             @mouseleave="hoveredEditGoalId = null"

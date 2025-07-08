@@ -2,8 +2,8 @@
   <div class="input-form-content">
     <label>✏️ Sparziel: '{{ goal.name }}' bearbeiten</label>
 
-    <input type="number" v-model="editedGoal.targetAmount" placeholder="Betrag" inputmode="numeric" />
-    <input type="text" v-model="editedGoal.name" placeholder="Name" />
+    <input data-testid="target-amount-input" type="number" v-model="editedGoal.targetAmount" placeholder="Betrag" inputmode="numeric" />
+    <input data-testid="target-name-input" type="text" v-model="editedGoal.name" placeholder="Name" />
 
     <div class="date-input-wrapper">
       <div class="date-wrapper">
@@ -18,7 +18,7 @@
     </div>
 
     <div class="submit-button-wrapper">
-      <button @click="submitEdit">💾</button>
+      <button data-testid="target-edit-submit-button" @click="submitEdit">💾</button>
     </div>
   </div>
 </template>
