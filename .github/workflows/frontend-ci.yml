@@ -32,7 +32,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-frontend-
 
-      - name: 🟢 Use Node.js ${{ matrix.node-version }}
+      - name: 🟢 Set up Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
@@ -40,8 +40,11 @@ jobs:
       - name: 📦 Install Dependencies
         run: npm install --prefix apps/frontend
 
-      - name: 🧪 Run Linter
+      - name: 🧹 Lint Code
         run: npm run lint --prefix apps/frontend
+
+      - name: 🎨 Check Code Format
+        run: npm run format --prefix apps/frontend
 
       - name: 🧪 Run Tests
         run: npm run test --prefix apps/frontend
