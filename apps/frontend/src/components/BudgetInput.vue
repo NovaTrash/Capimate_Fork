@@ -2,7 +2,14 @@
   <div class="input-form-content">
     <label> 💵 Budget erstellen </label>
 
-    <input data-testid="budget-amount-input" id="budgetAmount" v-model="amount" type="number" placeholder="Gib hier dein Budget ein" inputmode="numeric" />
+    <input
+      data-testid="budget-amount-input"
+      id="budgetAmount"
+      v-model="amount"
+      type="number"
+      placeholder="Gib hier dein Budget ein"
+      inputmode="numeric"
+    />
 
     <div class="typification-wrapper">
       <select id="transactionTypeSelector" v-model="selectedTransactionType">
