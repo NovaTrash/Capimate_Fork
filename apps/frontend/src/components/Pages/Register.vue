@@ -45,11 +45,11 @@ const register = async () => {
     }
 
     // TODO @Dennis: remove when going live
-    /**if (import.meta.env.PROD) {
+    if (import.meta.env.PROD) {
       registerMessage.value = '❌  ist nicht erlaubt';
 
       return;
-    }*/
+    }
 
     const baseURL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
 
